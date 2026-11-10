@@ -1,0 +1,16 @@
+model,policy,folds,mean_trade_coverage,mean_gross_return_per_stockday,mean_after_hypothetical_10bp_cost,beats_always_down_folds,interpretation
+baseline,always_down,7,1,0.0004250459683,-0.0005749540317,0,always predict DOWN; short in simulation
+baseline,always_flat,7,0,0,0,1,never trade
+global2_d1,confidence_band_0.00,7,1,0.0004628473364,-0.0005371526636,2,degree1 always trade
+global2_d1,confidence_band_0.04,7,0.7778027596,0.0003615251906,-0.0004162775690,3,degree1 flat if p 0.46 to 0.54
+global2_d1,long_or_flat,7,0.0035176072,0.0000189006840,0.0000153830769,1,only buy when predicted UP otherwise flat
+global2_d4,confidence_band_0.00,7,1,0.0007386154379,-0.0002613845621,2,degree4 always trade
+global2_d4,confidence_band_0.01,7,0.994979,0.000683,-0.000312,2,near-certain direction
+global2_d4,confidence_band_0.02,7,0.975620,0.000686,-0.000290,4,flat near 0.5 by 0.02
+global2_d4,confidence_band_0.03,7,0.945754,0.000658,-0.000288,4,flat near 0.5 by 0.03
+global2_d4,confidence_band_0.04,7,0.8446488144,0.0005864320621,-0.0002582167522,6,selected post-hoc after observing threshold sweep; NOT independent proof
+global2_d4,confidence_band_0.05,7,0.531437,0.000230,-0.000301,2,skip almost half the stock days
+global2_d4,confidence_band_0.06,7,0.177807,0.000221,0.000043,3,trade very rarely
+global2_d4,long_or_flat,7,0.0117679421,0.0001567847348,0.0001450167927,3,only buy when predicted UP otherwise flat
+fixed_us_extreme_reversal,abs_us_top_10pct,7,0.039153,0.000064,0.000025,2,negative NASDAQ go long positive Nasdaq short else flat; training cutoff
+fixed_us_extreme_reversal,abs_us_top_5pct,7,0.011091,0.000082,0.000071,2,most extreme US nights only
