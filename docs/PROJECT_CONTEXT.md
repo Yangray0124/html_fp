@@ -2,6 +2,38 @@
 
 Updated: **2026-11-11 (Asia/Taipei)**. Repository: `Yangray0124/html_fp` (private).
 
+## NEW LATEST (2026-11-11): E3.2 — all E1.4–E3.0 models on the SAME opened 2026 June–August 64-day dates
+
+The user clarified the screenshot showing official Phase 1 "**50 stocks × 84 trading days**" was a classmate's existing submission, NOT the user's. User then specifically requested: evaluate E1.4 through E3.0 on the **64 days where teacher ZIP actually includes answers**, instead of comparing the separate 7-fold Validation figures to E0.1's 64-day results. **We did this actual calculation in the current container**, with the user-provided `/mnt/data/fin_pred_data.zip`. Evaluation window **2026-06-01 to 2026-08-31 inclusive (64 days × 50 = 3,200 stock-days)**, training **all 77,674 previous stock-days before 2026-06-01**. Official full Phase1 has 84 days/4200 predictions, so these are **NOT full contest scores**. The 64-day period was **already opened** in previous E0/E2 analyses; these are retrospective illustrations and are NOT pristine Test outcomes. Old E1.4–E3.0 original development results and config are unchanged.
+
+**Exact feature parity** was independently checked: newly prepared training features for all 77,674 pre-June rows MATCH their original local E1.4 and E3.0 loaders (dates, stock ID, y, realized returns, every feature array with NaN preserved). All refitted model hyperparameters, prior fixed C=.1, polynomial degree, spline definitions and 0.5 cutoff were frozen from prior tests. Local runnable all-in-one script `/mnt/data/e3_2_opened_64day_eval.py`; downloadable ZIP `/mnt/data/E3_2_64day_2026JunAug_results.zip` contains script, 28 variant aggregate results, 20 E1.6 selective-trading cases, daily local derived aggregates, monthly returns, nonparametric day-bootstrap and PNG/SVG graphs. Original source data never committed to GitHub.
+
+**Selected same-64-day mean Signed AR / Accuracy (percentage):**
+
+| Variant | AR | Accuracy | Predicted UP |
+|---|---:|---:|---:|
+| E0.1 Yesterday direction (fixed no-fit rule) | **+0.141109%** | 52.375% | 47.094% |
+| E1.5 four features degree4 logistic | **+0.031845%** | 53.344% | 112/3200 |
+| E1.5 four features degree3 logistic | +0.031469% | 53.250% | 103/3200 |
+| **E3.0 global2_flow_spline** | **+0.028560%** | 53.594% | 60/3200 |
+| E3.0 all targeted nonlinear + flow | +0.026544% | 53.750% | 139/3200 |
+| E1.5 two global degree4 / degree5 | +0.023560% | 53.469% | 50/3200 |
+| E3.0 global2_spline without flow | +0.023560% | 53.469% | 50/3200 |
+| E3.0 shallow HistGradientBoosting | +0.008172% | 53.375% | 87/3200 |
+| E1.4 four-feature linear | −0.04638% | 52.594% | 46/3200 |
+| E2.0 RF from earlier opened-test run | −0.053546% | 52.594% | 8/3200 |
+| E1.4 Global2 linear | −0.054793% | 52.656% | 0/3200 |
+| E2.1 Global3 RF from earlier opened test | −0.054793% | 52.656% | 0/3200 |
+| Always Down | **−0.054793%** | 52.656% | 0 |
+
+**Most consequential finding**: `2026-06-08` dominates the apparent model improvements! E1.5 Global2 polynomial degree4 only predicts UP on this one day, all 50 stocks, and DOWN on all the other **63** dates. The single day explains **100%** of its mean AR uplift over Always Down. E3.0 Spline+flow only predicted UP on 60/3200 stock-days, 50 of them on June 8; **94.43%** of its AR uplift vs Always Down comes from June 8. Post-hoc omit June 8 from evaluation only (models unchanged): Global2 d4 AR **−0.015864%** equals Always Down on the remaining 63 days; E1.5 four d4 **+0.001852%**; Spline+flow **−0.011152%**; E0.1 Yesterday strategy **+0.151132%**; baseline Always Down **−0.015864%**. These are after-the-fact sensitivity measurements, NOT proposed training filters.
+
+**E1.6 three-way long/short/flat also calculated** from the refit E1.5 Global2 degree1/degree4 probabilities with the previously explored delta grid. For degree4 and **δ=.04**, 2026 64-day mean simulated gross return across all stock-days **+0.0649%**, position coverage **90.625% (2900/3200)**, hypothetical assumed **10-basis-point transaction cost PER TRADE** net approx **−0.0257%**. Not valid to submit as teacher contest AR (which requires binary long/short); delta .04 was earlier selected after seeing many development thresholds and was not reselected from 64-day Test. Comparing this to E0.1 signed AR is NOT apples-to-apples because of abstentions.
+
+**Exploratory day-block bootstrap on the 64 per-date mean uplifts vs Always Down:** four-feature d4 uplift +0.08664 percentage points, 95% interval approx [−0.0164,+0.2524] pp; Spline+flow uplift +0.08335 pp interval approx [−0.0023,+0.2469] pp; **includes zero** (64 independent-date resamples, ignores possible serial dependence). No statistical evidence of stable predictive edge in this already-opened period.
+
+New GitHub [full explanations](E3_2_OPENED_64D_COMPARISON.md), [all 28 variants aggregate CSV](../results/E3.2/model_metrics_64d.csv), README `#e32`. Do NOT conflate E3.2's results with originally reported seven-fold Walk-Forward averages or official 84-day Phase1, and do not use these revealed 64 days for more tuning. For reproducibility, the runnable local script & CSV bundles are linked in the conversation's generated artifact ZIP, not committed to GitHub (repo retains the aggregate model scores and protocol). Future next step should be genuinely unseen dates and full source timestamp availability audit.
+
 ## LATEST E3.0 — Original-course institutional flow + spline logistic; event-day sensitivity (2026-11-11)
 
 User requested adding public information (TX night session / institutional ownership / margin financing) and asked "Should we still use degree 4 or a better alternative?" We inspected course ZIP and found **previous day institutional net buying and foreign shareholding already present in each stock file**, plus `TX_OI` in Global (open interest, **NOT night TX price**). So E3.0 was **actually executed using the existing teacher ZIP only**. Real historical TAIFEX night prices and FinMind margin financing/short selling were **not obtained or evaluated**; a future E3.1 should be distinct and need licensed source data. The model uses previous stock trading day’s institutional buying normalized by volume and previous foreign holding level/change, plus earlier Global2 (Nasdaq and VIX delta), and optionally yesterday stock intraday/overnight and lagged TX_OI. Compare fixed C=.1 linear Logistic, degree4 Global-only, handcrafted signed quadratics, low-complexity cubic **SplineTransformer** on Global2 with flow features linear, and shallow HistGradientBoostingClassifier. Same 7 expanding development folds through 2026/05, no already-opened 2026/06–08 Test.
