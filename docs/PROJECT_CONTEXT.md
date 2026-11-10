@@ -1,0 +1,68 @@
+# Project context — read this first in a new chat
+
+Updated: **2026-11-10 (Asia/Taipei)**. Repository: \`Yangray0124/html_fp\` (private).
+
+## What this project is
+NTU 2026 Fall Machine Learning final project. Predict for the **same fixed 50 Taiwanese stocks** whether **adjusted close > adjusted open** on each future trading date; binary 1 for up, 0 for down. This is **intraday** direction, NOT whether today's close exceeds yesterday's close.
+
+Scoring formula for prediction \`p ∈ {0,1}\` and actual same-day return \`r = (close-open)/open\`:
+\`AR = mean((2*p - 1) * r)\`. Thus large correctly predicted moves matter more than raw accuracy; no abstain class, and simulated AR omits trading costs. **Always Down** is a mandatory control.
+
+### Official course requirements (from \`final.pdf\`)
+- Training ZIP \`fin_pred_data.zip\`: 100 individual-stock CSVs, 1 global-market CSV, an info JSON; target 50 IDs from \`data/info.json\` key \`Top50@Y\`.
+- Phase 1 / Static: 50 stocks × **84 trading dates 2026-06-01–09-30** = 4,200 binary outputs. May submit multiple times; best accepted leaderboard score is retained. Phase 1 due **2026-12-24 23:59** Taiwan. Phase 1 is mostly a backtesting familiarization stage and has a TA baseline for full credit.
+- Phase 2 / Dynamic: daily CSV with 50 outputs; each session deadline **09:00 Taiwan on its trading date**. Ordinary phase before **2026-11-15** does NOT affect grade. Official competition days are **Nov 16–20, Nov 23–27, Nov 30–Dec 4, Dec 7–11, Dec 14–18, Dec 21–24** (2026). On competition days, missing valid submission triggers an **automatic all-zero** prediction; not a zero score by default. Latest valid submission before cutoff counts.
+- Team final report: at least **4 meaningfully different ML approaches**, comparing accuracy, stability, efficiency, interpretability, etc., and select a recommended approach; maximum 7 A4 pages; due **2026-12-30 13:00 Taiwan**. Grade weights: Phase 1 **120**, Phase 2 **360**, report **1440** out of **1920**.
+- Final project source code need not be submitted with the report, but must be retained until **2027-01-31** for possible inspection. Publicly available features are allowed if reproducible; private/paid features require class-wide sharing. Do not share the supplied course dataset with non-enrolled people.
+- This repo is **offline research only** so far. It does NOT automate Phase 2 live daily submissions.
+
+## Data and past experiments
+Never commit the teacher's ZIP, true per-row labels/returns, row-level prediction CSV, credentials, or tokens. Git stores **code, aggregate metrics and model coefficients only**.
+
+Features per row: 11 lagged predictors from last stock trading day:
+\`prev_intraday_return\`, \`prev_close_return\`, \`prev_volume_ratio\`, \`prev_rsi\`, \`prev_atr_ratio\`, \`prev_sma_gap\`, \`prev_macd_ratio\`, \`prev_foreign_volume_ratio\`, \`prev_nasdaq_return\`, \`prev_sp500_return\`, \`prev_vix\`.
+Source: \`experiments/e1_1_logistic_early_stopping.py:load_features\`. Individual-stock features use \`.shift(1)\`. Global series join on date then shift one stock trading row (illustrative conservative baseline, NOT verified against actual US-market publication timestamps at 09:00 Taipei).
+
+Dates and row counts for fixed historical comparison:
+- Train **2020–2024**, **60,784 stock-date samples**.
+- Validation **2025 Jan–Jun**, **5,800 samples**.
+- Test **2025 Jul–Dec**, **6,340 samples**. Earlier experiments already inspected this period repeatedly, so it is **no longer pristine for new modeling decisions**.
+- Separate newer holdout **2026 Jan–May**, **4,750 samples / 95 trading dates**. Used to REPORT E1.2 and earlier-model outcomes; it has now also been inspected, so do NOT tune against it in later experiments. Excludes the Phase 1 2026 Jun–Sep period.
+
+Training fits median imputation and scaling on Train only. All splits are chronological by date, NOT random rows.
+
+| ID | Approach | Selection | Val AR | 2025 H2 Test AR | 2026 Jan–May AR |
+|---|---|---|---:|---:|---:|
+| E0.0 | Always Down, no ML | none | +0.0154% | **+0.0715%** | **+0.1550%** |
+| E1.0 | 11-feature sklearn logistic, LBFGS | converge, no validation tuning | **+0.1026%** | +0.0647% | +0.1444% |
+| E1.1 | Mini-batch GD logistic, early stopping | min Val cross entropy, epoch **13** of 25 | +0.1016% | +0.0680% | +0.1477% |
+| E1.2 | Degree-2 polynomial logistic, 77 terms | min Val cross entropy among C={0.001,0.01,0.1,1}, selected **0.001** | +0.0181% | +0.0630% | +0.1547% |
+
+E1.2 details: train CE **0.684907** but Val CE **0.695458**; 2025 H2 Test Accuracy **56.86%**, up-prediction rate **3.56%**; 2026 holdout AR +0.1547388% vs Always Down +0.1549845%. **Nonlinear features did NOT outperform simple baselines**. E1.0/E1.1/E1.2 all mostly predict down. Do not claim market edge.
+
+E1.2 is still a logistic classifier: polynomial expansion is NONLINEAR in raw x, but linear in transformed \`phi(x)\`. With 11 inputs, degree 2 yields 11 originals + 11 squares + 55 pairwise interactions = **77 terms**. \`sin\`/\`cos\` were discussed but were NOT used in E1.2; add only when there is a motivated periodic variable and validate. Linear independence of basis functions is not statistical independence of resulting random features.
+
+## Repo layout and commands
+- \`experiments/e1_0_logistic_baseline.py\`: E1.0.
+- \`experiments/e1_1_logistic_early_stopping.py\`: E1.1 and shared \`load_features\`, \`FEATURES\`, \`metrics\`.
+- \`experiments/e1_2_poly2_logistic.py\`: E1.2 with C grid.
+- \`results/E1.0\`, \`results/E1.1\`, \`results/E1.2\`: aggregate CSV, selected weights, settings, SVG charts.
+- \`docs/methodology.md\`: evaluation and leakage details.
+- \`docs/FEATURES_AND_RSI.md\`: feature definitions and RSI explanation.
+- README starts with latest results, and ends with the **chronological experiment diary**. IDs: \`Emajor.minor\`; new model family = new major ID, small modifications = minor ID.
+
+\`\`\`bash
+python -m pip install -r requirements.txt
+python experiments/e1_0_logistic_baseline.py --zip fin_pred_data.zip
+python experiments/e1_1_logistic_early_stopping.py --zip fin_pred_data.zip
+python experiments/e1_2_poly2_logistic.py --zip fin_pred_data.zip
+\`\`\`
+
+## Next research decisions
+1. **Do not keep choosing models from either already-inspected 2025 H2 or 2026 Jan–May test values.** Prefer chronological walk-forward cross-validation on training/validation periods. Reserve genuinely untouched future competition days for an honest check.
+2. Diagnose why models predict down almost all the time (class distribution, calibration, predicted probabilities, input drift, outliers, per-day vs per-stock evaluation).
+3. Feature ablation (with/without lagged global-market features), market-aware timestamps, or tree models (e.g. gradient boosted trees) is a more meaningful next hypothesis than blindly increasing polynomial degree.
+4. The competition score uses AR, but choosing by Validation AR is noisy; predeclare selection metric and evaluate stability across walk-forward folds.
+5. No assumption that existing data CSV is current enough for upcoming Phase 2: get latest **Live Training Data**, check availability and 09:00 cutoffs, then generate exactly 50 outputs in the official daily template.
+
+**When continuing in another chat:** ask the assistant to inspect this file, README, \`docs/methodology.md\`, and the most recent \`results/E*.*/config.json\` + \`split_metrics.csv\`. Make a new numbered experiment rather than altering previous records without disclosure.
