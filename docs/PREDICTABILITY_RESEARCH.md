@@ -32,7 +32,23 @@ Uses the fixed Top50@Y universe, 2020–2025 only, 72,874 valid rows and 1,458 d
 
 Year-by-year signed AR for yesterday-following: 2020 −0.0822%, 2021 −0.0477%, 2022 +0.0087%, 2023 +0.0174%, 2024 −0.0008%, 2025 −0.0268%. Variable signs across years warn against inferring a stable persistence rule. Do not confuse daily compounded simulated portfolio value with the contest's arithmetic average AR. All results use adjusted open/close without fees, taxes, interest, margin, liquidity or executable-price corrections.
 
-**Tree Model is explicitly postponed at the user's request.** First explore simple-rule controls and improve date-based walk-forward, without looking at reserved 2026/06–08 labels.
+**Tree Model is explicitly postponed at the user's request.** First explore simple-rule controls and improve date-based walk-forward, The 2026/06–08 Test has now been opened; do not tune future rules on that period.
+
+## E0.2: Year-ago same-date direction vs yesterday, with opened 2026 Test
+
+**Status update (2026-11-10): The reserved 2026-06-01 through 2026-08-31 evaluation period has now been opened once by explicit user request.** Fixed deterministic rules E0.1 and E0.2 were selected before inspecting that Test's actual outcomes, but the period must **not be reused as pristine validation for any future model**.
+
+- Data: fixed `Top50@Y` 50 stocks × **64** trading days = **3,200** stock-day outcomes, all available in the course ZIP. September 2026 is unavailable in the ZIP.
+- **E0.1 yesterday:** the previous available stock trading session's binary y. Test directional Accuracy **52.375%**; contest Signed AR **+0.141109%**; buy-if-yesterday-UP, else cash mean **+0.097951%** per stock-day; simulated portfolio equity **1.063185** from initial 1 across 64 days.
+- **E0.2 year ago:** look up the same calendar date one year earlier, or the nearest PREVIOUS stock trading day if holiday/weekend. Test directional Accuracy **48.719%**, contest Signed AR **−0.028199%**; buy-if-year-ago-UP, else cash mean **+0.013297%** per stock-day; simulated portfolio equity **1.007416**.
+- **Always Down**: Test Signed AR **−0.054793%**; directional Accuracy **52.656%**. **Always Up**: Signed AR **+0.054793%**, Accuracy **47.344%**.
+- **Development 2021–2025 (60,674 eligible stock-days; 1,214 dates):** E0.1 Signed AR **−0.009930%**, E0.2 Signed AR **+0.024775%**, Always Down **+0.026870%**. The rule rankings reverse in 2026. This is not stable evidence for an annual periodicity or a guaranteed short-term momentum effect.
+- Monthly 2026 Test Signed AR: June E0.1 **+0.0942%**, E0.2 **−0.2903%**; July E0.1 **+0.2979%**, E0.2 **+0.3335%**; August E0.1 **+0.0237%**, E0.2 **−0.1450%**. Concentration / market shifts matter.
+- Use caution interpreting 3,200 rows: only **64 distinct dates** and many correlated stock returns. Post-hoc simple daily-block bootstrap for E0.1 incremental AR over Always Down has a wide 95% interval that includes zero; no claim of significant positive predictive edge should be made.
+
+Source [E0.2 code](../experiments/e0_2_follow_last_year.py), [period metrics](../results/E0.2/period_metrics.csv), [test plot](../results/E0.2/test_equity_monthly_2026_06_08.svg) and [dataset status](../docs/PROJECT_CONTEXT.md). Compound equity curves are illustrations (equal-weight daily rebalance, no costs, financing, taxes, or short-sale constraints) **not** competition mean AR. The buy/cash alternative is not a valid abstention option in the binary contest.
+
+**Tree Model E2.0 is deferred** at the user's request. Prioritize intuitive baseline rules and properly defined walk-forward comparisons.
 
 ## What past ML experiments showed
 
@@ -42,7 +58,7 @@ E1.0 / E1.1 (linear logistic), E1.2 (degree-2 features), E1.3 (linear / sin/cos 
 
 1. Internal Walk-Forward folds: Train using only history, validate future contiguous blocks, repeat across years (e.g. 2023H1, 2023H2, 2024H1, 2024H2, 2025H1, 2025H2, 2026 Jan–May where appropriate). Given we already inspected 2025 H2 / 2026 Jan-May in old experiments, these periods are now development evidence, not pristine future test.
 2. Pick **model family, preprocessing, thresholds, regularization and AR/CE selection metric** based only on past walk-forward folds. Preserve **date blocks** in resampling.
-3. Refit the chosen model on all legitimately usable history through **2026-05-31**, then perform a **single historical holdout assessment on 2026-06-01～2026-08-31** if this window is still reserved. The ZIP provides labels for 6～8, but seeing a label does not mean it was available on the prediction morning. Only last-known information may enter features.
+3. Refit the chosen model on all legitimately usable history through **2026-05-31**, noting that **the 2026-06-01～2026-08-31 Test was already opened for E0.1/E0.2**, so it is not a pristine test for future model choices. The ZIP provides labels for 6～8, but seeing a label does not mean it was available on the prediction morning. Only last-known information may enter features.
 4. The full Phase 1 target is **2026-06-01～09-30 (84 specified days)**. The current ZIP stops August 31, so September needs appropriate data or official submission scoring.
 5. For Phase 2, generate predictions **before 09:00 Taipei**. Check whether every feature (especially US and TW market fields) had actually been published by cutoff. A model trained with last-known price/RSI cannot use the target day's full open/high/low/close.
 6. Report Accuracy, CE, AR, predicted-UP fraction, conditional realized return on predicted UP, per-day mean and variance, stability across walk-forward windows, and performance vs Always Down. Look for persistence across independent dates and regimes, not just average score.
