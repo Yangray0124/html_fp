@@ -1,0 +1,27 @@
+{
+  "experiment_id": "E0.1",
+  "universe": "Top50@Y",
+  "date_range": "2020-01-02 through 2025-12-31",
+  "last_evaluated_date": "2025-12-31",
+  "rule": "previous stock trading day's y predicts today's up/down",
+  "signed_rule": "yesterday UP -> today long; yesterday DOWN -> today short",
+  "buy_cash_rule": "yesterday UP -> buy at today's adjusted open and sell at today's adjusted close; yesterday DOWN -> cash",
+  "not_model_training": true,
+  "number_of_trading_days": 1458,
+  "number_of_stock_days": 72874,
+  "metric": "equal-weight mean stock-day intraday return; no fees",
+  "simulated_equity_end": {
+    "follow_direction": 0.7129385829167204,
+    "buy_cash": 0.686177872037258,
+    "always_down": 1.4422992890522222,
+    "always_up": 0.6351508316386429
+  },
+  "equity_chart_note": "compounded daily equal-weight simulated portfolio, not contest AR",
+  "time_series_protection": "2026 Jun-Aug designated reserved Test not accessed; 2026 Jan-May also not included",
+  "warnings": [
+    "adjusted prices are historical proxies, not necessarily executable",
+    "short selling may be unavailable",
+    "costs, tax, financing, slippage omitted",
+    "daily curves from equal-weight stock-day returns are illustrations, not live trading"
+  ]
+}
