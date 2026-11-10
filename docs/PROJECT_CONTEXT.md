@@ -2,6 +2,39 @@
 
 Updated: **2026-11-10 (Asia/Taipei)**. Repository: `Yangray0124/html_fp` (private).
 
+## LATEST COMPLETED — E2.0 Random Forest (2026-11-10, supersedes older E2.0 deferred plans below)
+
+User explicitly asked to try **Random Forest now** after E0.1/E0.2; **E2.0 is COMPLETED**, not deferred. It is **RandomForestClassifier**, NOT Gradient Boosted Trees. Retained the same 11 prior-trading-day predictor features and the same pooled model over 50 designated stocks. Code: [experiments/e2_0_random_forest.py](../experiments/e2_0_random_forest.py); results and three SVG charts: [results/E2.0](../results/E2.0/).
+
+**Validation model selection:** 7 expanding-window chronological folds: 2023 H1/H2, 2024 H1/H2, 2025 H1/H2, 2026 Jan–May; for every fold train on all earlier rows only, validation on that block. Three **fixed** candidate RF configurations, 80 trees each, `max_features=sqrt`, bootstrap=True, random_state=42, train-fold-only median imputer:
+- RF-small max_depth=4, min_samples_leaf=200; mean Validation CE **0.687360**, mean Validation AR **+0.04089%**.
+- RF-medium max_depth=8, leaf=100; mean CE **0.687775**, mean AR **+0.04795%**.
+- RF-deeper max_depth=12, leaf=40; mean CE **0.688630**, mean AR **+0.05672%**.
+- **Selected RF-small** because PREDECLARED selection criterion was **mean Validation CE**, not AR. Selected RF beat Always Down on only **3/7** Validation folds.
+
+**Retraining/evaluation:** after selection, refit RF-small on **all 77,674 stock-days before 2026-06-01**, then REPORT 2026-06-01 through 2026-08-31 (**64 days × 50 stocks=3,200 rows**) alongside a newly refitted Logistic Regression on the *same* 77,674 rows, and Always Down. IMPORTANT: **this 2026 June–August period had ALREADY been opened for E0.1/E0.2; it is NOT an untouched new Test and was NOT used for selection or tuning**.
+
+| Model | Test CE | Test Accuracy | Test mean signed AR | Test predicted UP |
+|---|---:|---:|---:|---:|
+| **E2.0 RF-small** | **0.695717** | **52.594%** | **−0.053546%** | **0.250% = 8 of 3200** |
+| LogisticRegression refit | 0.696809 | 52.438% | −0.058943% | 1.344% = 43 of 3200 |
+| Always Down | N/A | 52.656% | −0.054793% | 0 |
+| Previously fixed E0.1 yesterday rule | N/A | 52.375% | **+0.141109%** | 47.094% |
+
+The RF only marginally beats Always Down (~**+0.00125 percentage points of AR**) and remains much worse than E0.1 in this historical period. **Random Forest did not demonstrate stable predictive edge**. Predicted up mean probability was ~**44.51%** on 2026 Test, under 0.5 decision threshold; only **8** hard predictions are UP. Increasing depth raises predicted-up frequency but decreases validation CE quality on average; do NOT switch based on already-opened June–August outcomes. The most-used RF impurity-based features are `prev_nasdaq_return` **23.1%**, `prev_sp500_return` **19.2%**, `prev_vix` **15.3%**; this does not mean causality or that cross-timezone publication was valid before 09:00 Taipei. The current global-market date join is simplified and needs source timestamp verification.
+
+Artifacts:
+- `results/E2.0/walk_forward_folds.csv` — all 21 RF fold measurements.
+- `results/E2.0/candidate_summary.csv` — hyperparameter selection; fold AR/CE mean and number beating baseline.
+- `results/E2.0/split_metrics.csv` — refit and opened-test aggregate outcomes.
+- `results/E2.0/feature_importance.csv` — split-impurity importances; not causal.
+- `results/E2.0/config.json` — training cutoff, candidates, selection rule and data warnings.
+- `results/E2.0/walk_forward_metrics.svg`, `feature_importance.svg`, `opened_test_equity.svg` — figures.
+- Local-only original run artifacts: `/mnt/data/rf_E2_0_work/results/E2.0/`, including per-date `local_daily_test_ar.csv` (intentionally excluded from Git).
+- This is an **offline historical research experiment**, not a live submission; official Phase 1 includes 2026 Sep absent from ZIP.
+
+**Next steps:** First understand why both RF and logistic models nearly always predict DOWN (class imbalance, decision threshold, probability calibration), analyze stability in the original walk-forward folds. Any threshold/weight adjustment must be selected only on development fold data, **never 2026 June–August**. Possible future E2.1 if user requests. A proper future unseen testing period must be genuinely later; 2026 Jun-Aug is already opened.
+
 ## What this project is
 NTU 2026 Fall Machine Learning final project. Predict for the **same fixed 50 Taiwanese stocks** whether **adjusted close > adjusted open** on each future trading date; binary 1 for up, 0 for down. This is **intraday** direction, NOT whether today's close exceeds yesterday's close.
 
@@ -54,6 +87,7 @@ E1.2 is still a logistic classifier: polynomial expansion is NONLINEAR in raw x,
 - `experiments/e1_1_logistic_early_stopping.py`: E1.1 and shared `load_features`, `FEATURES`, `metrics`.
 - `experiments/e1_2_poly2_logistic.py`: E1.2 with C grid.
 - `experiments/e1_3_trigonometric_logistic.py`: E1.3 linear / sincos / combined, with train-only standardization and C grid.
+- `experiments/e2_0_random_forest.py`: E2.0 Random Forest, seven expanding-window folds, compare same-data Logistic refit, report already-opened test.
 - `results/E1.0`, `results/E1.1`, `results/E1.2`, `results/E1.3`: aggregate CSV, selected weights, settings, SVG charts. E1.3 has `predicted_up_diagnostics.csv` explaining AR differences.
 - `docs/methodology.md`: evaluation and leakage details.
 - `docs/FEATURES_AND_RSI.md`: feature definitions and RSI explanation.
@@ -73,7 +107,7 @@ Despite IDs E1.0/E1.1/E1.2/E1.3, these are **variations of ONE model family: Log
 
 ## Latest completed simple-rule experiment E0.1 (2026-11-10)
 
-The user asked to **test following yesterday's direction with the simplest possible rule**, and explicitly requested postponing the Tree Model E2.0. Implemented **E0.1** with `experiments/e0_1_follow_yesterday.py`; results `results/E0.1/period_metrics.csv`, configuration `config.json`, year plot `yearly_ar_2020_2025.svg`. Only **2020–2025**, fixed 50 designated stocks (`Top50@Y`), 72,874 valid stock-days and 1,458 distinct trading days. **Historical note:** E0.1's original 2020–2025 study did not use 2026/06–08; the newer E0.2 comparison now **did open** that period, as documented above.
+The user previously asked to **test following yesterday's direction with the simplest possible rule**, and had temporarily requested postponing Tree E2.0 before later explicitly asking to run RF E2.0. Implemented **E0.1** with `experiments/e0_1_follow_yesterday.py`; results `results/E0.1/period_metrics.csv`, configuration `config.json`, year plot `yearly_ar_2020_2025.svg`. Only **2020–2025**, fixed 50 designated stocks (`Top50@Y`), 72,874 valid stock-days and 1,458 distinct trading days. **Historical note:** E0.1's original 2020–2025 study did not use 2026/06–08; the newer E0.2 comparison now **did open** that period, as documented above.
 
 Two interpretations, previous available **stock** trading-day `y_{t-1}` only, enter today at open and close at close:
 - **E0.1-A direction-following:** yesterday UP → today's LONG; yesterday DOWN → today's SHORT. Competition AR mean **−0.0220217%** per stock-day, direction accuracy **50.2950%**. If simulated as a daily-rebalanced equal-weight portfolio (ignoring costs and short-sale restrictions), starting equity 1 ends at **0.712939** after 2025.
@@ -82,7 +116,7 @@ Two interpretations, previous available **stock** trading-day `y_{t-1}` only, en
 - Conditional same-day return: if yesterday UP, today `r` mean **−0.0556667%**; if yesterday DOWN, today mean **−0.00555594%**. Thus naive sign persistence does not offer a strong signal. On the same 72,874 lag-valid stock-days, mean *overnight* previous-close to today's adjusted open was **+0.1337%**, mean *intraday* today's adjusted open to close was **−0.0281%**, and mean adjusted close-to-close change was **+0.1043%**. Hence adjusted stock close levels can trend up even while an open-to-close buying strategy loses; these are arithmetic sample averages, not additive compounded returns. Annual direction-following signed AR: **2020 −0.0822%; 2021 −0.0477%; 2022 +0.0087%; 2023 +0.0174%; 2024 −0.0008%; 2025 −0.0268%**. One moderate positive year does not generalize.
 - Plots: daily simulated equity PNG/SVG are local artifacts for this conversation; **the GitHub repo has the yearly comparison SVG and code to regenerate daily curves**. No row-level raw course stock data was committed.
 
-**Revised order (see E0.2 update above):** E0.1 and E0.2 now tested, including opened 2026 Jun–Aug. Continue simple, interpretable controls and chronological walk-forward, then consider E2.0 Tree Model later. The opened test must not be used for further parameter tuning. Tree is marked deferred; it was NOT run. The user's request to postpone the tree model overrides older roadmap text.
+**Historical roadmap before E2.0:** E0.1 and E0.2 tested first. E2.0 has **since been completed** as Random Forest; do not use the opened 2026 Jun–Aug test for future tuning. Tree is marked deferred; it was NOT run. That deferral was superseded by the later request to run Random Forest E2.0.
 
 ## Latest experiment E0.2 and 2026 Jun–Aug TEST OPENING (2026-11-10)
 
@@ -108,7 +142,7 @@ E0.1's **2026 Jun–Aug Signed AR +0.1411%** is stronger than E0.2 and Always Do
 
 2026 monthly signed AR (%, average stock-day): June E0.1 +0.0942 / E0.2 −0.2903 / Always Down −0.1544; July E0.1 +0.2979 / E0.2 +0.3335 / Always Down +0.2812; August E0.1 +0.0237 / E0.2 −0.1450 / Always Down −0.3072. Monthly regime variability is large. Post-hoc day-resampling confidence interval for **difference of E0.1 minus Always Down** based on 64 trading days includes 0 (approx −0.12 to +0.52 **percentage points per stock-day**). This is indicative only, not proof of significance given serial correlations and course-data biases.
 
-**Next agreed priorities:** simple heuristic evaluation and Walk-Forward / date-block robustness. **E2.0 TREE DEFERRED** at user's request. Do not tune any future strategy using the opened June–August historical Test; obtain genuinely later unseen predictions / documented out-of-time evaluation.
+**Latest status:** E2.0 Random Forest was subsequently completed at the user's request; next priorities include fold-level robustness and downward-biased threshold analysis. Do not tune any future strategy using the opened June–August historical Test; obtain genuinely later unseen predictions / documented out-of-time evaluation.
 
 ## Planned experiment registry
 
@@ -117,12 +151,12 @@ E0.1's **2026 Jun–Aug Signed AR +0.1411%** is stronger than E0.2 and Always Do
 | **E0.2** | **COMPLETED — TEST OPENED** | Same-calendar-date previous-year stock direction; 2026 Jun–Aug Test AR −0.0282%. |
 | **E0.3** | OPTIONAL LATER, NOT RUN | Future short-run reversal / predeclared rule ablations; exclude opened June–August Test from tuning. |
 | **Validation protocol** | PRIORITY | Use chronological walk-forward blocks and correct 09:00 feature availability before more complex models. |
-| **E2.0** | **DEFERRED — NOT RUN** | Gradient Boosted Decision Trees on original 11 lagged features, after simple baselines and the walk-forward protocol are understood. |
+| **E2.0** | **COMPLETED** | Random Forest, 80 trees, 7 chronological expanding-window folds, selected RF-small by mean Validation CE. Opened 2026 June–Aug test AR −0.0535%. |
 
 ## Next research decisions
 1. **Do not keep choosing models from either already-inspected 2025 H2 or 2026 Jan–May test values.** Prefer chronological walk-forward cross-validation on training/validation periods. The previously reserved 2026 Jun–Aug historical test has now been opened; reserve future genuinely unseen periods for an honest check.
 2. Diagnose why models predict down almost all the time (class distribution, calibration, predicted probabilities, input drift, outliers, per-day vs per-stock evaluation).
-3. **E2.0 is deferred at user request.** Start with E0.1 and further simple, interpretable rules (if desired) before trees. When resumed, gradient boosted trees learn data-dependent thresholds and conditional interactions. The split rules are interpretable in contrast to globally fixed sin/cos; guard against overfitting with regularization, small depth, and walk-forward validation. Feature ablation and corrected global market timestamps are also priorities.
+3. **E2.0 has now been completed by user request**; initially deferred after E0.1/E0.2 but then explicitly requested. Continue diagnosing E2.0 rather than declaring an untested tree plan. When resumed, gradient boosted trees learn data-dependent thresholds and conditional interactions. The split rules are interpretable in contrast to globally fixed sin/cos; guard against overfitting with regularization, small depth, and walk-forward validation. Feature ablation and corrected global market timestamps are also priorities.
 4. The competition score uses AR, but choosing by Validation AR is noisy; predeclare selection metric and evaluate stability across walk-forward folds.
 5. No assumption that existing data CSV is current enough for upcoming Phase 2: get latest **Live Training Data**, check availability and 09:00 cutoffs, then generate exactly 50 outputs in the official daily template.
 
@@ -150,4 +184,4 @@ The course ZIP is confirmed to **end on 2026-08-31**, with true `y` labels for t
 
 **Data-sharing rule from SDAI slides:** Do not share the supplied dataset with non-enrolled individuals, and do not use it for other tasks. The private GitHub repo is safer than public but not a guarantee of zero exposure; inspect collaborators, app access and tokens. The GitHub connector in this chat can write UTF-8 documents, **not the original large binary ZIP/PDFs from local file paths**, so the originals have NOT been uploaded. They remain accessible from the original chat and a separate local handoff ZIP provided to the user, if needed; the user must choose an authorized place to store their originals.
 
-**When starting another chat:** “請讀取我的 GitHub 私人 Repo `Yangray0124/html_fp` 裡 `docs/PROJECT_CONTEXT.md`、`README.md`、`docs/COURSE_SOURCE_GUIDE.md`、`docs/DATA_MANIFEST.md`、`docs/PREDICTABILITY_RESEARCH.md`。之後先看 E0.1／E0.2 在 2026/06～08 已開封測試集的結果，再繼續簡單規則與 Walk-Forward；不能再把 2026/06～08 稱為 pristine Test；Tree E2.0 暫時不要做。需要實際訓練時，我會提供原始 `fin_pred_data.zip`。”
+**When starting another chat (latest guidance):** “請讀取我的 GitHub 私人 Repo `Yangray0124/html_fp` 裡 `docs/PROJECT_CONTEXT.md`、`README.md`、`docs/COURSE_SOURCE_GUIDE.md`、`docs/DATA_MANIFEST.md`、`docs/PREDICTABILITY_RESEARCH.md`。之後先看 E0.1／E0.2 在 2026/06～08 已開封測試集的結果，再繼續簡單規則與 Walk-Forward；不能再把 2026/06～08 稱為 pristine Test；Tree E2.0 已完成 Random Forest，先檢查七段 Walk-Forward 與偏向下跌的原因。需要實際訓練時，我會提供原始 `fin_pred_data.zip`。”
