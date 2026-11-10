@@ -37,6 +37,11 @@ Training fits median imputation and scaling on Train only. All splits are chrono
 | E1.0 | 11-feature sklearn logistic, LBFGS | converge, no validation tuning | **+0.1026%** | +0.0647% | +0.1444% |
 | E1.1 | Mini-batch GD logistic, early stopping | min Val cross entropy, epoch **13** of 25 | +0.1016% | +0.0680% | +0.1477% |
 | E1.2 | Degree-2 polynomial logistic, 77 terms | min Val cross entropy among C={0.001,0.01,0.1,1}, selected **0.001** | +0.0181% | +0.0630% | +0.1547% |
+| E1.3-A | Linear-only logistic, 11 terms (control) | min Val CE; C=0.1 | +0.1026% | +0.0647% | +0.1460% |
+| E1.3-B | Sin/cos-only logistic, 22 terms | min Val CE; C=1 | +0.0201% | +0.0687% | +0.1469% |
+| E1.3-C | Linear + sin/cos logistic, 33 terms | min Val CE; C=1 | **+0.1082%** | +0.0603% | +0.1547% |
+
+E1.3 design and findings: input `z` is the train-only standardized version of each of the same 11 lagged predictors. Fixed trigonometric features are `sin(z)` and `cos(z)` (one radian per one train standard deviation), with **no squared terms and no feature interactions**. Compare linear only (11), sin/cos only (22), linear+sin/cos (33). For each, choose L2 Logistic Regression C from {0.001, 0.01, 0.1, 1} using **2025 H1 Validation Cross Entropy**, then report the later periods. Selected Cs A=0.1, B=1, C=1. E1.3-C Train CE **0.687261**, Val CE **0.684361**, but 2025 H2 Test AR **+0.0603%**, below Always Down **+0.0715%**. Val AR was **+0.1082%**. The actual mean same-day return *conditional on a model prediction of UP* changed from **+1.5208%** in Val (3.05% predicted UP) to **−0.2501%** in 2025 H2 (2.24% predicted UP). Exact identity: `AR_model - AR_always_down = 2 * predicted_UP_fraction * mean_actual_return_on_predicted_UP`. Label UP rate also changed Train **45.35%** → 2025 H2 **42.57%**. Because RSI/price returns are not intrinsically periodic, sin/cos is only a basis-function ablation and periodicity is **not** an established causal market signal. For small z, sin(z) ≈ z; cos(z) ≈ 1 − z²/2, so these components overlap locally with the original linear/polynomial basis. **No model family has beat Always Down consistently**. E1.3 code: `experiments/e1_3_trigonometric_logistic.py`; data: `results/E1.3/`; plotted diagnostics: `validation_by_c.svg`, `split_ar.svg`.
 
 E1.2 details: train CE **0.684907** but Val CE **0.695458**; 2025 H2 Test Accuracy **56.86%**, up-prediction rate **3.56%**; 2026 holdout AR +0.1547388% vs Always Down +0.1549845%. **Nonlinear features did NOT outperform simple baselines**. E1.0/E1.1/E1.2 all mostly predict down. Do not claim market edge.
 
@@ -46,7 +51,8 @@ E1.2 is still a logistic classifier: polynomial expansion is NONLINEAR in raw x,
 - `experiments/e1_0_logistic_baseline.py`: E1.0.
 - `experiments/e1_1_logistic_early_stopping.py`: E1.1 and shared `load_features`, `FEATURES`, `metrics`.
 - `experiments/e1_2_poly2_logistic.py`: E1.2 with C grid.
-- `results/E1.0`, `results/E1.1`, `results/E1.2`: aggregate CSV, selected weights, settings, SVG charts.
+- `experiments/e1_3_trigonometric_logistic.py`: E1.3 linear / sincos / combined, with train-only standardization and C grid.
+- `results/E1.0`, `results/E1.1`, `results/E1.2`, `results/E1.3`: aggregate CSV, selected weights, settings, SVG charts. E1.3 has `predicted_up_diagnostics.csv` explaining AR differences.
 - `docs/methodology.md`: evaluation and leakage details.
 - `docs/FEATURES_AND_RSI.md`: feature definitions and RSI explanation.
 - README starts with latest results, and ends with the **chronological experiment diary**. IDs: `Emajor.minor`; new model family = new major ID, small modifications = minor ID.
@@ -56,12 +62,19 @@ python -m pip install -r requirements.txt
 python experiments/e1_0_logistic_baseline.py --zip fin_pred_data.zip
 python experiments/e1_1_logistic_early_stopping.py --zip fin_pred_data.zip
 python experiments/e1_2_poly2_logistic.py --zip fin_pred_data.zip
+python experiments/e1_3_trigonometric_logistic.py --zip fin_pred_data.zip
 ```
+
+## Planned experiment registry
+
+| ID | Status | Plan |
+|---|---|---|
+| **E2.0** | **PLANNED — NOT RUN** | Gradient Boosted Decision Trees on original 11 lagged features; use predeclared chronological walk-forward folds, compare CE/AR/accuracy/up rate against Always Down; verify availability timestamps and guard against using the already-inspected 2025 H2 or 2026 Jan–May tests for tuning. |
 
 ## Next research decisions
 1. **Do not keep choosing models from either already-inspected 2025 H2 or 2026 Jan–May test values.** Prefer chronological walk-forward cross-validation on training/validation periods. Reserve genuinely untouched future competition days for an honest check.
 2. Diagnose why models predict down almost all the time (class distribution, calibration, predicted probabilities, input drift, outliers, per-day vs per-stock evaluation).
-3. Feature ablation (with/without lagged global-market features), market-aware timestamps, or tree models (e.g. gradient boosted trees) is a more meaningful next hypothesis than blindly increasing polynomial degree.
+3. Next planned **E2.0**: gradient boosted trees learn data-dependent thresholds and conditional interactions. The split rules are interpretable in contrast to globally fixed sin/cos; guard against overfitting with regularization, small depth, and walk-forward validation. Feature ablation and corrected global market timestamps are also priorities.
 4. The competition score uses AR, but choosing by Validation AR is noisy; predeclare selection metric and evaluate stability across walk-forward folds.
 5. No assumption that existing data CSV is current enough for upcoming Phase 2: get latest **Live Training Data**, check availability and 09:00 cutoffs, then generate exactly 50 outputs in the official daily template.
 
