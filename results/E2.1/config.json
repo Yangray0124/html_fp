@@ -1,0 +1,26 @@
+{
+  "id": "E2.1",
+  "comparison": "11 original lagged predictors vs only original 3 global lagged predictors",
+  "global_features": [
+    "prev_nasdaq_return",
+    "prev_sp500_return",
+    "prev_vix"
+  ],
+  "model_variants": [
+    "Random Forest 80 trees depth=4 leaf=200 same E2.0 config",
+    "Logistic Regression L2 C=1 fixed"
+  ],
+  "folds": [
+    "2023H1",
+    "2023H2",
+    "2024H1",
+    "2024H2",
+    "2025H1",
+    "2025H2",
+    "2026 Jan-May"
+  ],
+  "all_training_before": "2026-06-01",
+  "opened_test": "2026 Jun-Aug, 3200 stock-days, not pristine",
+  "selection": "NO test-based threshold or hyperparameter tuning; same 0.5 classification cutoff",
+  "source_timestamps": "day-alignment from E1.x uses previous STOCK row but real before-09:00 availability unverified"
+}
