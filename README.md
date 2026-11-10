@@ -11,7 +11,7 @@
 | [全部實驗總表](#experiment-index) | [E0.3 三個月前方向](#e03) | [50 家 × NASDAQ／S&P 500](#top50) |
 | [2026 測試集比較](#test-2026) | [E2.1 Global-only](#e21) | [新聊天室銜接](#handoff) |
 | [E0.1 昨天方向](#e01) | [E2.0 Random Forest](#e20) | [專案檔案架構](#structure) |
-| [E1.0–E1.4 Logistic](#model-summary) | [E1.4 精簡二次模型](#e14) | [如何重跑](#run) |
+| [E1.0–E1.5 Logistic](#model-summary) | **[E1.5 三～五次多項式](#e15)** | [如何重跑](#run) |
 | [研究計畫](#roadmap) | [E1.2 多項式](#e12) | [完整實驗日記](#diary) |
 | [完整數據表](#test-2026) | [E1.1 訓練曲線](#e11) | [老師 PDF／資料規格](docs/COURSE_SOURCE_GUIDE.md) |
 
@@ -32,7 +32,8 @@
 | **E1.1** | Mini-batch Gradient Descent + Early Stopping | 2025 H2 AR +0.0680%；最佳 Epoch 13 | 已完成 |
 | **E1.2** | 11 Features → 77 個二次多項式項 | 2025 H2 AR +0.0630%；未改善 | 已完成 |
 | **E1.3** | 一次項 vs sin/cos vs 一次項＋sin/cos | 2025 H2 AR +0.0647%／+0.0687%／+0.0603% | 已完成 |
-| **E1.4** | **精簡 2／4 個盤前特徵；針對性二次 Logistic**；檢驗倒 U 型 | 七段 WF：Global2 Linear **CE 0.686829**；四特徵＋Global 平方項 AR **+0.0525%**；完整 14 項較差 | **本次完成** |
+| **E1.4** | 精簡 2／4 個盤前特徵；針對性二次 Logistic；檢驗倒 U 型 | 七段 WF：Global2 Linear CE 0.686829；完整二次 14 項較差 | 已完成 |
+| **E1.5** | **同樣 2／4 個特徵，測一次～五次完整多項式 Logistic** | 七段 WF：Global2 **四次 AR +0.0739%**，但只有 2/7 段勝 Always Down；**最低 CE 仍是一次** | **最新完成** |
 | **E2.0** | Random Forest，80 棵樹；7 段 Walk-Forward 選設定 | 2026 Jun–Aug AR −0.0535%，接近 Always Down | 已完成 |
 | **E2.1** | **只用原本 3 個 Global Features（RF／Logistic）**，與原始 11 個特徵比較 | RF Global-only Test AR −0.0548%；Logistic Global-only Test AR −0.0548% | **本次新增** |
 
@@ -124,6 +125,36 @@
 
 [重跑 E0.2](experiments/e0_2_follow_last_year.py) · [兩組規則的歷年與 2026 測試結果](results/E0.2/period_metrics.csv) · [設定與測試集狀態](results/E0.2/config.json)
 
+
+<a id="e15"></a>
+## E1.5 — 把特徵從一次展開到五次，真的有幫助嗎？
+
+沿用 [E1.4](#e14) 的**完全相同的兩組盤前特徵**：`global2` = NASDAQ 前晚報酬、ΔVIX；`four` = 再加上各股昨天的盤中、昨天的隔夜報酬。**每組依序比較 1、2、3、4、5 次的完整多項式**（包含交互作用）。不是只加入 `x^5`，也包含所有較低次項。固定 L2 Logistic `C=0.1`，分類門檻 0.5；每段 Fold 都僅在 Train 擬合缺值補齊與兩階段 StandardScaler，使用和 E1.4 一樣的七段 Expanding Walk-Forward。**沒有讀取或用 2026/06～08 已開封 Test 的結果來選擇次數。**
+
+| 2 Global 特徵 | 一次 | 二次 | 三次 | 四次 | 五次 |
+|---|---:|---:|---:|---:|---:|
+| 展開項數 | 2 | 5 | 9 | 14 | 20 |
+| 平均 Validation CE ↓ | **0.686829** | 0.686989 | 0.686854 | 0.687050 | 0.687218 |
+| 平均 Validation Signed AR | +0.0463% | +0.0420% | +0.0490% | **+0.0739%** | +0.0615% |
+| 七段勝 Always Down | 2/7 | 1/7 | 1/7 | 2/7 | 2/7 |
+
+| 4 特徵 | 一次 | 二次 | 三次 | 四次 | 五次 |
+|---|---:|---:|---:|---:|---:|
+| 展開項數 | 4 | 14 | 34 | 69 | 125 |
+| 平均 Validation CE ↓ | **0.687047** | 0.690677 | 0.692062 | 0.689925 | **0.702159** |
+| 平均 Validation Signed AR | +0.0414% | +0.0347% | +0.0375% | **+0.0456%** | +0.0361% |
+
+所有七段的 Always Down 平均 Signed AR 約 **+0.0425%**。高次數沒有穩定改善機率品質；如果按原先決定的**最低平均 Validation CE 選模，最佳仍是 Global2 一次模型**。
+
+![E1.5 高次 Logistic 的 Train／Validation CE 和七段 AR](results/E1.5/degree_comparison.svg)
+
+**為什麼 Global2 四次 AR 看似特別好？** 它在 **2024 H2 只選擇 5 個交易日、2025 H1 只選擇 4 個交易日**讓股票預測 UP（這兩期間幾乎都同一天選 50 支）。單單 2024/08/07 就解釋該 Fold 的 **74%**、2025/04/11 就解釋該 Fold 的 **58%** 相對 Always Down 優勢。這表示平均 AR 的提高集中於極少數事件，**不能證明四次模型有跨期間穩定的預測優勢**。
+
+**Overfitting 的證據：** 四特徵的一次到五次，平均 Train CE **0.687795 → 0.683143**（持續改善），但 Validation CE **0.687047 → 0.702159**（變差），表示更高次的模型雖然更能配合過去資料，卻容易受到極端值與市場環境變化影響。
+
+[完整可重跑 Python 程式](experiments/e1_5_high_degree_logistic.py) · [候選與 7-Fold 平均數值 CSV](results/E1.5/candidate_summary.csv) · [特殊交易日集中性診斷](results/E1.5/event_concentration.csv) · [實驗設定](results/E1.5/config.json)。
+
+**注意：** 這次仍使用老師已對齊台灣日期的美股 Global 欄位，全歷史休市與資訊發布時間尚需審核，且只報告歷史 Development / Validation，不提供新的獨立 Test 成績。
 
 <a id="e14"></a>
 ## E1.4 — 精簡二次 Logistic：極端預期會造成盤中下跌嗎？
@@ -378,6 +409,7 @@ python experiments/e1_1_logistic_early_stopping.py --zip /path/to/fin_pred_data.
 python experiments/e1_2_poly2_logistic.py --zip /path/to/fin_pred_data.zip
 python experiments/e1_3_trigonometric_logistic.py --zip /path/to/fin_pred_data.zip
 python experiments/e1_4_reduced_quadratic.py --zip /path/to/fin_pred_data.zip
+python experiments/e1_5_high_degree_logistic.py --zip /path/to/fin_pred_data.zip
 python experiments/e2_0_random_forest.py --zip /path/to/fin_pred_data.zip --jobs 4
 python experiments/e0_3_follow_three_months.py --zip /path/to/fin_pred_data.zip
 python experiments/e2_1_global_only_ablation.py --zip /path/to/fin_pred_data.zip --jobs 4
@@ -432,3 +464,4 @@ E1.3 每個版本以 Validation CE 最低選 C，結果在 `results/E1.3/`。**�
 | 2026-11-10 | **E0.3** | 昨日／三個月前方向固定規則比較；三個月以前同月日若休市，取更早最近交易日；不訓練 | 無超參數選擇 | 2026/06～08 Accuracy **49.63%**，Signed AR **−0.0020%**，只買／不交易每股日平均 **+0.0264%**；同期 E0.1 **+0.1411%** | 季度規律不穩定，不能只看單一已開封 Test |
 | 2026-11-10 | **E2.1** | 只取原本三個 Global 特徵（Nasdaq return、S&P 500 return、VIX level）與原 11 個特徵比較；同一 RF-small 設定及固定 C=1 Logistic，七段歷史 WF | 不根據 2026 Test 選參 | Global-only RF 平均 Val CE **0.687760**、Test AR **−0.0548%**；Global-only Logistic 平均 Val CE **0.687061**、Test AR **−0.0548%**；兩者全判 Down | 確認 Global 發布時間、報酬／機率與 AR 分離；再考慮門檻或其他 Global 欄位 |
 | 2026-11-11 | **E1.4** | 利用 ZIP 事前已知的 NASDAQ、ΔVIX、昨日盤中／隔夜，固定 C=0.1、比較 2／4 個輸入的一次項、部分平方與完整二次（最多 14 項） | 七段 expanding WF 的平均 CE/AR；不讀 2026/06～08 Test | Global2 Linear 七段 CE **0.686829**；四特徵＋Global 平方項七段 AR **+0.0525%**、僅 3/7 段勝 Always Down；完整二次 CE **0.690677** 更差。NASDAQ 兩端分組沒有對稱倒 U，極端負 NASDAQ 後台股盤中平均 **+0.0807%**、極端正 NASDAQ 後 **−0.0874%** | 正式開盤價不可用於 09:00 前預測；全期間 Global 來源時間仍需核對；再做分年穩定性與不確定性分析 |
+| 2026-11-11 | **E1.5** | 延續 E1.4，只用 2／4 個盤前已知的特徵，測一次～五次完整多項式 Logistic Regression；固定 C=0.1、七段 Expanding Walk-Forward | 比較每段 CE／AR，按七段平均 CE 解釋模型選擇，**未讀取 2026/06～08 Test** | Global2 四次平均 AR **+0.0739%**，但只有 **2/7** 段勝 Always Down，2024/08/07 和 2025/04/11 對收益貢獻高度集中；最佳平均 CE 是 Global2 **一次 0.686829**。四特徵五次 Val CE **0.702159**，Train CE 下降但 Validation 變差 | 高次項易 Overfitting；可優先檢驗少量有金融意義的非線性、分年和交易日區塊穩定性 |
