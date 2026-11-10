@@ -1,0 +1,9 @@
+variant,all_dates_average_ar_pct,wins_over_down_7fold,without_2024_08_07_and_2025_04_11_ar_pct,wins_over_down_after_exclusion,notes
+global2_linear,0.0462847336,2,0.0565,2,unchanged original two-feature linear
+global2_deg4,0.0738615438,2,0.0641,2,fourth degree high AR concentrated around named event dates
+global2_spline,0.0612145239,1,0.0588,1,lowest validation cross entropy but wins only one fold
+global2_plus_flow,0.0497084311,4,0.0552,4,institutional flows included
+global2_flow_spline,0.0624806017,4,0.0601,4,partial wins across periods
+global2_flow_signquad,0.0494914788,5,0.0571,5,sign-preserving quadratic features
+all_plus_tx_oi,0.0481618678,4,0.0529,4,TX_OI from provided course ZIP is NOT TX night-price data
+all_targeted_nonlin,0.0539671011,4,0.0498,3,handcrafted interactions
