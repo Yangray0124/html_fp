@@ -2,6 +2,8 @@
 
 透過歷史台股、美股與技術指標，預測指定 **50 支台股在某交易日的收盤價是否高於開盤價**。這個儲存庫記錄可重現的 ML 實驗、訓練曲線和研究日誌；目前僅包含離線回測，**還沒有建立 Phase 2 正式的每日自動提交流程**。
 
+> **下一階段（尚未重跑模型）：** 已查證可用的 [公開外部資料來源與 09:00 可用性](docs/PUBLIC_DATA_SOURCES.md)，先評估台指期夜盤及前一日法人／融資融券。**目前 E1.0～E1.6 的既有分數尚未使用這批新外部資料。**
+
 ## <a id="contents"></a>🧭 快速導覽
 
 > **第一次閱讀：** 建議先看 [實驗總表](#experiment-index)，再看 [2026 歷史測試](#test-2026) 與 [研究方法](#roadmap)。需要換聊天室，直接開 [PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md)。
@@ -13,7 +15,7 @@
 | [E0.1 昨天方向](#e01) | [E2.0 Random Forest](#e20) | [專案檔案架構](#structure) |
 | [E1.0–E1.6 Logistic](#model-summary) | **[E1.6 三態策略（含觀望）](#e16)** | [如何重跑](#run) |
 | [研究計畫](#roadmap) | [E1.2 多項式](#e12) | [完整實驗日記](#diary) |
-| [完整數據表](#test-2026) | [E1.1 訓練曲線](#e11) | [老師 PDF／資料規格](docs/COURSE_SOURCE_GUIDE.md) |
+| [公開資料研究計畫](docs/PUBLIC_DATA_SOURCES.md) | [E1.1 訓練曲線](#e11) | [老師 PDF／資料規格](docs/COURSE_SOURCE_GUIDE.md) |
 
 ---
 
