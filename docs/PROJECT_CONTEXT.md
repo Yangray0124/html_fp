@@ -2,6 +2,36 @@
 
 Updated: **2026-11-11 (Asia/Taipei)**. Repository: `Yangray0124/html_fp` (private).
 
+## LATEST E1.5 — Degree 1 to 5 polynomial Logistic (2026-11-11)
+
+User asked: with E1.4's reduced features, does increasing to higher polynomial degrees (third, fourth, fifth) help? **We executed the experiment on the user's original course ZIP**, same 50-stock pooled data; E1.5 uses identical E1.4 input extraction, train-only median imputer, input StandardScaler, complete polynomial degree expansion, train-only post-expansion StandardScaler, fixed L2 logistic **C=0.1** and cutoff 0.5. Tested BOTH:
+- `global2 = [us_nasdaq, us_vix_delta]`, terms degree 1→5: **2, 5, 9, 14, 20**.
+- `four = [us_nasdaq, us_vix_delta, prev_intraday, prev_overnight]`, terms degree 1→5: **4, 14, 34, 69, 125**.
+- Seven expanding historical development folds, 2023 H1/H2, 2024 H1/H2, 2025 H1/H2, 2026 Jan-May. NO evaluations or degree selection on 2026 Jun-Aug *already-opened* Test. U.S. source date alignment is sample-verified only; full before-09:00 timestamp audit still pending.
+
+### Results (equally weighted folds)
+
+| Inputs | Degree | Terms | Mean training CE | Mean validation CE | Mean validation signed AR | Beats Always Down |
+|---|---:|---:|---:|---:|---:|---:|
+| global2 | **1** | 2 | 0.688160 | **0.686829** | +0.0463% | 2/7 |
+| global2 | 2 | 5 | 0.688013 | 0.686989 | +0.0420% | 1/7 |
+| global2 | 3 | 9 | 0.687593 | 0.686854 | +0.0490% | 1/7 |
+| global2 | **4** | 14 | 0.686234 | 0.687050 | **+0.0739%** | **2/7** |
+| global2 | 5 | 20 | 0.685984 | 0.687218 | +0.0615% | 2/7 |
+| four | **1** | 4 | 0.687795 | **0.687047** | +0.0414% | 3/7 |
+| four | 2 | 14 | 0.686953 | 0.690677 | +0.0347% | 3/7 |
+| four | 3 | 34 | 0.685863 | 0.692062 | +0.0375% | 4/7 |
+| four | 4 | 69 | 0.683947 | 0.689925 | +0.0456% | 4/7 |
+| four | **5** | 125 | **0.683143** | **0.702159** | +0.0361% | 2/7 |
+
+All-fold Always Down signed AR **+0.0425%**. If selecting models by PREDECLARED mean validation CE (as in E1.4), **global2 degree 1 stays best**. A fourth-degree Global2 model has mean signed AR +0.0739%, but this is NOT stable: only 2/7 folds outperform Always Down. It predicts UP on just 5 dates in 2024 H2 and 4 dates in 2025 H1. In 2024 H2 a single date, **2024-08-07**, produced **74.1%** of that fold's AR uplift over Always Down. In 2025 H1, **2025-04-11** produced **58.3%** of uplift. 50 stocks on one date are strongly correlated, not 50 independent market events.
+
+**Clear overfitting:** With four original variables, as degree goes from 1 to 5, mean training CE improves 0.687795 → 0.683143, but mean validation CE worsens 0.687047 → 0.702159 (higher degree also magnifies tail observations). This does not prove that a small prespecified meaningful nonlinear term cannot help; only blindly increasing complete polynomial degree is ineffective on these folds.
+
+**Artifacts in GitHub:** `experiments/e1_5_high_degree_logistic.py` (self-contained re-run based on E1.4 loader), `results/E1.5/candidate_summary.csv`, `results/E1.5/config.json`, `results/E1.5/event_concentration.csv`, `results/E1.5/degree_comparison.svg`. Local current-session folder `/mnt/data/E1_5_high_degree/` contains **all 70 fold-level metric rows**, detailed Matplotlib figures and source code. A downloadable ZIP can transfer these; do not invent permanent GitHub source file refs or claim the CSV ZIP is in GitHub unless uploaded.
+
+**Next**: Check if a signed expectation-gap proxy, rather than unconstrained powers, is stable across years and per-day resampling; validate full US source timestamps before 09:00 and keep future genuinely unseen test. No improvement to generalization has been established by going to degree 5.
+
 ## NEWEST RESEARCH: E1.4 reduced quadratic Logistic (2026-11-11)
 
 User hypothesized an **inverted-U** between expectations and intraday returns: both excessively bullish/bearish expectation cause intraday declines, moderate expectation raises returns. This is testable by `sigmoid(b0+b1*x+b2*x²)`; inverted-U logit requires **b2<0** and a vertex within the relevant observed range. Important distinction: **signed** fair-value minus opening-price discrepancy predicts opposite directional moves depending on sign, while squaring alone `(expected-actual)^2` destroys sign and implies symmetric outcomes. **Actual opening price cannot be used as a Phase2 input because submission is before Taiwan 09:00.** Historical opening price can be used for descriptive mechanism testing, NEVER as an input for same-day predictions.
