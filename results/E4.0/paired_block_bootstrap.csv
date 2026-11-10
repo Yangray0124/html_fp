@@ -1,0 +1,6 @@
+E4_model,baseline,mean_uplift_percentage_points,bootstrap_5day_p2.5_pp,bootstrap_5day_p97.5_pp,bootstrap_percent_positive
+return_extended_huber_lgbm,down,0.035981,-0.002269,0.079205,0.9648
+return_extended_huber_lgbm,yesterday,0.092605,0.043232,0.145646,1.0000
+return_extended_huber_lgbm,class_global2_flow_spline,0.016005,-0.015172,0.047528,0.8528
+return_extended_huber_lgbm,return_core_huber_lgbm,0.012464,-0.018306,0.045637,0.7728
+return_extended_huber_lgbm,return_extended_hgbr,0.010168,-0.014241,0.034469,0.7842
