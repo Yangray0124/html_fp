@@ -71,16 +71,31 @@ python experiments/e1_3_trigonometric_logistic.py --zip fin_pred_data.zip
 
 Despite IDs E1.0/E1.1/E1.2/E1.3, these are **variations of ONE model family: Logistic Regression** (different optimization or basis functions). The course report requires **at least FOUR different ML approaches**, so **do not claim the four IDs already satisfy that requirement**. E2.0 Gradient Boosted Decision Trees would introduce a second family; plan additional materially different approaches later.
 
+## Latest completed simple-rule experiment E0.1 (2026-11-10)
+
+The user asked to **test following yesterday's direction with the simplest possible rule**, and explicitly requested postponing the Tree Model E2.0. Implemented **E0.1** with `experiments/e0_1_follow_yesterday.py`; results `results/E0.1/period_metrics.csv`, configuration `config.json`, year plot `yearly_ar_2020_2025.svg`. Only **2020–2025**, fixed 50 designated stocks (`Top50@Y`), 72,874 valid stock-days and 1,458 distinct trading days. **Do not inspect 2026/06–08 labels** until a genuinely predeclared future-style assessment; E0.1 never uses them.
+
+Two interpretations, previous available **stock** trading-day `y_{t-1}` only, enter today at open and close at close:
+- **E0.1-A direction-following:** yesterday UP → today's LONG; yesterday DOWN → today's SHORT. Competition AR mean **−0.0220217%** per stock-day, direction accuracy **50.2950%**. If simulated as a daily-rebalanced equal-weight portfolio (ignoring costs and short-sale restrictions), starting equity 1 ends at **0.712939** after 2025.
+- **E0.1-B buy/cash:** yesterday UP → today's LONG; yesterday DOWN → **cash**. Mean return across all stock-days **−0.0250750%**; mean realized return on selected buys **−0.0556667%**; fraction of days/stock pairs bought **45.0449%**. Simulated equity ends **0.686178**. This is an **investment illustration, NOT a valid alternate competition AR**: the contest requires an up/down prediction for every stock.
+- Baselines: Always Down (SHORT all) stock-day AR **+0.0281283%**, simulated equity **1.442299**; Always Up (LONG all) AR **−0.0281283%**, equity **0.635151**. These are unrealistic without costs, capital/margin, short-sale feasibility, taxes, financing and executable prices. Simulated daily compounded wealth **IS NOT the contest's AR**.
+- Conditional same-day return: if yesterday UP, today `r` mean **−0.0556667%**; if yesterday DOWN, today mean **−0.00555594%**. Thus naive sign persistence does not offer a strong signal. Annual direction-following signed AR: **2020 −0.0822%; 2021 −0.0477%; 2022 +0.0087%; 2023 +0.0174%; 2024 −0.0008%; 2025 −0.0268%**. One moderate positive year does not generalize.
+- Plots: daily simulated equity PNG/SVG are local artifacts for this conversation; **the GitHub repo has the yearly comparison SVG and code to regenerate daily curves**. No row-level raw course stock data was committed.
+
+**Revised order:** First continue **simple interpretable no-training baselines** (e.g. E0.2 reversed previous sign / short-run conditional heuristics, if user approves), then improve chronological walk-forward / data availability and retain 2026 Jun-Aug, **then consider E2.0 Tree Model later**. Tree is marked deferred; it was NOT run. The user's request to postpone the tree model overrides older roadmap text.
+
 ## Planned experiment registry
 
 | ID | Status | Plan |
 |---|---|---|
-| **E2.0** | **PLANNED — NOT RUN** | Gradient Boosted Decision Trees on original 11 lagged features; use predeclared chronological walk-forward folds, compare CE/AR/accuracy/up rate against Always Down; verify availability timestamps and guard against using the already-inspected 2025 H2 or 2026 Jan–May tests for tuning. |
+| **E0.2** | OPTIONAL NEXT, NOT RUN | Explore simple opposite-of-yesterday / short-window rules; stratify by year; predeclare evaluation rules. |
+| **Validation protocol** | PRIORITY | Use chronological walk-forward blocks and correct 09:00 feature availability before more complex models. |
+| **E2.0** | **DEFERRED — NOT RUN** | Gradient Boosted Decision Trees on original 11 lagged features, after simple baselines and the walk-forward protocol are understood. |
 
 ## Next research decisions
 1. **Do not keep choosing models from either already-inspected 2025 H2 or 2026 Jan–May test values.** Prefer chronological walk-forward cross-validation on training/validation periods. Reserve genuinely untouched future competition days for an honest check.
 2. Diagnose why models predict down almost all the time (class distribution, calibration, predicted probabilities, input drift, outliers, per-day vs per-stock evaluation).
-3. Next planned **E2.0**: gradient boosted trees learn data-dependent thresholds and conditional interactions. The split rules are interpretable in contrast to globally fixed sin/cos; guard against overfitting with regularization, small depth, and walk-forward validation. Feature ablation and corrected global market timestamps are also priorities.
+3. **E2.0 is deferred at user request.** Start with E0.1 and further simple, interpretable rules (if desired) before trees. When resumed, gradient boosted trees learn data-dependent thresholds and conditional interactions. The split rules are interpretable in contrast to globally fixed sin/cos; guard against overfitting with regularization, small depth, and walk-forward validation. Feature ablation and corrected global market timestamps are also priorities.
 4. The competition score uses AR, but choosing by Validation AR is noisy; predeclare selection metric and evaluate stability across walk-forward folds.
 5. No assumption that existing data CSV is current enough for upcoming Phase 2: get latest **Live Training Data**, check availability and 09:00 cutoffs, then generate exactly 50 outputs in the official daily template.
 
@@ -108,4 +123,4 @@ The course ZIP is confirmed to **end on 2026-08-31**, with true `y` labels for t
 
 **Data-sharing rule from SDAI slides:** Do not share the supplied dataset with non-enrolled individuals, and do not use it for other tasks. The private GitHub repo is safer than public but not a guarantee of zero exposure; inspect collaborators, app access and tokens. The GitHub connector in this chat can write UTF-8 documents, **not the original large binary ZIP/PDFs from local file paths**, so the originals have NOT been uploaded. They remain accessible from the original chat and a separate local handoff ZIP provided to the user, if needed; the user must choose an authorized place to store their originals.
 
-**When starting another chat:** “請讀取我的 GitHub 私人 Repo `Yangray0124/html_fp` 裡 `docs/PROJECT_CONTEXT.md`、`README.md`、`docs/COURSE_SOURCE_GUIDE.md`、`docs/DATA_MANIFEST.md`、`docs/PREDICTABILITY_RESEARCH.md`。之後先幫我設計 Walk-Forward 與真正保留的 2026/06～08 測試，再繼續 E2.0 Tree-based Model。需要實際訓練時，我會提供原始 `fin_pred_data.zip`。”
+**When starting another chat:** “請讀取我的 GitHub 私人 Repo `Yangray0124/html_fp` 裡 `docs/PROJECT_CONTEXT.md`、`README.md`、`docs/COURSE_SOURCE_GUIDE.md`、`docs/DATA_MANIFEST.md`、`docs/PREDICTABILITY_RESEARCH.md`。之後先幫我設計 Walk-Forward 與真正保留的 2026/06～08 測試，先繼續簡單規則策略與 Walk-Forward；Tree E2.0 暫時不要做。需要實際訓練時，我會提供原始 `fin_pred_data.zip`。”
