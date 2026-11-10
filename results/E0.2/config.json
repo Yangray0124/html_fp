@@ -1,0 +1,58 @@
+{
+  "experiment_id": "E0.2",
+  "experiment_date": "2026-11-10",
+  "scope": "Course Top50@Y, 2021–2025 development vs 2026-06-01 to 2026-08-31 opened test",
+  "rule": "For each stock and target trading date, use that stock's label on the same calendar month/day one year ago, or last earlier trading date (not a future day).",
+  "baseline": "E0.1 previous stock trading day's label",
+  "action_types": [
+    "signed up/down (contest AR)",
+    "only buy if predicted up / else cash (illustrative)"
+  ],
+  "split": "2026/06–08 test formally opened once after explicit user request; NEVER treat this window as pristine again",
+  "trade_assumptions": "Buy at same day's adjusted open and sell at adjusted close, no costs, slippage, margin, liquidity or short-sale constraints",
+  "rows_test": 3200,
+  "dates_test": 64,
+  "test_summary": {
+    "yesterday": {
+      "accuracy": 0.52375,
+      "signed_AR": 0.0014110906409213096,
+      "buy_cash_mean": 0.0009795111152897382,
+      "compounded_equity_signed": 1.0925298660555525,
+      "compounded_equity_buycash": 1.0631852587056374
+    },
+    "last_year": {
+      "accuracy": 0.4871875,
+      "signed_AR": -0.0002819902271991148,
+      "buy_cash_mean": 0.000132970681229526,
+      "compounded_equity_signed": 0.9806279490901731,
+      "compounded_equity_buycash": 1.0074159829314657
+    },
+    "always_down": {
+      "accuracy": 0.5265625,
+      "AR": -0.0005479315896581669,
+      "compounded_equity": 0.960908809340194
+    },
+    "always_up": {
+      "accuracy": 0.4734375,
+      "AR": 0.0005479315896581669
+    }
+  },
+  "test_monthly_AR_percentage": {
+    "2026-06": {
+      "yesterday": 0.0942,
+      "last_year": -0.2903,
+      "always_down": -0.1544
+    },
+    "2026-07": {
+      "yesterday": 0.2979,
+      "last_year": 0.3335,
+      "always_down": 0.2812
+    },
+    "2026-08": {
+      "yesterday": 0.0237,
+      "last_year": -0.145,
+      "always_down": -0.3072
+    }
+  },
+  "notes": "Only 64 dates available through Aug 31; does not cover full 2026/06–09 Phase 1 84-date target. A single test interval does not prove stable predictability."
+}
