@@ -8,7 +8,7 @@
 
 | 🔬 **實驗與比較** | 📈 **最新研究** | 📚 **資料與操作** |
 |:---|:---|:---|
-| [全部實驗總表](#experiment-index) | [E0.3 三個月前方向](#e03) | [50 家公司與大盤指數](#top50) |
+| [全部實驗總表](#experiment-index) | [E0.3 三個月前方向](#e03) | [50 家 × NASDAQ／S&P 500](#top50) |
 | [2026 測試集比較](#test-2026) | [E2.1 Global-only](#e21) | [新聊天室銜接](#handoff) |
 | [E0.1 昨天方向](#e01) | [E2.0 Random Forest](#e20) | [專案檔案架構](#structure) |
 | [E1.0–E1.3 Logistic](#model-summary) | [E1.3 sin/cos](#e13) | [如何重跑](#run) |
@@ -70,20 +70,34 @@
 
 **解讀：** 三個 Global Features 在 Logistic 的平均歷史 Validation CE 反而更低，在這次已開封 Test 也是較低；但兩個 Global-only 模型都 **3200/3200 預測下跌**，其 Signed AR 自然等於 Always Down。改善機率預測，不代表超過 0.5 的方向分類會改變，更不保證 AR 變高。
 
-**Global 資訊時間對齊：** E1.x 的 `load_features` 先按日期將 Global CSV 與每支股票合併，然後對 `nasdaq_return`、`sp500_return`、`^VIX` 在**該股票時間序列上各自 `.shift(1)`**。所以今天股票的特徵是**上一個股票交易日對應日期的 Global 紀錄**，不是保證「前一個美股交易日」。通常美股前一日的收盤在台灣當日清晨可得，但遇到假期、缺值、資料商不同時區時，需另行確認 09:00 前確實已公布；目前只是歷史資料的簡化對齊，**還沒有完成真實來源時間戳記驗證**。
+**Global 資訊時間對齊（2026-11-10 重新核對）：** E1.x 的 `load_features` 先按台灣日期合併 Global CSV，再將 Nasdaq／S&P／VIX 欄位 `shift(1)`。但我們已用真實歷史價格核實：Global 的美股欄位至少在 2020/01/03、01/06 已經記錄**前一個美股交易日的收盤**，所以舊版 E2.1 可能額外多 Lag 一個台股交易日，不能據此否定原本應可於 09:00 前取得的美股訊號。舊結果不更動；後續需先修正並驗證全期間的資料發布時間，再另開新實驗。詳見 [Global 相關性與時間對齊](docs/TOP50_GLOBAL_INDICES.md)。
 
 [程式](experiments/e2_1_global_only_ablation.py) · [Walk-Forward 比較](results/E2.1/walk_forward_summary.csv) · [測試數值](results/E2.1/split_metrics.csv)
 
 <a id="top50"></a>
-## 指定的 50 家公司與台股指數
+## 指定 50 家公司 vs NASDAQ、S&P 500、VIX（優先閱讀）
 
-課程 `Top50@Y` 的 50 個代號**不是台灣 50 ETF（0050）成分股的同義詞**：當中有 **48 家上市、2 家上櫃（元太與鈊象）**。用 2020～2025 年個股 **還原收盤到收盤報酬**，與課程 Global CSV 的 **`^TWII`（台灣加權指數）收盤報酬**，按同日期計算 Pearson 相關係數：中位數 **0.512**，最高台積電 **0.869**，最低遠傳 **0.225**。這是同時變動的關係，**不是預測力，也不是某股票在指數的權重**。
+**本節是與使用者確認後修正的重點：我們要看的是 50 家台股與美國／全球市場的關係，而不是只看台灣加權指數。** 資料期間 **2020～2025**，使用課程 `^IXIC`（NASDAQ Composite）、`^GSPC`（S&P 500）、`^VIX`。對每支股票計算**與上一晚美股資料的 Pearson 相關係數**，並且嚴格區分台股昨收到今開、昨收到今收、今開到今收三種不同的報酬。
 
-![50 家公司與台灣加權指數的同步日報酬相關係數](results/Top50/top50_taiex_correlation.svg)
+| 50 家的歷史 r 中位數 | NASDAQ Composite | S&P 500 |
+|---|---:|---:|
+| **台股隔夜（昨收→今開）** | **+0.414** | **+0.411** |
+| 台股收盤到收盤（昨收→今收） | +0.216 | +0.203 |
+| **台股盤中（今開→今收；本競賽預測目標）** | **−0.040** | **−0.044** |
 
-**<a href="docs/TOP50_COMPANIES_TAIEX.md">查看 50 家完整清單（代號、名稱、產業、上市／上櫃、相關係數、Beta）</a>** · [50 家完整 CSV](results/Top50/top50_taiex_daily_correlation_2020_2025.csv) · [Beta 散佈圖](results/Top50/top50_taiex_beta_scatter.svg)
+重要的金融直覺是：**前一晚美股的資訊，很多可能先反映在台股隔天的開盤跳空，之後的盤中報酬未必跟著美股方向繼續變動。** 50 家的 `ΔVIX` 與台股盤中 r 中位數約 **+0.046**。此外 NASDAQ 與 S&P 500 在此 Global CSV 中的日報酬 r 約 **+0.949**，屬於高度相關、訊號重疊的兩種特徵，並非獨立資訊。
 
-這也是為什麼 **台積電股價與大盤常一起動，卻不能由此推論大盤能預測台積電**：加權指數本來就使用上市公司發行市值來加權，大型權值股與指數的關係部分是機械性。詳細請看完整公司表與指數編製說明。
+![50 家台股與美股指標的隔夜／盤中相關性](results/Top50/top50_us_global_heatmap.svg)
+
+**<a href="docs/TOP50_GLOBAL_INDICES.md">完整 50 家公司 × NASDAQ／S&P 500／VIX 指標表、時差解釋與逐股數值</a>** · [完整數值 CSV](results/Top50/top50_us_global_correlations_2020_2025.csv) · [可重算分析程式](scripts/analyze_top50_global_indices.py)
+
+### 必看：Global 資料可能已經對齊台灣的可得日期
+
+對照歷史收盤價確認：老師 ZIP 的 `global_data.csv` 中 `2020-01-03` 的 NASDAQ=**9092.19**、S&P 500=**3257.85**，**對應美股 2020-01-02 收盤**；`2020-01-06` 的 NASDAQ=**9020.77**、S&P 500=**3234.85**，對應美股 2020-01-03 收盤。這代表 **Global 的美股數值至少在這些日期已按隔天台灣日期對齊**。
+
+**⚠️ E1.0～E2.1 的既有程式，是先以相同台灣日期合併 Global 後，仍多做了一次 `.shift(1)`。這可能讓原本已經是「前晚美股」的資料再多落後一個股票交易日。** 舊實驗結果保留，不可偷偷覆蓋或宣稱它們是修正後的結果；若要比較修正前後，必須另開新實驗，並先處理台美假日、Missing Values 與 09:00 真實可得時間。特別是 E2.1 Global-only 的結論，**不應視為對「真正前晚美股資訊」的最終評估**。
+
+原先與台灣加權指數 `^TWII` 的分析仍保留：[舊版 50 家與 TAIEX 的完整公司表](docs/TOP50_COMPANIES_TAIEX.md) · [台股加權相關係數圖](results/Top50/top50_taiex_correlation.svg)。`^TWII`、`^KS11` 當日完整收盤資訊不能直接拿來做台北 09:00 前的預測；僅可做事後關聯分析。
 
 <a id="test-2026"></a>
 ## 2026 年 6～8 月測試：跟昨天 vs 跟去年
@@ -289,6 +303,7 @@ html_fp/
 ├── docs/methodology.md                # 時間切分、11 個特徵、避免 leakage
 ├── docs/FEATURES_AND_RSI.md           # RSI 直覺、特徵與非線性解釋
 ├── docs/PROJECT_CONTEXT.md            # 新聊天室銜接：規則、進度、實驗、下一步
+├── docs/TOP50_GLOBAL_INDICES.md       # 最新：50 家台股與 Nasdaq/S&P500/VIX 的隔夜／盤中關係
 ├── experiments/
 │   ├── e0_1_follow_yesterday.py       # E0.1 跟昨日方向／買現金
 │   ├── e0_2_follow_last_year.py       # E0.2 去年同日方向／買現金
@@ -300,6 +315,7 @@ html_fp/
 │   ├── e0_3_follow_three_months.py    # E0.3 三個月前方向
 │   └── e2_1_global_only_ablation.py   # E2.1 3 Global vs 11 features
 ├── scripts/plot_comparison.py         # 由聚合數值重繪比較圖
+├── scripts/analyze_top50_global_indices.py # 50 家美股指標相關性計算
 └── results/
     ├── comparison_ar.svg
     ├── E1.0/                           # 設定、權重、Train/Val/Test 聚合表
@@ -311,7 +327,7 @@ html_fp/
     ├── E2.0/                           # RF 七段驗證、模型比較、重要度與圖表
     ├── E0.3/                           # 三個月前簡單規則
     ├── E2.1/                           # Global-only 與完整特徵消融
-    └── Top50/                          # 50 家公司與 TAIEX 歷史共變統計
+    └── Top50/                          # 50 家與 Nasdaq、S&P 500、VIX、TAIEX 相關性
 ```
 
 <a id="run"></a>
@@ -330,6 +346,7 @@ python experiments/e1_3_trigonometric_logistic.py --zip /path/to/fin_pred_data.z
 python experiments/e2_0_random_forest.py --zip /path/to/fin_pred_data.zip --jobs 4
 python experiments/e0_3_follow_three_months.py --zip /path/to/fin_pred_data.zip
 python experiments/e2_1_global_only_ablation.py --zip /path/to/fin_pred_data.zip --jobs 4
+python scripts/analyze_top50_global_indices.py --zip /path/to/fin_pred_data.zip
 python scripts/plot_comparison.py
 ```
 
@@ -354,7 +371,9 @@ E1.3 每個版本以 Validation CE 最低選 C，結果在 `results/E1.3/`。**�
 |---|---|---|---|---|
 | **E0.3** | **下一個候選（未測）** | 昨日方向反轉、週期移動平均等非常簡單的預先固定規則 | 檢查可能的短期均值回歸或趨勢，而不是碰運氣選規則 | 先多時段 Walk-Forward；2026/06～08 已打開，不得拿來挑參數 |
 | **時間驗證流程** | **優先改進** | Walk-Forward 資料切分、近期資料重訓與完整防 Leakage 檢查 | 先讓評估方式接近真正的未來預測，避免對單一年份過度樂觀 | 2026/06～08 已評估過 E0.1/E0.2/E2.0，現在只能當已開封的歷史比較，不可用它挑參數 |
-| **E2.2（待測）** | **未執行** | Random Forest 的機率校準／分類門檻，先在歷史 Walk-Forward 選擇 | 檢查為何幾乎全判下跌 | 不得用已開封 2026/06～08 調門檻 |
+| **資料對齊校正（優先）** | **尚未重跑模型** | 核對 Global 原始市場收盤日、台灣日期、休市日與資料可得時間，修正額外 Lag | 舊版 Global 特徵可能多延後一個交易日 | 只用歷史 Walk-Forward 選模，不動既有 E1/E2 成績 |
+| **E2.2（待測）** | **未執行** | 修正後美股 Global Feature 的重新訓練與消融比較 | 測試真正前一晚 Nasdaq／S&P／VIX 在盤中是否有訊號 | 2026/06～08 已開封，不拿來選模或門檻 |
+| **機率校準（後續）** | **未執行** | Random Forest 機率校準、分類門檻 | 檢查為何幾乎全判下跌 | 新實驗與資料對齊完成後再做 |
 
 ## 實驗編號規則
 
