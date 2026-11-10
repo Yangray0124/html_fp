@@ -2,14 +2,70 @@
 
 透過歷史台股、美股與技術指標，預測指定 **50 支台股在某交易日的收盤價是否高於開盤價**。這個儲存庫記錄可重現的 ML 實驗、訓練曲線和研究日誌；目前僅包含離線回測，**還沒有建立 Phase 2 正式的每日自動提交流程**。
 
+## <a id="contents"></a>目錄
+
+- [實驗總表：所有已完成／規劃中的實驗](#experiment-index)
+- [2026 年 6～8 月測試：E0.1 與 E0.2](#test-2026)
+- [新聊天室銜接與資料說明](#handoff)
+- [E0.1：跟昨天方向（2020～2025 歷史比較）](#e01)
+- [E1.0～E1.3：Logistic Regression 實驗比較](#model-summary)
+- [E1.3：sin/cos 特徵實驗](#e13)
+- [E1.2：二次多項式特徵](#e12)
+- [E1.1：訓練與 Validation 曲線](#e11)
+- [程式與檔案架構](#structure) · [如何重跑](#run)
+- [後續研究計畫](#roadmap) · [完整實驗日記](#diary)
+
+<a id="experiment-index"></a>
+## 實驗總表
+
+> 這裡只放每次實驗的 **方法與主要結論**；參數、所有數值與研究理由留在各實驗資料夾和最下面的日記。**2025 H2 與 2026 Jun–Aug 是不同測試期間，不能把兩者分數直接排名。**
+
+| 實驗 ID | 方法／更動 | 重點結果（註明測試期間） | 狀態 |
+|---|---|---|---|
+| **E0.0** | 永遠預測下跌（無訓練對照） | 2025 H2 AR +0.0715%；2026 Jun–Aug AR −0.0548% | 已完成 |
+| **E0.1** | 跟昨天方向；另測昨天漲才買、否則現金 | **2026 Jun–Aug Signed AR +0.1411%**；只買策略模擬累積 +6.32% | 已完成 |
+| **E0.2** | 去年同月同日方向；休市就找去年之前最近一個交易日 | 2026 Jun–Aug Signed AR −0.0282%；只買策略模擬累積 +0.74% | **本次新增** |
+| **E1.0** | 原始 11 Features + Logistic Regression | 2025 H2 AR +0.0647% | 已完成 |
+| **E1.1** | Mini-batch Gradient Descent + Early Stopping | 2025 H2 AR +0.0680%；最佳 Epoch 13 | 已完成 |
+| **E1.2** | 11 Features → 77 個二次多項式項 | 2025 H2 AR +0.0630%；未改善 | 已完成 |
+| **E1.3** | 一次項 vs sin/cos vs 一次項＋sin/cos | 2025 H2 AR +0.0647%／+0.0687%／+0.0603% | 已完成 |
+| **E2.0** | Gradient Boosted Decision Trees | **還沒執行，延後研究** | 延後 |
+
+<a id="test-2026"></a>
+## 2026 年 6～8 月測試：跟昨天 vs 跟去年
+
+**評估期間：2026-06-01～2026-08-31，指定 50 支股票 × 64 交易日 = 3,200 筆。** 2026/09 不在目前 ZIP 裡，所以這不是完整 84 日的 Phase 1 分數。
+
+兩種規則完全不訓練：`E0.1: 預測今日 y = 昨日該股 y`；`E0.2: 預測今日 y = 去年同月同日該股 y`，若去年那天休市則回溯到當天以前最後一個交易日。兩種都使用同樣的 50 支股票、同樣的測試日期。
+
+| 策略 | 2026 Jun–Aug 方向正確率 | Signed AR（長／短，競賽定義） | 只買／否則現金的平均股票日報酬 | 示意複利資金終值（只買／現金，起始 1） |
+|---|---:|---:|---:|---:|
+| **E0.1 跟昨天** | **52.38%** | **+0.1411%** | **+0.0980%** | **1.0632** |
+| **E0.2 跟去年同日** | 48.72% | −0.0282% | +0.0133% | 1.0074 |
+| Always Down | 52.66% | −0.0548% | 不適用 | 不適用 |
+| Always Up | 47.34% | +0.0548% | 不適用 | 不適用 |
+
+![E0.1 與 E0.2 在 2026/6–8 的示意累積資產](results/E0.2/test_equity_monthly_2026_06_08.svg)
+
+圖片是**每日複利後，截取各月底的資產值**（不等於競賽平均 AR）。沒有考慮交易手續費、稅、滑價、放空限制等，因此不能當成實際獲利；「只買不放空」也不是正式競賽的 0／1 Signed AR 計分方式。
+
+為什麼不能只看這段就認定「跟昨天」有規律？在 **2021～2025** 共 1,214 個交易日裡，跟昨天 Signed AR **−0.0099%**、跟去年同日 **+0.0248%**、Always Down **+0.0269%**；到了 2026 Jun–Aug，排名反轉。2026 的三個月中，跟去年同日僅 7 月 AR 為正，6 月與 8 月為負，跨市場期間穩定性不足。
+
+**測試集狀態已變更：2026/06～08 現在正式被我們打開過。** E0.1、E0.2 規則在檢視這段結果前已固定，這次可視為一次歷史測試；但**往後不能再把同一段當作未觀察過的 Test，也不能根據這次結果反覆挑模型與調參**。
+
+[重跑 E0.2](experiments/e0_2_follow_last_year.py) · [兩組規則的歷年與 2026 測試結果](results/E0.2/period_metrics.csv) · [設定與測試集狀態](results/E0.2/config.json)
+
+
+<a id="handoff"></a>
 ## 新聊天室／原始檔案銜接
 
 **先閱讀 [PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md)**，再閱讀 [課程兩份 PDF 說明與文字擷取](docs/COURSE_SOURCE_GUIDE.md)、[資料結構與版本 SHA](docs/DATA_MANIFEST.md)、[能否預測的實驗性分析](docs/PREDICTABILITY_RESEARCH.md)。GitHub 上另有原始 `final.pdf`（4 頁）與 SDAI 說明 PDF（26 頁）的**文字擷取版本**，可供搜尋，但圖片／頁面版面需要原始 PDF。
 
-**原始 `fin_pred_data.zip`、二進位 PDF 和 submission 範本沒有直接放進 GitHub**。課堂教材明確限制不得把原始資料集分享給非修課人士，也不得用於本競賽以外的用途。Private Repo 不是零風險保障，且資料保密不能取代防止 Look-ahead Leakage。原始輸入資料請保存在本人受控的位置，新聊天室如需實際重跑可重新提供 ZIP／原始 PDF。2026/06～08 的 `y` 已存在 ZIP，但這些日期應作為後續凍結模型後才評估的保留區間；現有 ZIP 無完整 2026/09 資料。
+**原始 `fin_pred_data.zip`、二進位 PDF 和 submission 範本沒有直接放進 GitHub**。課堂教材明確限制不得把原始資料集分享給非修課人士，也不得用於本競賽以外的用途。Private Repo 不是零風險保障，且資料保密不能取代防止 Look-ahead Leakage。原始輸入資料請保存在本人受控的位置，新聊天室如需實際重跑可重新提供 ZIP／原始 PDF。2026/06～08 的 `y` 已存在 ZIP，且**本次 E0.1／E0.2 已在固定規則後正式打開測試**，因此不再是完全未查看的保留測試集；現有 ZIP 沒有完整 2026/09 資料。
 
 **最新驗證觀點：** 2020～2025 年的 50 支指定股票中，「昨天同方向」策略準確率約 50.30%，AR −0.0220%，弱於 Always Down 的 +0.0281%。E1.0～E1.3 也未穩定勝過簡單基準，因此**目前尚無可靠可預測性的證據**。詳細見 [PREDICTABILITY_RESEARCH.md](docs/PREDICTABILITY_RESEARCH.md)。
 
+<a id="e01"></a>
 ## E0.1 — 只跟著昨天的漲跌買，真的會有效嗎？（最新基準實驗）
 
 **2020～2025：50 支指定股票，1,458 個交易日、72,874 筆可使用「昨日方向」的樣本。** 不需要 ML 訓練，僅以該股前一個可用交易日的 `y` 判斷今日：
@@ -31,10 +87,11 @@ E0.1-A 的方向正確率為 **50.30%**。昨天上漲的股票，今天開盤�
 
 ![E0.1 Year-by-year signed returns](results/E0.1/yearly_ar_2020_2025.svg)
 
-> 上述**平均報酬**按股票交易日計算；**模擬資產終值**則把每天 50 支股票等權配置的收益率做複利，兩者不是同一個指標。忽略交易成本、稅、滑價、放空限制，且使用還原開收盤價，**不應視為真實可交易績效**。E0.1-B 是買／現金的投資示意，不是競賽要求每個股票都預測 0/1 時可以直接用來算 AR 的策略。2026 年 6～8 月保留測試未使用。
+> 上述**平均報酬**按股票交易日計算；**模擬資產終值**則把每天 50 支股票等權配置的收益率做複利，兩者不是同一個指標。忽略交易成本、稅、滑價、放空限制，且使用還原開收盤價，**不應視為真實可交易績效**。E0.1-B 是買／現金的投資示意，不是競賽要求每個股票都預測 0/1 時可以直接用來算 AR 的策略。E0.1 最初的 2020～2025 研究未使用 2026 年 6～8 月；但本次對照實驗已正式評估該時段，詳見 [2026 測試](#test-2026)。
 
 [重跑程式](experiments/e0_1_follow_yesterday.py) · [逐年結果](results/E0.1/period_metrics.csv) · [實驗設定](results/E0.1/config.json)
 
+<a id="model-summary"></a>
 ## 最新模型結果（2026-11-10）
 
 <details open><summary><strong>目前進度：Logistic Regression Baselines</strong></summary>
@@ -67,6 +124,7 @@ E0.1-A 的方向正確率為 **50.30%**。昨天上漲的股票，今天開盤�
 
 E1.2 幾乎追平 Always Down，但仍未超越。**這個期間已經被我們檢視，之後不能再當作沒有看過的全新 Test 反覆調參。** 2025 下半年 Test 也已多次檢視。原始數值見 [2026 Holdout 比較 CSV](results/E1.2/holdout_2026_comparison.csv)。
 
+<a id="e13"></a>
 ## E1.3 — sin/cos 特徵實驗（不加二次項）
 
 固定原本 11 項特徵與時間切分。先用 **Train-only** 的 Median Imputer、StandardScaler 取得 `z`，再比較三種特徵：A=`z`（11 項）；B=`sin(z), cos(z)`（22 項）；C=`z, sin(z), cos(z)`（33 項）。此處 `z` 已標準化，sin/cos 使用固定頻率 **每 1 個 Train 標準差 = 1 radian**，並不代表 RSI 或成交量真的有這種週期。**沒有 `z²` 或 `z_i z_j`**。
@@ -101,6 +159,7 @@ E1.3-C 在 Validation 預測上漲的股票，其實際平均盤中報酬 **+1.5
 
 詳見 [E1.3 詳細評估](results/E1.3/split_metrics.csv)、[預測上漲股票的實際報酬診斷](results/E1.3/predicted_up_diagnostics.csv)、[單日事件敏感度](results/E1.3/validation_outlier_sensitivity.csv)、[Feature 解釋](docs/FEATURES_AND_RSI.md)。
 
+<a id="e12"></a>
 ## E1.2 — 二次多項式與正則化比較
 
 與 E1.0 使用完全相同的 11 個 lagged 特徵，加入平方項和兩兩交互作用：`11 + 11 + 55 = 77` 項。對原始特徵與展開後的特徵都只用 **Train** 計算標準化參數。
@@ -113,6 +172,7 @@ Train CE **0.684907**，Validation CE **0.695458**；相較線性模型 Train �
 
 > E1.2 沒有加入 sin/cos；是否使用週期基底應由具體假設決定，而不是看到非線性函數就加入。技術說明見 [RSI 與 Feature Guide](docs/FEATURES_AND_RSI.md)。
 
+<a id="e11"></a>
 ## 訓練趨勢（E1.1）
 
 每一個 Epoch：將 2020～2024 全部 Training Samples 看過一輪（Mini-batch Size 512，約 119 次參數更新），再用 **沒有參與訓練的 2025 上半年**計算 Validation 指標，保存 Validation CE 最佳的 `w`。
@@ -125,6 +185,7 @@ Train CE **0.684907**，Validation CE **0.695458**；相較線性模型 Train �
 
 Loss、AR、預測方向比例是**三個不同指標**：Validation CE 最低不一定代表 AR 最高。如果模型幾乎固定預測同一個類別，Accuracy 也可能看似不錯。
 
+<a id="structure"></a>
 ## Repository structure
 
 ```text
@@ -137,7 +198,8 @@ html_fp/
 ├── docs/FEATURES_AND_RSI.md           # RSI 直覺、特徵與非線性解釋
 ├── docs/PROJECT_CONTEXT.md            # 新聊天室銜接：規則、進度、實驗、下一步
 ├── experiments/
-│   ├── e0_1_follow_yesterday.py       # E0.1 不需訓練：跟昨日方向／只買不放空
+│   ├── e0_1_follow_yesterday.py       # E0.1 跟昨日方向／買現金
+│   ├── e0_2_follow_last_year.py       # E0.2 去年同日方向／買現金
 │   ├── e1_0_logistic_baseline.py      # E1.0 sklearn Logistic Regression
 │   ├── e1_1_logistic_early_stopping.py # E1.1 Mini-batch + Early Stopping
 │   ├── e1_2_poly2_logistic.py         # E1.2 Polynomial Degree 2
@@ -146,12 +208,14 @@ html_fp/
 └── results/
     ├── comparison_ar.svg
     ├── E1.0/                           # 設定、權重、Train/Val/Test 聚合表
-    ├── E0.1/                           # 規則基準、逐年結果與可視化
+    ├── E0.1/                           # 昨日方向基準、歷年和 2026 測試
+    ├── E0.2/                           # 去年同日、同一測試集比較及圖表
     ├── E1.1/                           # 設定、Epoch 紀錄、最佳 w、三張 SVG 曲線
     ├── E1.2/                           # C 搜尋、77 項權重、Holdout 與圖表
     └── E1.3/                           # 三種變體、係數、AR 分解與圖表
 ```
 
+<a id="run"></a>
 ## 如何重跑
 
 下載課程提供的 `fin_pred_data.zip`，放在**本機**（不進 Git），在專案根目錄執行：
@@ -159,6 +223,7 @@ html_fp/
 ```bash
 python -m pip install -r requirements.txt
 python experiments/e0_1_follow_yesterday.py --zip /path/to/fin_pred_data.zip
+python experiments/e0_2_follow_last_year.py --zip /path/to/fin_pred_data.zip
 python experiments/e1_0_logistic_baseline.py --zip /path/to/fin_pred_data.zip
 python experiments/e1_1_logistic_early_stopping.py --zip /path/to/fin_pred_data.zip
 python experiments/e1_2_poly2_logistic.py --zip /path/to/fin_pred_data.zip
@@ -174,6 +239,7 @@ E1.3 每個版本以 Validation CE 最低選 C，結果在 `results/E1.3/`。**�
 
 **資料安全：** 課程的 ZIP、逐股真實答案、提交 CSV、Live Training 的 Token 都不應上傳到 GitHub。請勿把公開或私人倉庫視為課程授權之外可共享資料的途徑。
 
+<a id="roadmap"></a>
 ## 實驗設計與下一步
 
 目前對 **同一批 50 支股票** 合併訓練一個模型。每列是「某支股票 × 某交易日」，預測日 `t` 只能使用 `t` 之前已取得的資料。資料依時間切成 2020～2024 Train、2025 上半年 Validation、2025 下半年 Test；詳見 [方法與限制](docs/methodology.md)。
@@ -184,8 +250,8 @@ E1.3 每個版本以 Validation CE 最低選 C，結果在 `results/E1.3/`。**�
 
 | 預定編號 | 狀態 | 方法／更動 | 核心假設 | 評估方式 |
 |---|---|---|---|---|
-| **E0.2** | **下一個候選（未測）** | 測試和昨天相反的方向、幾天的簡單反轉／延續規則，並與 E0.1 同期間比較 | 檢查短期延續與均值回歸哪種比較可靠，不先加複雜模型 | 事前固定規則；分年份、按交易日檢查穩定性 |
-| **時間驗證流程** | **優先改進** | Walk-Forward 資料切分、近期資料重訓與完整防 Leakage 檢查 | 先讓評估方式接近真正的未來預測，避免對單一年份過度樂觀 | 2026/06～08 保留，不用它來挑選策略或參數 |
+| **E0.3** | **下一個候選（未測）** | 昨日方向反轉、週期移動平均等非常簡單的預先固定規則 | 檢查可能的短期均值回歸或趨勢，而不是碰運氣選規則 | 先多時段 Walk-Forward；2026/06～08 已打開，不得拿來挑參數 |
+| **時間驗證流程** | **優先改進** | Walk-Forward 資料切分、近期資料重訓與完整防 Leakage 檢查 | 先讓評估方式接近真正的未來預測，避免對單一年份過度樂觀 | 2026/06～08 已評估過 E0.1/E0.2，之後不能再當作未查看的 Test 或用來挑參數 |
 | **E2.0** | **延後，尚未測試** | **Gradient Boosted Decision Trees（Tree Model）**；未來再用原始 11 個 lagged 特徵測試 | 讓模型學條件式分割與交互作用 | 待簡單規則、Walk-Forward 基礎確認後再進行 |
 
 ## 實驗編號規則
@@ -194,6 +260,7 @@ E1.3 每個版本以 Validation CE 最低選 C，結果在 `results/E1.3/`。**�
 
 **主版 +1**：研究方向／模型家族／資料與目標定義有重大改變（如 Logistic Regression → Tree Models，或建立全新的動態訓練框架）。**次版 +1**：沿用同一主方法，調整特徵、訓練策略、超參數或修正驗證流程。新增實驗時，將結果圖表放到 `results/E主版.次版/`，在上方表格加入摘要，並於 README 最後的日記新增一列。
 
+<a id="diary"></a>
 ## 實驗日記（依時間排序；新實驗加在最下面）
 
 | 日期 | 實驗編號 | 更動細節 | 選模標準 | 結果與觀察 | 後續工作 |
@@ -202,5 +269,6 @@ E1.3 每個版本以 Validation CE 最低選 C，結果在 `results/E1.3/`。**�
 | 2026-11-10 | **E1.0** | 11 個 lagged 特徵；50 支股票合併；Median Imputer + StandardScaler + sklearn Logistic Regression | 預設求解收斂，未調參 | Test AR **+0.0647%**，Accuracy **57.19%**，Up 1.47% | 檢查模型是否陷入多數類別策略 |
 | 2026-11-10 | **E1.1** | 改成 Mini-batch Gradient Descent（512）、LR 0.05、L2 0.001、Seed 42；每輪監測 Validation CE；Patience 12，回復最佳 `w` | **Validation CE 最小** | Best Epoch **13/25**，Val CE **0.685201**，Test AR **+0.0680%**，Up 0.96%；仍低於 Always Down | 比較 AR-based 選模、特徵消融和 Walk-Forward（新實驗再另編號） |
 | 2026-11-10 | **E1.2** | 11 個 lagged 特徵 → 77 個二次多項式項（含平方與交互作用）；Train-only 標準化；L2 Logistic，C=0.001/0.01/0.1/1；增加 2026/01～05 Holdout | **最低 Validation CE**，最佳 C=0.001 | Val AR **+0.0181%**，2025 Test AR **+0.0630%**；2026 Holdout AR **+0.1547%**（Always Down +0.1550%）；仍大多預測下跌 | 暫不盲目增加 Degree；用多時段 Walk-Forward 驗證、特徵消融與 Tree-based 模型比較 |
-| 2026-11-10 | **E1.3** | 比較 11 項 Linear、22 項 sin/cos only、33 項 Linear+sin/cos，固定頻率 1 rad/訓練標準差，沒有二次與交互項；各自掃 C=0.001/0.01/0.1/1 | **最低 Validation CE**，選 C=0.1/1/1 | Val AR **+0.1026%/+0.0201%/+0.1082%**；2025 Test AR **+0.0647%/+0.0687%/+0.0603%**；C 版本雖然 Val CE 最低但 Test AR 最差。預測上漲標的在 Val 平均 +1.52%，Test 平均 −0.25% | **E2.0 延後**：優先做 E0.1 簡單規則、其他不需訓練的對照，再確認 Walk-Forward |
+| 2026-11-10 | **E1.3** | 比較 11 項 Linear、22 項 sin/cos only、33 項 Linear+sin/cos，固定頻率 1 rad/訓練標準差，沒有二次與交互項；各自掃 C=0.001/0.01/0.1/1 | **最低 Validation CE**，選 C=0.1/1/1 | Val AR **+0.1026%/+0.0201%/+0.1082%**；2025 Test AR **+0.0647%/+0.0687%/+0.0603%**；C 版本雖然 Val CE 最低但 Test AR 最差。預測上漲標的在 Val 平均 +1.52%，Test 平均 −0.25% | **E2.0 延後**：先比較 E0.1/E0.2，再改善跨時段 Walk-Forward |
 | 2026-11-10 | **E0.1** | 新增「跟昨日方向」與「昨日上漲才買、否則現金」兩種無訓練策略；2020～2025 全 50 指定股票、72,874 筆有效樣本，另與 Always Down／UP 對照 | 無訓練／無調參；只看前一股票交易日 y | 跟昨天正確率 **50.30%**、平均 Signed AR **−0.0220%**；買／現金平均 **−0.0251%**；Always Down **+0.0281%**；方向跟隨的示意複利資產終值 **0.713** | **Tree E2.0 延後**；先嘗試簡單反轉／延續規則與更嚴謹 Walk-Forward；保留 2026/06～08 不查看 |
+| 2026-11-10 | **E0.2（含 E0.1 2026 Test）** | 先固定去年同月同日的單股 y；若休市選上一交易日；與已固定的昨日方向做相同 2026/06～08（64 天、3,200 筆）歷史測試，另測只買／現金 | 無訓練、無調參；第一次打開 2026/06～08 期間 | **2026 Test Signed AR：昨天 +0.1411%、去年 −0.0282%、Always Down −0.0548%**；只買／現金 64 天示意累積 +6.32%／+0.74%；2021～2025 排名不同 | **2026/06～08 已非 pristine Test**；E2.0 延後，先做規則與 Walk-Forward 穩定性檢查 |
