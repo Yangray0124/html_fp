@@ -1,0 +1,78 @@
+term,standardized_weight
+prev_intraday_return,0.019625219743008727
+prev_close_return,-0.05034710196068874
+prev_volume_ratio,0.03517446271610726
+prev_rsi,-0.007865503618904108
+prev_atr_ratio,-0.04291074223673129
+prev_sma_gap,0.030432943422625074
+prev_macd_ratio,-0.045192718463787446
+prev_foreign_volume_ratio,-0.050041319387264104
+prev_nasdaq_return,0.006537387891345052
+prev_sp500_return,0.04106937662588011
+prev_vix,0.006078052901837461
+prev_intraday_return^2,0.015038449600730764
+prev_intraday_return prev_close_return,0.022205238376345755
+prev_intraday_return prev_volume_ratio,-0.005610385574348706
+prev_intraday_return prev_rsi,-0.008881183355751592
+prev_intraday_return prev_atr_ratio,-0.04142848910045777
+prev_intraday_return prev_sma_gap,-0.010710341572623357
+prev_intraday_return prev_macd_ratio,-0.010023832149362548
+prev_intraday_return prev_foreign_volume_ratio,0.005338355153657669
+prev_intraday_return prev_nasdaq_return,0.014225580087348881
+prev_intraday_return prev_sp500_return,0.03256096097152134
+prev_intraday_return prev_vix,-0.04875608637961419
+prev_close_return^2,-0.01287946104560831
+prev_close_return prev_volume_ratio,-0.0031958576083081346
+prev_close_return prev_rsi,-0.004003045882753273
+prev_close_return prev_atr_ratio,0.05633238868033922
+prev_close_return prev_sma_gap,0.015412120415283004
+prev_close_return prev_macd_ratio,-0.007155369394378738
+prev_close_return prev_foreign_volume_ratio,-0.038511423020161584
+prev_close_return prev_nasdaq_return,-0.04013826010618417
+prev_close_return prev_sp500_return,-0.021389686033538205
+prev_close_return prev_vix,0.021300385359660026
+prev_volume_ratio^2,0.0005664739661510378
+prev_volume_ratio prev_rsi,-0.03249129195043388
+prev_volume_ratio prev_atr_ratio,-0.02426534170565032
+prev_volume_ratio prev_sma_gap,0.05317773101629507
+prev_volume_ratio prev_macd_ratio,-0.03298951673365316
+prev_volume_ratio prev_foreign_volume_ratio,-0.009657101333659882
+prev_volume_ratio prev_nasdaq_return,0.05145975657676732
+prev_volume_ratio prev_sp500_return,-0.04415902101821681
+prev_volume_ratio prev_vix,0.009505945492739885
+prev_rsi^2,-0.015000286987769678
+prev_rsi prev_atr_ratio,-0.06909479411306763
+prev_rsi prev_sma_gap,0.01037196261408058
+prev_rsi prev_macd_ratio,-0.015481022941927094
+prev_rsi prev_foreign_volume_ratio,-0.03827521562879545
+prev_rsi prev_nasdaq_return,0.0008637790412460953
+prev_rsi prev_sp500_return,0.01752148439809085
+prev_rsi prev_vix,0.0010435067659668976
+prev_atr_ratio^2,0.01309687405543503
+prev_atr_ratio prev_sma_gap,0.010957559767496646
+prev_atr_ratio prev_macd_ratio,0.020753767289646917
+prev_atr_ratio prev_foreign_volume_ratio,-0.025351311911993878
+prev_atr_ratio prev_nasdaq_return,0.09251037752366376
+prev_atr_ratio prev_sp500_return,-0.04641365559462392
+prev_atr_ratio prev_vix,0.037770599544054054
+prev_sma_gap^2,0.010948811757438445
+prev_sma_gap prev_macd_ratio,0.0006496714415699105
+prev_sma_gap prev_foreign_volume_ratio,0.036836533990776126
+prev_sma_gap prev_nasdaq_return,-0.0005308448821575064
+prev_sma_gap prev_sp500_return,0.007993819054852348
+prev_sma_gap prev_vix,-0.035132203575792484
+prev_macd_ratio^2,0.01448625968637286
+prev_macd_ratio prev_foreign_volume_ratio,0.018263161709867422
+prev_macd_ratio prev_nasdaq_return,0.002565285214291266
+prev_macd_ratio prev_sp500_return,0.059575815040462186
+prev_macd_ratio prev_vix,0.031094142857279884
+prev_foreign_volume_ratio^2,0.006660490398693141
+prev_foreign_volume_ratio prev_nasdaq_return,0.01595535166590512
+prev_foreign_volume_ratio prev_sp500_return,0.004351511876305363
+prev_foreign_volume_ratio prev_vix,0.009684213961518591
+prev_nasdaq_return^2,0.015504601858256882
+prev_nasdaq_return prev_sp500_return,-0.014198864189587072
+prev_nasdaq_return prev_vix,0.006487432865122123
+prev_sp500_return^2,-0.021560425458469132
+prev_sp500_return prev_vix,0.0030791976067372673
+prev_vix^2,-0.03587040518340255
