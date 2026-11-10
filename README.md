@@ -2,6 +2,14 @@
 
 透過歷史台股、美股與技術指標，預測指定 **50 支台股在某交易日的收盤價是否高於開盤價**。這個儲存庫記錄可重現的 ML 實驗、訓練曲線和研究日誌；目前僅包含離線回測，**還沒有建立 Phase 2 正式的每日自動提交流程**。
 
+## 新聊天室／原始檔案銜接
+
+**先閱讀 [PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md)**，再閱讀 [課程兩份 PDF 說明與文字擷取](docs/COURSE_SOURCE_GUIDE.md)、[資料結構與版本 SHA](docs/DATA_MANIFEST.md)、[能否預測的實驗性分析](docs/PREDICTABILITY_RESEARCH.md)。GitHub 上另有原始 `final.pdf`（4 頁）與 SDAI 說明 PDF（26 頁）的**文字擷取版本**，可供搜尋，但圖片／頁面版面需要原始 PDF。
+
+**原始 `fin_pred_data.zip`、二進位 PDF 和 submission 範本沒有直接放進 GitHub**。課堂教材明確限制不得把原始資料集分享給非修課人士，也不得用於本競賽以外的用途。Private Repo 不是零風險保障，且資料保密不能取代防止 Look-ahead Leakage。原始輸入資料請保存在本人受控的位置，新聊天室如需實際重跑可重新提供 ZIP／原始 PDF。2026/06～08 的 `y` 已存在 ZIP，但這些日期應作為後續凍結模型後才評估的保留區間；現有 ZIP 無完整 2026/09 資料。
+
+**最新驗證觀點：** 2020～2025 年的 50 支指定股票中，「昨天同方向」策略準確率約 50.30%，AR −0.0220%，弱於 Always Down 的 +0.0281%。E1.0～E1.3 也未穩定勝過簡單基準，因此**目前尚無可靠可預測性的證據**。詳細見 [PREDICTABILITY_RESEARCH.md](docs/PREDICTABILITY_RESEARCH.md)。
+
 ## 最新結果（2026-11-10）
 
 <details open><summary><strong>目前進度：Logistic Regression Baselines</strong></summary>
