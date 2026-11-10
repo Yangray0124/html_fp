@@ -2,6 +2,7 @@
   "experiment_id": "E1.2",
   "description": "Polynomial degree 2 with Logistic Regression",
   "selected_C": 0.001,
+  "intercept": -0.1880064958205759,
   "c_grid": [
     0.001,
     0.01,
