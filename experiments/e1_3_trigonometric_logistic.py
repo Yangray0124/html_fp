@@ -145,7 +145,7 @@ def main():
     if min(map(len, (train, val, test, hold))) == 0:
         raise ValueError("Dataset does not cover expected chronological splits.")
 
-    candidates, split = [], []
+    candidates, split, sensitivity_rows = [], [], []
     config = {
         "experiment_id": "E1.3", "variants": {},
         "C_grid": args.c_grid,
@@ -200,10 +200,54 @@ def main():
                 **evaluate(chosen, frame, label),
             })
 
+        # Post-hoc sensitivity, NOT a new training/evaluation split:
+        # April 11 was identified AFTER inspecting the validation results.
+        pred_up = chosen.predict_proba(val[FEATURES])[:, 1] >= .5
+        ret = val.realized_return.to_numpy(dtype=float)
+        model_ret = np.where(pred_up, ret, -ret)
+        event = (val.date == pd.Timestamp("2025-04-11")).to_numpy()
+        other = ~event
+        gain_all = 2 * np.mean(pred_up * ret)
+        event_gain = 2 * np.mean(pred_up[event] * ret[event])
+        sensitivity_rows.append({
+            "variant": variant,
+            "validation_ar_all": 100 * model_ret.mean(),
+            "down_ar_all": -100 * ret.mean(),
+            "uplift_all_pp": 100 * gain_all,
+            "date": "2025-04-11",
+            "date_predictions_up": int(pred_up[event].sum()),
+            "date_count": int(event.sum()),
+            "date_mean_actual_return_pct": 100 * ret[event].mean(),
+            "date_mean_uplift_pp": 100 * event_gain,
+            "val_without_date_ar_pct": 100 * model_ret[other].mean(),
+            "val_without_date_down_ar_pct": -100 * ret[other].mean(),
+            "val_without_date_uplift_pp":
+                200 * np.mean(pred_up[other] * ret[other]),
+            "fraction_of_total_val_uplift_from_date":
+                (event.sum() * event_gain / (len(val) * gain_all))
+                if gain_all else 0,
+        })
+
     grid = pd.DataFrame(candidates)
     result = pd.DataFrame(split)
     grid.to_csv(args.outdir / "candidate_metrics.csv", index=False)
     result.to_csv(args.outdir / "split_metrics.csv", index=False)
+    diagnostic = result.copy()
+    diagnostic["uplift_vs_always_down_percentage_points"] = (
+        100 * (diagnostic.ar - diagnostic.always_down_ar)
+    )
+    diagnostic["avg_actual_return_on_predicted_up_pct"] = (
+        100 * (diagnostic.ar - diagnostic.always_down_ar)
+        / (2 * diagnostic.predicted_up)
+    )
+    diagnostic[[
+        "variant", "split", "rows", "predicted_up",
+        "actual_up_rate", "mean_predicted_up_probability",
+        "uplift_vs_always_down_percentage_points",
+        "avg_actual_return_on_predicted_up_pct",
+    ]].to_csv(args.outdir / "predicted_up_diagnostics.csv", index=False)
+    pd.DataFrame(sensitivity_rows).to_csv(
+        args.outdir / "validation_outlier_sensitivity.csv", index=False)
     (args.outdir / "config.json").write_text(
         json.dumps(config, indent=2), encoding="utf-8")
     make_plots(grid, result, args.outdir)
