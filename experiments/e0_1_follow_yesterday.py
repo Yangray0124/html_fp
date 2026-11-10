@@ -94,6 +94,21 @@ def plots(d: pd.DataFrame, outdir: Path) -> dict:
     fig.savefig(outdir / "equity_curve_2020_2025.png", dpi=160)
     plt.close(fig)
 
+    # Compact monthly display for the GitHub README, sampled from exactly
+    # the SAME daily-compounded equity curves (not compounded monthly means).
+    monthly = eq.resample("ME").last()
+    fig, ax = plt.subplots(figsize=(11.2, 5.1))
+    for column, name in names.items():
+        ax.plot(monthly.index, monthly[column], label=name, linewidth=1.8)
+    ax.axhline(1, color="gray", lw=.8, ls="--")
+    ax.set(title="E0.1 — Monthly snapshots of daily-compounded equity, 2020–2025",
+           xlabel="Trading date", ylabel="Simulated account value (initial = 1)")
+    ax.legend(fontsize=8)
+    ax.grid(alpha=.25)
+    fig.tight_layout()
+    fig.savefig(outdir / "equity_curve_monthly_2020_2025.svg")
+    plt.close(fig)
+
     yr = day.assign(year=day.index.year).groupby("year").mean()
     x = np.arange(len(yr))
     fig, ax = plt.subplots(figsize=(10.5, 5.2))
