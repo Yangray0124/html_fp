@@ -1,0 +1,36 @@
+{
+  "id": "E3.0",
+  "date": "2026-11-11",
+  "data_origin": "Teacher-provided fin_pred_data.zip only, Top50@Y",
+  "not_collected": [
+    "TAIFEX historical night TX price/volume",
+    "FinMind margin financing/short sale"
+  ],
+  "actual_additions": [
+    "previous stock-day foreign institutional net buying / stock turnover",
+    "previous stock-day investment trust net buying / stock turnover",
+    "previous stock-day dealer net buying / stock turnover",
+    "previous stock-day foreign ownership level and delta",
+    "previous stock-day TX_OI pct change from course Global"
+  ],
+  "evaluation": "2023H1,2023H2,2024H1,2024H2,2025H1,2025H2,2026JanMay seven expanding windows",
+  "excluded_test": "2026JunAug already opened; not used",
+  "logit_C": 0.1,
+  "hard_classification_threshold": 0.5,
+  "spline": "SplineTransformer(degree=3,n_knots=4,include_bias=False,extrapolation=linear) on Nasdaq US overnight return and delta VIX; flow linear",
+  "tree": "HistGradientBoostingClassifier(max_iter=90,learning_rate=.05,max_leaf_nodes=7,max_depth=3,min_samples_leaf=250,l2_regularization=10)",
+  "highest_AR": "degree4 Global2 AR +0.0738615%, only 2/7 beats always down",
+  "lowest_CE": "Global2 spline 0.6865649 CE, only 1/7 beats always down",
+  "promising_balanced": "Global2 flow spline 0.6866541 CE, +0.0624806% AR, 4/7 beats always down",
+  "bootstrap_CI_95_for_Global2FlowSpline_incremental_AR_percentage_points": [
+    -0.0047,
+    0.0469
+  ],
+  "warning": "Model ideas have been repeatedly examined on development folds; this is exploratory, not independent proof",
+  "unverified": "Full pre-09:00 US source timestamp and holiday alignment; raw TAIFEX night quotes not obtained",
+  "notes": [
+    "50 stocks on one date are correlated",
+    "After excluding two previously highlighted event dates Global2-flow-spline AR ~0.0601% vs full 0.0625%, no evidence stable new edge",
+    "Don't interpret class0 as flat; teacher binary AR allows only up/down"
+  ]
+}
