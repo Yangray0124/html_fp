@@ -62,6 +62,8 @@ E1.3-C 在 Validation 預測上漲的股票，其實際平均盤中報酬 **+1.5
 | E1.3-A 一次項 | +0.1026% | +0.0591% |
 | E1.3-C 一次項 + sin/cos | +0.1082% | +0.0647% |
 
+從公開市場新聞看，當週台股因美國關稅政策急轉、先連日重挫後反彈；**4 月 11 日開低走高、終場上漲 528.74 點**。這提供了事件背景，但無法單憑新聞確認模型究竟學到哪個因果訊號。來源：[中央社 2025-04-11 台股一週回顧](https://www.cna.com.tw/news/afe/202504110229.aspx)。
+
 此項排除僅為 **敏感度分析**：不是資料清洗指令、不是新訓練結果，也不代表可以事後刪除不利樣本。股票同日高度相關，應按**交易日**觀察平均貢獻並做 Walk-Forward，不應把 50 支股票視為 50 次獨立成功。
 
 詳見 [E1.3 詳細評估](results/E1.3/split_metrics.csv)、[預測上漲股票的實際報酬診斷](results/E1.3/predicted_up_diagnostics.csv)、[單日事件敏感度](results/E1.3/validation_outlier_sensitivity.csv)、[Feature 解釋](docs/FEATURES_AND_RSI.md)。
