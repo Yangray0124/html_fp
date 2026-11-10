@@ -2,19 +2,20 @@
 
 透過歷史台股、美股與技術指標，預測指定 **50 支台股在某交易日的收盤價是否高於開盤價**。這個儲存庫記錄可重現的 ML 實驗、訓練曲線和研究日誌；目前僅包含離線回測，**還沒有建立 Phase 2 正式的每日自動提交流程**。
 
-## <a id="contents"></a>目錄
+## <a id="contents"></a>🧭 快速導覽
 
-- [實驗總表：所有已完成／規劃中的實驗](#experiment-index)
-- [2026 年 6～8 月測試：E0.1 與 E0.2](#test-2026)
-- [E2.0：Random Forest（本次新實驗）](#e20)
-- [新聊天室銜接與資料說明](#handoff)
-- [E0.1：跟昨天方向（2020～2025 歷史比較）](#e01)
-- [E1.0～E1.3：Logistic Regression 實驗比較](#model-summary)
-- [E1.3：sin/cos 特徵實驗](#e13)
-- [E1.2：二次多項式特徵](#e12)
-- [E1.1：訓練與 Validation 曲線](#e11)
-- [程式與檔案架構](#structure) · [如何重跑](#run)
-- [後續研究計畫](#roadmap) · [完整實驗日記](#diary)
+> **第一次閱讀：** 建議先看 [實驗總表](#experiment-index)，再看 [2026 歷史測試](#test-2026) 與 [研究方法](#roadmap)。需要換聊天室，直接開 [PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md)。
+
+| 🔬 **實驗與比較** | 📈 **最新研究** | 📚 **資料與操作** |
+|:---|:---|:---|
+| [全部實驗總表](#experiment-index) | [E0.3 三個月前方向](#e03) | [50 家公司與大盤指數](#top50) |
+| [2026 測試集比較](#test-2026) | [E2.1 Global-only](#e21) | [新聊天室銜接](#handoff) |
+| [E0.1 昨天方向](#e01) | [E2.0 Random Forest](#e20) | [專案檔案架構](#structure) |
+| [E1.0–E1.3 Logistic](#model-summary) | [E1.3 sin/cos](#e13) | [如何重跑](#run) |
+| [研究計畫](#roadmap) | [E1.2 多項式](#e12) | [完整實驗日記](#diary) |
+| [完整數據表](#test-2026) | [E1.1 訓練曲線](#e11) | [老師 PDF／資料規格](docs/COURSE_SOURCE_GUIDE.md) |
+
+---
 
 <a id="experiment-index"></a>
 ## 實驗總表
@@ -25,12 +26,64 @@
 |---|---|---|---|
 | **E0.0** | 永遠預測下跌（無訓練對照） | 2025 H2 AR +0.0715%；2026 Jun–Aug AR −0.0548% | 已完成 |
 | **E0.1** | 跟昨天方向；另測昨天漲才買、否則現金 | **2026 Jun–Aug Signed AR +0.1411%**；只買策略模擬累積 +6.32% | 已完成 |
-| **E0.2** | 去年同月同日方向；休市就找去年之前最近一個交易日 | 2026 Jun–Aug Signed AR −0.0282%；只買策略模擬累積 +0.74% | **本次新增** |
+| **E0.2** | 去年同月同日方向；休市就找去年之前最近一個交易日 | 2026 Jun–Aug AR −0.0282%；只買／不交易模擬累積 +0.74% | 已完成 |
+| **E0.3** | 三個月前同月日方向；休市回溯至更早交易日 | **2026 Jun–Aug AR −0.0020%；只買／不交易每筆平均 +0.0264%** | **本次新增** |
 | **E1.0** | 原始 11 Features + Logistic Regression | 2025 H2 AR +0.0647% | 已完成 |
 | **E1.1** | Mini-batch Gradient Descent + Early Stopping | 2025 H2 AR +0.0680%；最佳 Epoch 13 | 已完成 |
 | **E1.2** | 11 Features → 77 個二次多項式項 | 2025 H2 AR +0.0630%；未改善 | 已完成 |
 | **E1.3** | 一次項 vs sin/cos vs 一次項＋sin/cos | 2025 H2 AR +0.0647%／+0.0687%／+0.0603% | 已完成 |
-| **E2.0** | **Random Forest，80 棵樹；7 段 Walk-Forward 選設定** | **2026 Jun–Aug AR −0.0535%；幾乎等於 Always Down** | **已完成** |
+| **E2.0** | Random Forest，80 棵樹；7 段 Walk-Forward 選設定 | 2026 Jun–Aug AR −0.0535%，接近 Always Down | 已完成 |
+| **E2.1** | **只用原本 3 個 Global Features（RF／Logistic）**，與原始 11 個特徵比較 | RF Global-only Test AR −0.0548%；Logistic Global-only Test AR −0.0548% | **本次新增** |
+
+<a id="e03"></a>
+## E0.3 — 三個月前漲，今天也買？
+
+規則與 E0.2 同樣簡單，**完全不訓練**。對今天日期 `t` 先減去 **3 個日曆月**，找該股票在那一天的 `y`；若休市，改取目標日期之前最近的該股交易日。這跟「往前數 60 個交易日」是**不同**定義。本實驗沒有看測試結果再修改規則。
+
+| 2026/06～08、3,200 筆 | 正確率 | 競賽 Signed AR | 只買不放空：平均每筆股票日報酬（沒買記 0） |
+|---|---:|---:|---:|
+| E0.1 昨天方向 | **52.38%** | **+0.1411%** | **+0.0980%** |
+| **E0.3 三個月前方向** | 49.63% | **−0.0020%** | +0.0264% |
+| Always Down | 52.66% | −0.0548% | 不適用 |
+
+![E0.3 三個月前與昨天方向的示意累積資產](results/E0.3/equity_opened_test_2026_06_08.svg)
+
+2020 年 4 月～2025 年 12 月、約 **70,074 筆**有效比較中，三個月前方向的 Signed AR 為 **+0.0116%**，昨天方向在相同樣本只有 **−0.0167%**；但此結果仍弱於 Always Down **+0.0273%**。時間區間不同、強度不穩定，因此不能視為「三個月一定重複」的季節規律。
+
+[程式](experiments/e0_3_follow_three_months.py) · [歷年與測試期完整彙總](results/E0.3/period_metrics.csv) · [定義](results/E0.3/config.json)
+
+<a id="e21"></a>
+## E2.1 — 只用 Global Features 會不會更好？
+
+這裡所稱 Global-only，是指**原本 11 個特徵裡面的 3 項**：`prev_nasdaq_return`（Nasdaq 昨日報酬）、`prev_sp500_return`（S&P 500 昨日報酬）、`prev_vix`（VIX 昨日數值，**不是 VIX 變化率**）。並**沒有**把 Global CSV 的 `^TWII`、`^KS11`、`TX_OI` 新增進來。
+
+直接拿 **E2.0 的 RF-small（80 棵樹、depth 4、葉節點至少 200 筆）** 固定設定，和相同設定的 11-Feature Forest 比較；也額外測固定 `C=1` 的 Logistic Regression。**沒有在 2026 已開封 Test 上挑參數或門檻**；比較沿用七段 Walk-Forward。
+
+| 模型 | 七段平均 Validation CE ↓ | 2026/06～08 Test CE ↓ | Test AR | Test UP 比例 |
+|---|---:|---:|---:|---:|
+| **RF：11 Features** | **0.687360** | 0.695717 | −0.0535% | 0.25% |
+| **RF：Global 3** | 0.687760 | **0.694963** | −0.0548% | 0% |
+| Logistic：11 Features | 0.687586 | 0.696809 | −0.0589% | 1.34% |
+| **Logistic：Global 3** | **0.687061** | **0.693579** | −0.0548% | 0% |
+
+![只用 Global vs 11 features 的七段 Walk-Forward AR](results/E2.1/walk_forward_comparison.svg)
+
+**解讀：** 三個 Global Features 在 Logistic 的平均歷史 Validation CE 反而更低，在這次已開封 Test 也是較低；但兩個 Global-only 模型都 **3200/3200 預測下跌**，其 Signed AR 自然等於 Always Down。改善機率預測，不代表超過 0.5 的方向分類會改變，更不保證 AR 變高。
+
+**Global 資訊時間對齊：** E1.x 的 `load_features` 先按日期將 Global CSV 與每支股票合併，然後對 `nasdaq_return`、`sp500_return`、`^VIX` 在**該股票時間序列上各自 `.shift(1)`**。所以今天股票的特徵是**上一個股票交易日對應日期的 Global 紀錄**，不是保證「前一個美股交易日」。通常美股前一日的收盤在台灣當日清晨可得，但遇到假期、缺值、資料商不同時區時，需另行確認 09:00 前確實已公布；目前只是歷史資料的簡化對齊，**還沒有完成真實來源時間戳記驗證**。
+
+[程式](experiments/e2_1_global_only_ablation.py) · [Walk-Forward 比較](results/E2.1/walk_forward_summary.csv) · [測試數值](results/E2.1/split_metrics.csv)
+
+<a id="top50"></a>
+## 指定的 50 家公司與台股指數
+
+課程 `Top50@Y` 的 50 個代號**不是台灣 50 ETF（0050）成分股的同義詞**：當中有 **48 家上市、2 家上櫃（元太與鈊象）**。用 2020～2025 年個股 **還原收盤到收盤報酬**，與課程 Global CSV 的 **`^TWII`（台灣加權指數）收盤報酬**，按同日期計算 Pearson 相關係數：中位數 **0.512**，最高台積電 **0.869**，最低遠傳 **0.225**。這是同時變動的關係，**不是預測力，也不是某股票在指數的權重**。
+
+![50 家公司與台灣加權指數的同步日報酬相關係數](results/Top50/top50_taiex_correlation.svg)
+
+**<a href="docs/TOP50_COMPANIES_TAIEX.md">查看 50 家完整清單（代號、名稱、產業、上市／上櫃、相關係數、Beta）</a>** · [50 家完整 CSV](results/Top50/top50_taiex_daily_correlation_2020_2025.csv) · [Beta 散佈圖](results/Top50/top50_taiex_beta_scatter.svg)
+
+這也是為什麼 **台積電股價與大盤常一起動，卻不能由此推論大盤能預測台積電**：加權指數本來就使用上市公司發行市值來加權，大型權值股與指數的關係部分是機械性。詳細請看完整公司表與指數編製說明。
 
 <a id="test-2026"></a>
 ## 2026 年 6～8 月測試：跟昨天 vs 跟去年
@@ -39,7 +92,7 @@
 
 兩種規則完全不訓練：`E0.1: 預測今日 y = 昨日該股 y`；`E0.2: 預測今日 y = 去年同月同日該股 y`，若去年那天休市則回溯到當天以前最後一個交易日。兩種都使用同樣的 50 支股票、同樣的測試日期。
 
-| 策略 | 2026 Jun–Aug 方向正確率 | Signed AR（長／短，競賽定義） | 只買／否則現金的平均股票日報酬 | 示意複利資金終值（只買／現金，起始 1） |
+| 策略 | 2026 Jun–Aug 方向正確率 | Signed AR（長／短，競賽定義） | 只買不放空：平均每筆股票日報酬（未買記 0） | 示意複利資金終值（只買／不交易，起始 1） |
 |---|---:|---:|---:|---:|
 | **E0.1 跟昨天** | **52.38%** | **+0.1411%** | **+0.0980%** | **1.0632** |
 | **E0.2 跟去年同日** | 48.72% | −0.0282% | +0.0133% | 1.0074 |
@@ -243,7 +296,9 @@ html_fp/
 │   ├── e1_1_logistic_early_stopping.py # E1.1 Mini-batch + Early Stopping
 │   ├── e1_2_poly2_logistic.py         # E1.2 Polynomial Degree 2
 │   ├── e1_3_trigonometric_logistic.py # E1.3 sin/cos 對照與 C 搜尋
-│   └── e2_0_random_forest.py          # E2.0 Random Forest + 7 段 Walk-Forward
+│   ├── e2_0_random_forest.py          # E2.0 Random Forest + 7 段 Walk-Forward
+│   ├── e0_3_follow_three_months.py    # E0.3 三個月前方向
+│   └── e2_1_global_only_ablation.py   # E2.1 3 Global vs 11 features
 ├── scripts/plot_comparison.py         # 由聚合數值重繪比較圖
 └── results/
     ├── comparison_ar.svg
@@ -253,7 +308,10 @@ html_fp/
     ├── E1.1/                           # 設定、Epoch 紀錄、最佳 w、三張 SVG 曲線
     ├── E1.2/                           # C 搜尋、77 項權重、Holdout 與圖表
     ├── E1.3/                           # 三種變體、係數、AR 分解與圖表
-    └── E2.0/                           # RF 七段驗證、模型比較、重要度與圖表
+    ├── E2.0/                           # RF 七段驗證、模型比較、重要度與圖表
+    ├── E0.3/                           # 三個月前簡單規則
+    ├── E2.1/                           # Global-only 與完整特徵消融
+    └── Top50/                          # 50 家公司與 TAIEX 歷史共變統計
 ```
 
 <a id="run"></a>
@@ -270,6 +328,8 @@ python experiments/e1_1_logistic_early_stopping.py --zip /path/to/fin_pred_data.
 python experiments/e1_2_poly2_logistic.py --zip /path/to/fin_pred_data.zip
 python experiments/e1_3_trigonometric_logistic.py --zip /path/to/fin_pred_data.zip
 python experiments/e2_0_random_forest.py --zip /path/to/fin_pred_data.zip --jobs 4
+python experiments/e0_3_follow_three_months.py --zip /path/to/fin_pred_data.zip
+python experiments/e2_1_global_only_ablation.py --zip /path/to/fin_pred_data.zip --jobs 4
 python scripts/plot_comparison.py
 ```
 
@@ -294,7 +354,7 @@ E1.3 每個版本以 Validation CE 最低選 C，結果在 `results/E1.3/`。**�
 |---|---|---|---|---|
 | **E0.3** | **下一個候選（未測）** | 昨日方向反轉、週期移動平均等非常簡單的預先固定規則 | 檢查可能的短期均值回歸或趨勢，而不是碰運氣選規則 | 先多時段 Walk-Forward；2026/06～08 已打開，不得拿來挑參數 |
 | **時間驗證流程** | **優先改進** | Walk-Forward 資料切分、近期資料重訓與完整防 Leakage 檢查 | 先讓評估方式接近真正的未來預測，避免對單一年份過度樂觀 | 2026/06～08 已評估過 E0.1/E0.2/E2.0，現在只能當已開封的歷史比較，不可用它挑參數 |
-| **E2.1（選擇性）** | **未測試** | Random Forest 的機率校準／分類門檻，需在歷史 Walk-Forward 中事先選擇 | 檢查為何幾乎全判下跌 | 嚴禁用已開封 2026/06～08 直接選門檻 |
+| **E2.2（待測）** | **未執行** | Random Forest 的機率校準／分類門檻，先在歷史 Walk-Forward 選擇 | 檢查為何幾乎全判下跌 | 不得用已開封 2026/06～08 調門檻 |
 
 ## 實驗編號規則
 
@@ -313,5 +373,7 @@ E1.3 每個版本以 Validation CE 最低選 C，結果在 `results/E1.3/`。**�
 | 2026-11-10 | **E1.2** | 11 個 lagged 特徵 → 77 個二次多項式項（含平方與交互作用）；Train-only 標準化；L2 Logistic，C=0.001/0.01/0.1/1；增加 2026/01～05 Holdout | **最低 Validation CE**，最佳 C=0.001 | Val AR **+0.0181%**，2025 Test AR **+0.0630%**；2026 Holdout AR **+0.1547%**（Always Down +0.1550%）；仍大多預測下跌 | 暫不盲目增加 Degree；用多時段 Walk-Forward 驗證、特徵消融與 Tree-based 模型比較 |
 | 2026-11-10 | **E1.3** | 比較 11 項 Linear、22 項 sin/cos only、33 項 Linear+sin/cos，固定頻率 1 rad/訓練標準差，沒有二次與交互項；各自掃 C=0.001/0.01/0.1/1 | **最低 Validation CE**，選 C=0.1/1/1 | Val AR **+0.1026%/+0.0201%/+0.1082%**；2025 Test AR **+0.0647%/+0.0687%/+0.0603%**；C 版本雖然 Val CE 最低但 Test AR 最差。預測上漲標的在 Val 平均 +1.52%，Test 平均 −0.25% | **E2.0 延後**：先比較 E0.1/E0.2，再改善跨時段 Walk-Forward |
 | 2026-11-10 | **E0.1** | 新增「跟昨日方向」與「昨日上漲才買、否則現金」兩種無訓練策略；2020～2025 全 50 指定股票、72,874 筆有效樣本，另與 Always Down／UP 對照 | 無訓練／無調參；只看前一股票交易日 y | 跟昨天正確率 **50.30%**、平均 Signed AR **−0.0220%**；買／現金平均 **−0.0251%**；Always Down **+0.0281%**；方向跟隨的示意複利資產終值 **0.713** | **Tree E2.0 延後**；先嘗試簡單反轉／延續規則與更嚴謹 Walk-Forward；保留 2026/06～08 不查看 |
-| 2026-11-10 | **E0.2（含 E0.1 2026 Test）** | 先固定去年同月同日的單股 y；若休市選上一交易日；與已固定的昨日方向做相同 2026/06～08（64 天、3,200 筆）歷史測試，另測只買／現金 | 無訓練、無調參；第一次打開 2026/06～08 期間 | **2026 Test Signed AR：昨天 +0.1411%、去年 −0.0282%、Always Down −0.0548%**；只買／現金 64 天示意累積 +6.32%／+0.74%；2021～2025 排名不同 | **2026/06～08 已非 pristine Test**；E2.0 延後，先做規則與 Walk-Forward 穩定性檢查 |
+| 2026-11-10 | **E0.2（含 E0.1 2026 Test）** | 先固定去年同月同日的單股 y；若休市選上一交易日；與已固定的昨日方向做相同 2026/06～08（64 天、3,200 筆）歷史測試，另測只買／不交易 | 無訓練、無調參；第一次打開 2026/06～08 期間 | **2026 Test Signed AR：昨天 +0.1411%、去年 −0.0282%、Always Down −0.0548%**；只買／不交易 64 天示意累積 +6.32%／+0.74%；2021～2025 排名不同 | **2026/06～08 已非 pristine Test**；E2.0 延後，先做規則與 Walk-Forward 穩定性檢查 |
 | 2026-11-10 | **E2.0** | 首次 RandomForestClassifier；11 個既有 lagged 特徵、80 棵樹；三組深度 4/8/12 與葉節點下限 200/100/40；用七段 Expanding Walk-Forward 選模型，接著用截至 2026/05 全部資料重訓 | **七段平均 Validation CE 最小**，選 RF-small（depth 4，leaf 200） | 2026/06～08 已開封 Test：CE **0.695717**、Accuracy **52.59%**、AR **−0.0535%**、預測 UP **8/3200**；略高於 Always Down（−0.0548%），明顯低於 E0.1（+0.1411%）。七段僅 3 段勝過 Always Down | 研究偏向下跌與機率門檻問題；只用歷史 WF 做選模，勿再根據已開封 Test 調參；驗證全球資訊 09:00 可得性 |
+| 2026-11-10 | **E0.3** | 昨日／三個月前方向固定規則比較；三個月以前同月日若休市，取更早最近交易日；不訓練 | 無超參數選擇 | 2026/06～08 Accuracy **49.63%**，Signed AR **−0.0020%**，只買／不交易每股日平均 **+0.0264%**；同期 E0.1 **+0.1411%** | 季度規律不穩定，不能只看單一已開封 Test |
+| 2026-11-10 | **E2.1** | 只取原本三個 Global 特徵（Nasdaq return、S&P 500 return、VIX level）與原 11 個特徵比較；同一 RF-small 設定及固定 C=1 Logistic，七段歷史 WF | 不根據 2026 Test 選參 | Global-only RF 平均 Val CE **0.687760**、Test AR **−0.0548%**；Global-only Logistic 平均 Val CE **0.687061**、Test AR **−0.0548%**；兩者全判 Down | 確認 Global 發布時間、報酬／機率與 AR 分離；再考慮門檻或其他 Global 欄位 |
