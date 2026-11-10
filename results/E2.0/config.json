@@ -1,0 +1,61 @@
+{
+  "experiment_id": "E2.0",
+  "model": "RandomForestClassifier",
+  "candidates": [
+    {
+      "id": "RF-small",
+      "n_estimators": 80,
+      "max_depth": 4,
+      "min_samples_leaf": 200,
+      "max_features": "sqrt"
+    },
+    {
+      "id": "RF-medium",
+      "n_estimators": 80,
+      "max_depth": 8,
+      "min_samples_leaf": 100,
+      "max_features": "sqrt"
+    },
+    {
+      "id": "RF-deeper",
+      "n_estimators": 80,
+      "max_depth": 12,
+      "min_samples_leaf": 40,
+      "max_features": "sqrt"
+    }
+  ],
+  "selection": "equal-weight mean validation cross entropy across 7 chronological expanding-window folds; NOT 2026 Jun-Aug",
+  "selected": {
+    "id": "RF-small",
+    "n_estimators": 80,
+    "max_depth": 4,
+    "min_samples_leaf": 200,
+    "max_features": "sqrt"
+  },
+  "train_cutoff": "2026-06-01 exclusive",
+  "evaluation": "2026-06-01 through 2026-08-31 (previously opened Test)",
+  "features": [
+    "prev_intraday_return",
+    "prev_close_return",
+    "prev_volume_ratio",
+    "prev_rsi",
+    "prev_atr_ratio",
+    "prev_sma_gap",
+    "prev_macd_ratio",
+    "prev_foreign_volume_ratio",
+    "prev_nasdaq_return",
+    "prev_sp500_return",
+    "prev_vix"
+  ],
+  "feature_count": 11,
+  "random_state": 42,
+  "comparison": "LogisticRegression(C=1) refit on same full through-May development data; Always Down",
+  "warnings": [
+    "2026 June-Aug was previously opened for E0.1/E0.2 and is NOT pristine",
+    "Do not select thresholds or tune hyperparameters using it",
+    "US/Taiwan global-market feature publication times before 09:00 Taipei NOT verified",
+    "Impurity-based feature importance not causal and may be biased",
+    "No 2026 September and no official Phase 2 submission pipeline"
+  ],
+  "experimental_runtime_seconds": 42.7166645526886
+}
