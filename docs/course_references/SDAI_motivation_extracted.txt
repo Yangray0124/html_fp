@@ -1,0 +1,405 @@
+Source: user-provided Financial_Prediction_with_SDAI_Motivation.pdf
+Source page count: 26
+This file is a TEXT EXTRACTION for private project reference; embedded figures, layout, and images are not preserved.
+If exact wording, formatting, or diagrams matter, consult the original PDF locally.
+--- BEGIN EXTRACTED TEXT ---
+
+<PARSED TEXT FOR PAGE: 1 / 26>
+Financial Prediction：Whether
+Closing price>Opening Price
+         Prof. Shou-De Lin (林守德)
+<PARSED TEXT FOR PAGE: 2 / 26>
+投資的兩個重要問題：「買賣哪支標的」＆ 「何時買賣」
+ 很多情況下這兩個問題可以獨立來看，例如資 產再平衡，部位建議／加碼／出清等
+
+
+
+        選股面                        執行面
+
+   預測明日應買進／賣出                   開盤買／賣？
+      哪些標的                     還是收盤買／賣？
+
+
+
+
+         選對股票 ≠ 賺到最多：交易時點也會影響最終獲利
+<PARSED TEXT FOR PAGE: 3 / 26>
+同一支股票、同一天：
+開盤與收盤最高可能
+差20％（台股）
+<PARSED TEXT FOR PAGE: 4 / 26>
+因此，我們把「交易時點」變成一個 ML 預測問題
+
+
+    預測明日盤中方向           執行建議
+
+y = 1：收盤價 > 開盤價   預測上漲：買進偏向開盤
+
+y = 0：收盤價 ≤ 開盤價   預測下跌：賣出偏向開盤
+<PARSED TEXT FOR PAGE: 5 / 26>
+Task Description: 預測台股「收盤價是否高於開盤價」
+Binary Classification
+
+●   Input: tabular data with date string, numerical and categorical features
+●   Output: binary labels
+     ○   1: 收盤價 > 開盤價
+     ○   0: 收盤價 <= 開盤價
+<PARSED TEXT FOR PAGE: 6 / 26>
+Dataset
+●   Stock Pool: 台灣上市股票中，市值最大的前 100 名（只需預測前 50 名）
+●   Data Range: 2020~2026, seven years
+●   Data Categories
+     ○   個股資料 : each stock has its own {stock_id}.csv
+     ○   全球市場資料 : one .csv file
+<PARSED TEXT FOR PAGE: 7 / 26>
+個股資料 - 日期與預測標籤
+Column Name   Meaning          Data Type
+
+date          日期欄位，用來排序與對齊資料   Date
+
+y             收盤價是否高於開盤價       Categorical
+<PARSED TEXT FOR PAGE: 8 / 26>
+個股資料 - 價格與成交量
+Column Name     Meaning             Data Type
+
+etl:adj_close   當日還原收盤價，已調整除權息等因素   Numerical
+
+etl:adj_open    當日還原開盤價             Numerical
+
+etl:adj_high    當日還原最高價             Numerical
+
+etl:adj_low     當日還原最低價             Numerical
+
+price:成交筆數      當日成交交易的總筆數，單位為「筆」   Numerical
+
+price:成交金額      當日成交總金額，單位為新臺幣元     Numerical
+
+price:成交股數      當日成交股票總數，單位為「股」     Numerical
+<PARSED TEXT FOR PAGE: 9 / 26>
+個股資料 - 法人籌碼
+Column Name                                Meaning              Data Type
+
+foreign_investors_shareholding:全體外資        全體外資及陸資持有該股票的比例，以百   Numerical
+及陸資持股比率                                    分比表示
+
+institutional_investors_trading_summary:   外資及陸資當日的淨買進股數，不含外資   Numerical
+外陸資買賣超股數 (不含外資自營商 )                        自營商
+
+institutional_investors_trading_summary:   外資自營商當日的淨買進股數        Numerical
+外資自營商買賣超股數
+
+institutional_investors_trading_summary:   投信當日的淨買進股數           Numerical
+投信買賣超股數
+
+institutional_investors_trading_summary:   自營商以自身資金進行自行買賣的淨買進   Numerical
+自營商買賣超股數 (自行買賣)                            股數
+
+institutional_investors_trading_summary:   自營商因避險交易 產生的淨買進股數    Numerical
+自營商買賣超股數 (避險)
+<PARSED TEXT FOR PAGE: 10 / 26>
+個股資料 - 技術指標
+Column Name    Meaning                               Data Type
+
+RSI            相對強弱指標，比較近期上漲與下跌的強度，介於 0～100；越高代      Numerical
+               表近期上漲動能越強
+
+SMA            簡單移動平均線，即一段期間 內價格的算術平均                Numerical
+
+MACD           MACD 線減去訊號線；正 值表示 MACD 線高於訊號線，負 值相反   Numerical
+
+ATR            平均真實波幅，衡量價格波動大小，包含跳空的影響；數 值越大代        Numerical
+               表絕對波動越大，本身不表示漲跌方向
+
+BBANDS_upper   布林通道上軌：中軌加上指定倍數的價格標準差                 Numerical
+
+BBANDS_mid     布林通道中軌，即該指標設定的移動平均線                   Numerical
+
+BBANDS_lower   布林通道下軌：中軌減去指定倍數的價格標準差                 Numerical
+<PARSED TEXT FOR PAGE: 11 / 26>
+全球市場資料
+Column Name   Meaning                               Data Type
+
+^VIX          美國波動率指數，反映市場對 S&P 500 未來波動的預期；數 值越高   Numerical
+              通常代表預期波動越大
+
+^IXIC         美國 Nasdaq 綜合指數的收盤指數 值                 Numerical
+
+^GSPC         美國 S&P 500 指數的收盤指數 值                  Numerical
+
+^TWII         臺灣加權股價指數的收盤指數 值                       Numerical
+
+^KS11         韓國 KOSPI 綜合股價指數的收盤指數 值                Numerical
+
+TX_OI         臺股期貨外資及陸資的「多方未平倉口數 − 空方未平倉口數」。正       Numerical
+              值為淨多單，負 值為淨空單，單位為「口」
+<PARSED TEXT FOR PAGE: 12 / 26>
+Evaluation Metrics
+●   Return Ratio (R): calculated by p (output label), open (當天開盤價),
+    close (當天收盤價)
+    ○    (2p−1)·(close−open) / open, higher is better
+●   Average Return Ratio (AR): average return ratio over all 50 stocks
+●   Live Private Data Testing Period: 11/30~12/24
+<PARSED TEXT FOR PAGE: 13 / 26>
+Leaderboard
+-   Static Leaderboard
+     -   Evaluate on 06/2026 ~09/2026 (50 stocks)
+-   Dynamic Leaderboard
+     -   Evaluate daily starting from Oct 12st (we have daily board & accumulated board)
+<PARSED TEXT FOR PAGE: 14 / 26>
+Rules
+●   You are required to build an ML model for this task (cannot do human prediction)
+●   The whole prediction pipeline should be reproducible
+    ●    You will need to submit your code for reproductivity to claim the awards
+
+●   We will create live leaderboard for you to submit next day’s prediction (by 9am)
+●   You may incorporate any publicly available features into both training and
+    prediction. Private or paid features need to be shared with the whole class.
+●   You must not share the dataset to any non-enrolled individuals.
+     ○   The data cannot be used for tasks other than this competition.
+<PARSED TEXT FOR PAGE: 15 / 26>
+Awards
+-   Top-tier teams will be receiving cash award and possibly internship
+    opportunity in SDAI (subject to minor adjustment)
+     -   Top team: NT50000
+     -   2nd-place: NT25000
+     -   3rd-place: NT10000
+     -   Honorable mentions*3: NT5000
+-   Requirements to receive the award:
+     -   Attending workshop to present your idea (likely late Dec)
+     -   Pass the reproducibility-check
+<PARSED TEXT FOR PAGE: 16 / 26>
+Tips
+<PARSED TEXT FOR PAGE: 17 / 26>
+Which native architecture should I try first?
+
+
+     Model                      Best intuition         Compute    Long context         Finance default
+
+
+      RNN                    evolving hidden state     Medium       Medium             Useful baseline
+
+
+
+  Transformer                select relevant history    High         Strong         Use with enough data
+
+
+
+     MLP /                      direct mapping           Low         Fixed           Good starting point
+     Linear
+
+      CNN                         local motifs         Low–Med      Designed        Good for local patterns
+
+
+
+
+        Recommended workflow: linear/MLP baseline → add architecture only when validation reveals a
+                                          specific limitation.
+
+
+Financial Prediction Model                                                                                    14
+<PARSED TEXT FOR PAGE: 18 / 26>
+Time-series foundation models (TSFMs)
+Pretrain on many series, then transfer forecasting knowledge to a new series.
+
+
+
+                                                                                Promise
+                                                                                • zero-/few-shot forecasting
+                                                                                • shared patterns across domains
+                                                                                • less task-specific training
+
+
+
+
+                                                                                Finance caveat
+                                                                                • pretraining domain may differ
+                                                                                • market distributions drift
+                                                                                • zero-shot MSE ≠ profitable strategy
+
+
+
+
+Financial Prediction Model                                                                                              16
+<PARSED TEXT FOR PAGE: 19 / 26>
+TSFM design space
+
+
+  Encoder–decoder            TimeGPT                 forecast sequence from encoded history
+
+
+
+   Encoder-only              MOMENT • Moirai         representation / reconstruction + forecasting
+
+
+
+   Decoder-only              TimesFM • Lag-Llama •   autoregressive forecasting
+                             Timer-XL • Time-MoE
+
+
+   LLM-powered               LLMTime • Time-LLM •    reuse language-model machinery
+                             AutoTimes
+
+
+   Non-Transformer           Tiny Time Mixers        lightweight pretrained mixer
+
+
+
+
+Financial Prediction Model                                                                           17
+<PARSED TEXT FOR PAGE: 20 / 26>
+AI TRADING                                                       4
+                                                                 6
+Data Leakage: The Silent Killer
+金融 ML 最容易做出『漂亮但假的』結果
+
+
+   1    Future information in features
+                                                TAKEAWAY
+
+
+
+   2    Survivor bias                          Backtest
+                                          performance is only
+                                           meaningful when
+   3    Look-ahead in normalization      information timing is
+                                                realistic.
+   4    Random split on time series
+
+
+   5    In-sample upstream selection
+
+
+
+
+AI 技術發展與應用
+<PARSED TEXT FOR PAGE: 21 / 26>
+AI TRADING                                                                                                            4
+                                                                                                                      7
+Walk-Forward Evaluation
+模擬真實 deployment（範例：以 6 個月滾動視窗進行評估）
+
+
+
+
+         Train                    Validate              Freeze                Trade                  Roll
+        past only               next window              model            future window              repeat
+     e.g., 2018–2021          e.g., Jan–Jun 2022   e.g., Lock Model v1   e.g., Jul–Dec 2022   e.g., Shift +6 Months
+
+
+
+
+                    Never let future data influence model selection or feature construction.
+
+
+
+
+AI 技術發展與應用
+<PARSED TEXT FOR PAGE: 22 / 26>
+Concept Drift for Financial Prediction
+Why a stock-prediction model must learn, monitor, and adapt over time
+
+
+
+        Detect                Understand                 Adapt          Evaluate
+
+
+
+
+             Market prediction is not only a supervised-learning problem.
+   It is a supervised-learning problem under a moving data-generating process.
+
+
+
+
+                                                                                   31
+<PARSED TEXT FOR PAGE: 23 / 26>
+Why markets are especially drift-prone
+The data-generating process changes because the participants and environment change.
+
+
+
+   Macro regime                             Market microstructure                 Investor behavior
+   rates, inflation, growth                 liquidity, tick size, trading rules   risk appetite, crowding,
+                                                                                  deleveraging
+
+
+
+
+   Strategy adaptation                      Events / shocks                       Cross-asset relations
+   profitable signals attract capital       earnings, regulation, wars, crises    correlation structures change
+   and decay
+
+
+
+
+                              In finance, “non-stationarity” is part of the task.
+
+                                                                                                                  35
+<PARSED TEXT FOR PAGE: 24 / 26>
+Formal view: what exactly can drift?
+
+
+ At time t: Pₜ(X, y) = Pₜ(X) · Pₜ(y | X)
+
+
+  1 Covariate shift                  2 Real / actual drift            3 Joint concept shift
+  Pₜ(X) changes                      Pₜ(X) stays similar              Both Pₜ(X) and Pₜ(y|X) change
+  Pₜ(y|X) stays similar              Pₜ(y|X) changes
+                                                                      Example: crisis regime changes
+  Example: volatility becomes much   Example: momentum switches       volatility, correlations, and signal
+  higher, but the signal-return      from continuation to reversal.   efficacy.
+  relation is stable.
+
+
+
+
+        Terminology varies across papers. Always ask: what distribution changed?
+
+
+
+                                                                                                             34
+<PARSED TEXT FOR PAGE: 25 / 26>
+A practical drift-aware stock prediction pipeline
+
+01. DEFINE          02. TRAIN           03. PREDICT          04. OBSERVE    05. DETECT          06. ADAPT
+
+Define              Train               Predict              Observe        Detect              Adapt
+domains             history available   next-period return   labels after   input +             window /
+month / quarter /   at t                / rank               horizon        performance drift   fine-tune /
+regime                                                                                          ensemble
+
+
+
+
+                    The loop—not the static model—is the real system.
+
+
+
+                                                                                                              5321
+<PARSED TEXT FOR PAGE: 26 / 26>
+Conclusion: Building Financial ML That Works
+From predicting next-day direction to making better trading decisions
+
+
+
+   01 TASK & VALUE                                               02 DATA & MODELS
+   Predict Close > Open to improve execution timing.             Combine stock, technical, institutional and global features.
+   Evaluate average return ratio, not accuracy alone.            Start with linear / MLP; compare RNN, CNN, Transformer
+                                                                 and TSFMs.
+
+
+
+
+   03 TRUSTWORTHY TESTING                                        04 ADAPT TO MARKETS
+   Prevent look-ahead and survivorship bias.                     Monitor input drift and changing signal relationships.
+   Use chronological walk-forward validation and reproducible    Use rolling updates and re-evaluate as regimes shift.
+   pipelines.
+
+
+
+
+                        A good financial model must deliver value in a changing market.
+
+
+
+Financial Prediction | SDAI                                                                                                     27
