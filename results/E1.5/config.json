@@ -1,0 +1,57 @@
+{
+  "experiment": "E1.5",
+  "date": "2026-11-11",
+  "goal": "Compare polynomial degrees 1 through 5 on reduced E1.4 predictors",
+  "bases": {
+    "global2": [
+      "us_nasdaq",
+      "us_vix_delta"
+    ],
+    "four": [
+      "us_nasdaq",
+      "us_vix_delta",
+      "prev_intraday",
+      "prev_overnight"
+    ]
+  },
+  "degrees": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "number_of_terms": {
+    "global2": [
+      2,
+      5,
+      9,
+      14,
+      20
+    ],
+    "four": [
+      4,
+      14,
+      34,
+      69,
+      125
+    ]
+  },
+  "train_only_steps": [
+    "SimpleImputer(median)",
+    "StandardScaler input",
+    "PolynomialFeatures(degree,include_bias=False)",
+    "StandardScaler expanded basis",
+    "LogisticRegression(C=0.1, solver=lbfgs, max_iter=700)"
+  ],
+  "cutoff": "prediction probability >= 0.5 for UP",
+  "val_method": "seven expanding-window validation folds 2023 H1 to 2026 Jan-May; each fold past-only training",
+  "selected_by_average_val_ce": "global2 degree 1",
+  "not_selected_by_test": "2026 Jun-Aug not used or evaluated in E1.5",
+  "caveats": [
+    "Historical course global US closing data are Taiwan-date aligned in checked examples but full market timestamp/holiday validation pending",
+    "A high degree increases variance and can magnify outliers",
+    "Signed AR is not probability cross entropy",
+    "Global2 degree4 AR improvement driven by few days: 2024-08-07 and 2025-04-11"
+  ]
+}
