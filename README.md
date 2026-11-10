@@ -6,7 +6,7 @@
 
 <details open><summary><strong>目前進度：Logistic Regression Baselines</strong></summary>
 
-**已完成 E1.2：Polynomial Degree 2 + Logistic Regression。** 11 個特徵展開為 77 項，使用 2025 上半年 Validation Cross Entropy 從 C={0.001, 0.01, 0.1, 1} 選出 C=0.001。它的 **Validation AR 只有 +0.0181%**，2025 下半年 Test AR **+0.0630%**；目前 E1.0～E1.2 全部沒有超越 Always Down 的 Test AR。E1.1 則在 Epoch 13 得到最低 Validation CE。這些都是歷史回測，還沒有證明存在可靠的市場優勢。
+**已完成 E1.3：固定頻率 sin/cos 特徵消融比較。** 在相同 11 個 lagged 特徵上，分別測試一次項（11 維）、只用 sin/cos（22 維）及一次項 + sin/cos（33 維）；**沒有二次項、也沒有跨特徵交互作用**。加入一次項 + sin/cos 的 Validation CE **0.684361**，比 E1.0 約 **0.685829** 更低；但 2025 下半年 Test AR **+0.0603%**，仍輸給 Always Down **+0.0715%**。實驗顯示更好的 CE 不等於更好的投資方向。
 
 </details>
 
@@ -15,7 +15,10 @@
 | E0.0 | Always Down（對照） | 固定 0 | +0.0154% | 57.43% | **+0.0715%** | 0.00% |
 | E1.0 | Logistic Regression（sklearn） | 預設收斂 | +0.1026% | 57.19% | +0.0647% | 1.47% |
 | E1.1 | Logistic Regression（Mini-batch + Early Stopping） | 最低 Validation CE | +0.1016% | 57.35% | +0.0680% | 0.96% |
-| **E1.2** | **Polynomial Degree 2 + Logistic Regression（77 項）** | **4 組 C 中最低 Validation CE** | **+0.0181%** | **56.86%** | **+0.0630%** | **3.56%** |
+| E1.2 | Polynomial Degree 2 + Logistic Regression（77 項） | 最低 Validation CE | +0.0181% | 56.86% | +0.0630% | 3.56% |
+| **E1.3-A** | **一次項（重跑 Linear Baseline）** | **最低 Validation CE，C=0.1** | **+0.1026%** | **57.19%** | **+0.0647%** | **1.47%** |
+| **E1.3-B** | **只有 sin/cos，22 項** | **最低 Validation CE，C=1** | **+0.0201%** | **57.33%** | **+0.0687%** | **1.07%** |
+| **E1.3-C** | **一次項 + sin/cos，33 項** | **最低 Validation CE，C=1** | **+0.1082%** | **57.02%** | **+0.0603%** | **2.24%** |
 
 > 以上來自 **2025 下半年本地 Test**，非平台的 Phase 1/2 Leaderboard。AR 是老師的模擬報酬指標，未扣交易成本。數值從 `results/` 中的聚合實驗資料產生。
 
@@ -30,6 +33,26 @@
 | **+0.1550%** | +0.1444% | +0.1477% | +0.1547% |
 
 E1.2 幾乎追平 Always Down，但仍未超越。**這個期間已經被我們檢視，之後不能再當作沒有看過的全新 Test 反覆調參。** 2025 下半年 Test 也已多次檢視。原始數值見 [2026 Holdout 比較 CSV](results/E1.2/holdout_2026_comparison.csv)。
+
+## E1.3 — sin/cos 特徵實驗（不加二次項）
+
+固定原本 11 項特徵與時間切分。先用 **Train-only** 的 Median Imputer、StandardScaler 取得 `z`，再比較三種特徵：A=`z`（11 項）；B=`sin(z), cos(z)`（22 項）；C=`z, sin(z), cos(z)`（33 項）。此處 `z` 已標準化，sin/cos 使用固定頻率 **每 1 個 Train 標準差 = 1 radian**，並不代表 RSI 或成交量真的有這種週期。**沒有 `z²` 或 `z_i z_j`**。
+
+三種版本各自用 2025 上半年 Validation CE，從 `C={0.001,0.01,0.1,1}` 選出正則化強度，保持 2025 下半年與 2026 年 1～5 月資料只供歷史診斷。
+
+![E1.3 Validation CE and AR by C](results/E1.3/validation_by_c.svg)
+
+![E1.3 historical split AR](results/E1.3/split_ar.svg)
+
+關鍵觀察：E1.3-C 的 Validation AR **+0.1082%**；2025 下半年 **+0.0603%**；2026 年 1～5 月 **+0.1547%**。三組模型仍未穩定超越 Always Down。
+
+**為什麼 Validation 好卻無法延續？** 把每筆「預測下跌」視為基準時，模型預測上漲部分所帶來的增量滿足：
+
+`AR(model) − AR(always down) = 2 × 預測上漲比例 × 預測上漲股票的實際平均盤中報酬`
+
+E1.3-C 在 Validation 預測上漲的股票，其實際平均盤中報酬 **+1.5208%**；在 2025 下半年卻是 **−0.2501%**。這是它在 Validation 領先、後來卻落後的直接數值原因。三角函數也不是免費的獨立資訊：`sin(z) ≈ z`、`cos(z) ≈ 1 − z²/2`（z 小時），且 11 個股市指標並非自然週期變數。訓練期上漲佔比 **45.35%**，2025 下半年只有 **42.57%**，顯示類別分布也有漂移。
+
+詳見 [E1.3 詳細評估](results/E1.3/split_metrics.csv)、[預測上漲股票的實際報酬診斷](results/E1.3/predicted_up_diagnostics.csv)、[Feature 解釋](docs/FEATURES_AND_RSI.md)。
 
 ## E1.2 — 二次多項式與正則化比較
 
@@ -69,13 +92,15 @@ html_fp/
 ├── experiments/
 │   ├── e1_0_logistic_baseline.py      # E1.0 sklearn Logistic Regression
 │   ├── e1_1_logistic_early_stopping.py # E1.1 Mini-batch + Early Stopping
-│   └── e1_2_poly2_logistic.py         # E1.2 Polynomial Degree 2
+│   ├── e1_2_poly2_logistic.py         # E1.2 Polynomial Degree 2
+│   └── e1_3_trigonometric_logistic.py # E1.3 sin/cos 對照與 C 搜尋
 ├── scripts/plot_comparison.py         # 由聚合數值重繪比較圖
 └── results/
     ├── comparison_ar.svg
     ├── E1.0/                           # 設定、權重、Train/Val/Test 聚合表
     ├── E1.1/                           # 設定、Epoch 紀錄、最佳 w、三張 SVG 曲線
-    └── E1.2/                           # C 搜尋、77 項權重、Holdout 與圖表
+    ├── E1.2/                           # C 搜尋、77 項權重、Holdout 與圖表
+    └── E1.3/                           # 三種變體、係數、AR 分解與圖表
 ```
 
 ## 如何重跑
@@ -87,6 +112,7 @@ python -m pip install -r requirements.txt
 python experiments/e1_0_logistic_baseline.py --zip /path/to/fin_pred_data.zip
 python experiments/e1_1_logistic_early_stopping.py --zip /path/to/fin_pred_data.zip
 python experiments/e1_2_poly2_logistic.py --zip /path/to/fin_pred_data.zip
+python experiments/e1_3_trigonometric_logistic.py --zip /path/to/fin_pred_data.zip
 python scripts/plot_comparison.py
 ```
 
@@ -94,13 +120,21 @@ E1.1 可透過 `--epochs`, `--batch-size`, `--learning-rate`, `--l2`, `--patienc
 
 **換聊天室要接續：** 先閱讀 [PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md)，其中保存課程時程、各實驗定義、指標、資料限制和下一步。
 
+E1.3 每個版本以 Validation CE 最低選 C，結果在 `results/E1.3/`。**注意：歷史 Test 與 2026 年 1～5 月已在先前實驗中反覆檢視，不能再作為不受污染的全新測試集。**
+
 **資料安全：** 課程的 ZIP、逐股真實答案、提交 CSV、Live Training 的 Token 都不應上傳到 GitHub。請勿把公開或私人倉庫視為課程授權之外可共享資料的途徑。
 
 ## 實驗設計與下一步
 
 目前對 **同一批 50 支股票** 合併訓練一個模型。每列是「某支股票 × 某交易日」，預測日 `t` 只能使用 `t` 之前已取得的資料。資料依時間切成 2020～2024 Train、2025 上半年 Validation、2025 下半年 Test；詳見 [方法與限制](docs/methodology.md)。
 
-接下來最有價值的研究，是改善模型幾乎全部預測下跌的問題、比較新增美股資訊的邊際貢獻，並建立真正遵守當日 **09:00（台北）**資訊可得性的 Walk-Forward 評估。已經確認：**二次多項式並未自動改善 AR**。正式競賽的資料對齊與提交流程仍需另行驗證。
+我們已確認：**二次多項式與 sin/cos 都沒有穩定改善 AR**。目前優先進行不同市場時段的 Walk-Forward 評估、檢查股市資訊何時可得，以及找出哪些特徵真正有預測能力。正式競賽的資料對齊與提交流程仍需另行驗證。
+
+### 下一步實驗規劃（尚未執行，不是成績）
+
+| 預定編號 | 狀態 | 方法／更動 | 核心假設 | 評估方式 |
+|---|---|---|---|---|
+| **E2.0** | **待測試** | **Gradient Boosted Decision Trees（Tree Model）**；以原本的 11 個 lagged 特徵為起點，不先加 sin/cos／多項式 | 由模型自己找 RSI、成交量、波動等特徵的分割點與交互作用，可能比人工指定函數形式更合適 | 先做跨年份 Walk-Forward；比較 CE、AR、方向比例與 Always Down。先固定選模規則，避免反覆調同一份 Test |
 
 ## 實驗編號規則
 
@@ -116,3 +150,4 @@ E1.1 可透過 `--epochs`, `--batch-size`, `--learning-rate`, `--l2`, `--patienc
 | 2026-11-10 | **E1.0** | 11 個 lagged 特徵；50 支股票合併；Median Imputer + StandardScaler + sklearn Logistic Regression | 預設求解收斂，未調參 | Test AR **+0.0647%**，Accuracy **57.19%**，Up 1.47% | 檢查模型是否陷入多數類別策略 |
 | 2026-11-10 | **E1.1** | 改成 Mini-batch Gradient Descent（512）、LR 0.05、L2 0.001、Seed 42；每輪監測 Validation CE；Patience 12，回復最佳 `w` | **Validation CE 最小** | Best Epoch **13/25**，Val CE **0.685201**，Test AR **+0.0680%**，Up 0.96%；仍低於 Always Down | 比較 AR-based 選模、特徵消融和 Walk-Forward（新實驗再另編號） |
 | 2026-11-10 | **E1.2** | 11 個 lagged 特徵 → 77 個二次多項式項（含平方與交互作用）；Train-only 標準化；L2 Logistic，C=0.001/0.01/0.1/1；增加 2026/01～05 Holdout | **最低 Validation CE**，最佳 C=0.001 | Val AR **+0.0181%**，2025 Test AR **+0.0630%**；2026 Holdout AR **+0.1547%**（Always Down +0.1550%）；仍大多預測下跌 | 暫不盲目增加 Degree；用多時段 Walk-Forward 驗證、特徵消融與 Tree-based 模型比較 |
+| 2026-11-10 | **E1.3** | 比較 11 項 Linear、22 項 sin/cos only、33 項 Linear+sin/cos，固定頻率 1 rad/訓練標準差，沒有二次與交互項；各自掃 C=0.001/0.01/0.1/1 | **最低 Validation CE**，選 C=0.1/1/1 | Val AR **+0.1026%/+0.0201%/+0.1082%**；2025 Test AR **+0.0647%/+0.0687%/+0.0603%**；C 版本雖然 Val CE 最低但 Test AR 最差。預測上漲標的在 Val 平均 +1.52%，Test 平均 −0.25% | **E2.0 待測**：Gradient Boosted Trees；先規劃 Walk-Forward folds 和防 Leakage 特徵檢查 |
