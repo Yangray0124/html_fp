@@ -1,0 +1,49 @@
+{
+  "experiment_id": "E1.3",
+  "variants": {
+    "linear_only": {
+      "selected_C": 0.1,
+      "selected_validation_ce": 0.6858286465484221,
+      "num_features": 11,
+      "intercept": -0.1871306513878872
+    },
+    "sincos_only": {
+      "selected_C": 1,
+      "selected_validation_ce": 0.6854041794443081,
+      "num_features": 22,
+      "intercept": -0.18705242752974732
+    },
+    "linear_plus_sincos": {
+      "selected_C": 1,
+      "selected_validation_ce": 0.6843607636795873,
+      "num_features": 33,
+      "intercept": -0.18719976369688937
+    }
+  },
+  "C_grid": [
+    0.001,
+    0.01,
+    0.1,
+    1
+  ],
+  "frequency": "1 radian per 1 training standard deviation",
+  "input_features": [
+    "prev_intraday_return",
+    "prev_close_return",
+    "prev_volume_ratio",
+    "prev_rsi",
+    "prev_atr_ratio",
+    "prev_sma_gap",
+    "prev_macd_ratio",
+    "prev_foreign_volume_ratio",
+    "prev_nasdaq_return",
+    "prev_sp500_return",
+    "prev_vix"
+  ],
+  "train": "2020-2024",
+  "validation": "2025 H1",
+  "historical_test": "2025 H2",
+  "historical_holdout": "2026 Jan-May",
+  "selection": "lowest 2025 H1 validation cross entropy per variant",
+  "notes": "No squared or interaction terms; 2025 H2 and 2026 Jan-May both previously examined, not pristine tests. No live market timestamp verification."
+}
