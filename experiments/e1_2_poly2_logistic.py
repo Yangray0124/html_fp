@@ -146,6 +146,7 @@ def main() -> None:
     }).to_csv(args.outdir / "weights.csv", index=False)
     config = {
         "experiment_id": "E1.2", "degree": 2, "selected_C": best_c,
+        "intercept": float(selected.named_steps["logistic"].intercept_[0]),
         "c_grid": args.c_grid,
         "selection": "minimum 2025 H1 validation CE (not AR)",
         "train": "2020-2024",
