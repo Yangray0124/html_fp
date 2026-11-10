@@ -1,0 +1,18 @@
+{
+  "id": "E0.3",
+  "rule": "same stock 3 calendar months before prediction date; if no trading then latest stock session earlier than this anniversary",
+  "training": "none",
+  "comparison": "E0.1 on identical stock-date rows",
+  "development": "2020 Apr-2025 Dec",
+  "test": "2026 Jun-Aug already opened in E0.1/E0.2",
+  "metrics": [
+    "signed AR",
+    "buy/cash average across all stock-dates, zero for cash",
+    "accuracy"
+  ],
+  "warnings": [
+    "not independent new test",
+    "no fees/transaction costs/slippage",
+    "long-short execution unrealistic"
+  ]
+}
