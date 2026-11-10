@@ -41,3 +41,23 @@ Second-degree polynomial logistic regression remains linear in **transformed** f
 ## Scoring and leakage boundaries
 
 The published project uses mean `(2 * prediction - 1) * (close - open) / open`. Phase 1 uses historical 2026 Jun–Sep data and overlaps existing labels in the course ZIP; that score must not be presented as an independent unseen Test when training or tuning used those labels. Phase 2 requires valid 0/1 predictions submitted before 09:00 local time on each trading session, and feature publication timestamps must be verified. This repository does not yet have a live data-ingestion or submission pipeline.
+
+## E1.3 Trigonometric feature ablation (2026-11-10)
+
+Identical 11 lagged predictors, training chronology and target as E1.0–E1.2. Transform raw predictors to `z=(x − train_mean)/train_std` after a **train-only median imputer**, then compare:
+
+| E1.3 variant | Transformed basis | Feature count | C selected by min Validation CE |
+|---|---|---:|---:|
+| A linear_only | `z` | 11 | 0.1 |
+| B sincos_only | `sin(z), cos(z)` | 22 | 1 |
+| C linear_plus_sincos | `z, sin(z), cos(z)` | 33 | 1 |
+
+`sin`/`cos` frequency was pre-fixed to 1 radian per training standard deviation. There are **no quadratic or pairwise interaction terms**. Fit the post-transform scaler on training data only, and select regularization C from `[0.001, 0.01, 0.1, 1]` by minimum **2025 H1 Validation CE** within each variant.
+
+2025 H2 historical Test AR: A **+0.0647%**, B **+0.0687%**, C **+0.0603%**. Always Down is **+0.0715%**. 2026 Jan–May historical holdout is **+0.1460%**, **+0.1469%**, **+0.1547%** vs Always Down **+0.1550%**. Neither period was untouched when this experiment was designed, so these numbers should be used only for descriptive comparisons, **not for further hyperparameter tuning**.
+
+**AR decomposition:** Relative to predicting DOWN for every stock, predicting UP flips the sign of actual return on those selected samples. Therefore `AR_model - AR_always_down = 2 * Pr(predicted_UP) * mean(actual_intraday_return | predicted_UP)` (empirical proportions). E1.3-C: predicted-up fraction **3.0517%** and mean actual return **+1.5208%** in Validation, versus **2.2397%** and **−0.2501%** in 2025 H2. This explains the AR reversal without claiming an underlying causal mechanism.
+
+The broad class distribution also shifts (Train actual UP **45.35%**, 2025 H2 actual UP **42.57%**). Sin/cos basis functions are linearly independent in a functional sense on ordinary intervals but are not statistically independent of their common source. Most input indicators are NOT periodic. The reason to test sin/cos was hypothesis exploration, not established domain validity. A nonlinearity can reduce CE in one window while leaving the decision-level AR unimproved.
+
+**Next planned** experiment E2.0 (not run): histogram/gradient boosted decision trees, chronological walk-forward evaluation, interpretable feature splits, and explicit constraints against leakage.
