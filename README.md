@@ -6,6 +6,7 @@
 
 - [實驗總表：所有已完成／規劃中的實驗](#experiment-index)
 - [2026 年 6～8 月測試：E0.1 與 E0.2](#test-2026)
+- [E2.0：Random Forest（本次新實驗）](#e20)
 - [新聊天室銜接與資料說明](#handoff)
 - [E0.1：跟昨天方向（2020～2025 歷史比較）](#e01)
 - [E1.0～E1.3：Logistic Regression 實驗比較](#model-summary)
@@ -29,7 +30,7 @@
 | **E1.1** | Mini-batch Gradient Descent + Early Stopping | 2025 H2 AR +0.0680%；最佳 Epoch 13 | 已完成 |
 | **E1.2** | 11 Features → 77 個二次多項式項 | 2025 H2 AR +0.0630%；未改善 | 已完成 |
 | **E1.3** | 一次項 vs sin/cos vs 一次項＋sin/cos | 2025 H2 AR +0.0647%／+0.0687%／+0.0603% | 已完成 |
-| **E2.0** | Gradient Boosted Decision Trees | **還沒執行，延後研究** | 延後 |
+| **E2.0** | **Random Forest，80 棵樹；7 段 Walk-Forward 選設定** | **2026 Jun–Aug AR −0.0535%；幾乎等於 Always Down** | **已完成** |
 
 <a id="test-2026"></a>
 ## 2026 年 6～8 月測試：跟昨天 vs 跟去年
@@ -55,6 +56,44 @@
 
 [重跑 E0.2](experiments/e0_2_follow_last_year.py) · [兩組規則的歷年與 2026 測試結果](results/E0.2/period_metrics.csv) · [設定與測試集狀態](results/E0.2/config.json)
 
+
+<a id="e20"></a>
+## E2.0 — Random Forest：非線性模型真的比較好嗎？
+
+這是第一個 **Tree-based Model（模型家族有別於 E1.x 的 Logistic Regression）**，而不是先前規劃的 Gradient Boosting。使用與 E1.x **完全相同的 11 個 lagged Features**、一個模型合併 50 支股票；Random Forest 不需要標準化，但 Missing Values 仍用各 Train Fold 的中位數填補。
+
+**Walk-Forward 的選模方式：** 每一段只用驗證起日前的歷史訓練，按 2023H1、2023H2、2024H1、2024H2、2025H1、2025H2、2026 Jan～May 共 **7 個時間窗口**評估。三組 Random Forest 設定均為 80 棵樹、Random State 42：
+
+| 預先設定 | 最大深度 | 最小葉節點樣本 | 平均 Val CE ↓ | 平均 Val AR | 勝過 Always Down 幾段 |
+|---|---:|---:|---:|---:|---:|
+| **RF-small（選中）** | **4** | **200** | **0.687360** | +0.0409% | 3/7 |
+| RF-medium | 8 | 100 | 0.687775 | +0.0479% | 3/7 |
+| RF-deeper | 12 | 40 | 0.688630 | +0.0567% | 3/7 |
+
+**選模指標事先固定為平均 Validation Cross Entropy 最小**，所以選 RF-small。注意：較深的樹雖然在這幾段的平均 AR 較高，但 CE 反而更差；不能看到後來的測試結果再改選擇規則。
+
+![Random Forest 各 Walk-Forward 時段的 Validation AR 和 CE](results/E2.0/walk_forward_metrics.svg)
+
+選好後，**重新使用 2020～2026/05 的全部 77,674 筆股票日資料訓練**，最後僅報告之前 E0.1/E0.2 已開封的 **2026/06～08**（64 天、3,200 筆）。為公平比較，另將原始 11-Feature Logistic Regression 用**同一份截至 2026/05 的資料重新訓練**。
+
+| 模型 | 歷史 Test CE ↓ | Accuracy | Test AR | 預測 UP 比例 |
+|---|---:|---:|---:|---:|
+| **E2.0 RF-small** | **0.695717** | **52.59%** | **−0.0535%** | **0.25%（8/3200）** |
+| 同資料重訓 Logistic | 0.696809 | 52.44% | −0.0589% | 1.34% |
+| Always Down | — | 52.66% | −0.0548% | 0.00% |
+| E0.1 昨天方向（先前定義） | — | 52.38% | **+0.1411%** | 47.09% |
+
+**結論：Random Forest 沒有證明找到穩定的預測能力。** 雖然模型能切出非線性條件，但最後 **99.75% 都預測下跌**，幾乎等同 Always Down；Validation 七段也僅有 **3 段勝過 Always Down**。模型預測的平均上漲機率在 Test 約 **44.51%**，但要跨過固定的 50% 分類門檻很少，這也是「幾乎全預測下跌」的直接原因。調整門檻也許會改變 AR，但**絕不能直接用已開封的 2026 Test 選門檻**。
+
+![2026 Jun–Aug RF、Logistic 與 Always Down 的示意複利曲線](results/E2.0/opened_test_equity.svg)
+
+**Feature Importance（樹節點分割的 impurity 下降量）**：Nasdaq 約 23.1%、S&P 500 約 19.2%、VIX 約 15.3%，三者合計約 57.6%。這**不是因果影響，也不保證可用於真正當日 09:00 前的預測**；需要先核對全球市場欄位發布時間。
+
+![RF-small 的 Feature Importance](results/E2.0/feature_importance.svg)
+
+> **重要限制：** 2026/06～08 先前已用於 E0.1/E0.2 的分析，這裡只是「相同歷史區間的描述性結果」，**不是全新 pristine Test**，不得再拿它選超參數／決定門檻。使用的全球欄位仍是前一股票交易日的簡化日期對齊，尚未核實台北當日 09:00 時實際可得性。圖中模擬複利不是競賽平均 AR，也沒有扣成本。
+
+[完整可重跑程式](experiments/e2_0_random_forest.py) · [7 個 Fold 的 21 筆數據](results/E2.0/walk_forward_folds.csv) · [超參數比較](results/E2.0/candidate_summary.csv) · [測試集匯總](results/E2.0/split_metrics.csv) · [實驗設定](results/E2.0/config.json)
 
 <a id="handoff"></a>
 ## 新聊天室／原始檔案銜接
@@ -203,7 +242,8 @@ html_fp/
 │   ├── e1_0_logistic_baseline.py      # E1.0 sklearn Logistic Regression
 │   ├── e1_1_logistic_early_stopping.py # E1.1 Mini-batch + Early Stopping
 │   ├── e1_2_poly2_logistic.py         # E1.2 Polynomial Degree 2
-│   └── e1_3_trigonometric_logistic.py # E1.3 sin/cos 對照與 C 搜尋
+│   ├── e1_3_trigonometric_logistic.py # E1.3 sin/cos 對照與 C 搜尋
+│   └── e2_0_random_forest.py          # E2.0 Random Forest + 7 段 Walk-Forward
 ├── scripts/plot_comparison.py         # 由聚合數值重繪比較圖
 └── results/
     ├── comparison_ar.svg
@@ -212,7 +252,8 @@ html_fp/
     ├── E0.2/                           # 去年同日、同一測試集比較及圖表
     ├── E1.1/                           # 設定、Epoch 紀錄、最佳 w、三張 SVG 曲線
     ├── E1.2/                           # C 搜尋、77 項權重、Holdout 與圖表
-    └── E1.3/                           # 三種變體、係數、AR 分解與圖表
+    ├── E1.3/                           # 三種變體、係數、AR 分解與圖表
+    └── E2.0/                           # RF 七段驗證、模型比較、重要度與圖表
 ```
 
 <a id="run"></a>
@@ -228,6 +269,7 @@ python experiments/e1_0_logistic_baseline.py --zip /path/to/fin_pred_data.zip
 python experiments/e1_1_logistic_early_stopping.py --zip /path/to/fin_pred_data.zip
 python experiments/e1_2_poly2_logistic.py --zip /path/to/fin_pred_data.zip
 python experiments/e1_3_trigonometric_logistic.py --zip /path/to/fin_pred_data.zip
+python experiments/e2_0_random_forest.py --zip /path/to/fin_pred_data.zip --jobs 4
 python scripts/plot_comparison.py
 ```
 
@@ -251,8 +293,8 @@ E1.3 每個版本以 Validation CE 最低選 C，結果在 `results/E1.3/`。**�
 | 預定編號 | 狀態 | 方法／更動 | 核心假設 | 評估方式 |
 |---|---|---|---|---|
 | **E0.3** | **下一個候選（未測）** | 昨日方向反轉、週期移動平均等非常簡單的預先固定規則 | 檢查可能的短期均值回歸或趨勢，而不是碰運氣選規則 | 先多時段 Walk-Forward；2026/06～08 已打開，不得拿來挑參數 |
-| **時間驗證流程** | **優先改進** | Walk-Forward 資料切分、近期資料重訓與完整防 Leakage 檢查 | 先讓評估方式接近真正的未來預測，避免對單一年份過度樂觀 | 2026/06～08 已評估過 E0.1/E0.2，之後不能再當作未查看的 Test 或用來挑參數 |
-| **E2.0** | **延後，尚未測試** | **Gradient Boosted Decision Trees（Tree Model）**；未來再用原始 11 個 lagged 特徵測試 | 讓模型學條件式分割與交互作用 | 待簡單規則、Walk-Forward 基礎確認後再進行 |
+| **時間驗證流程** | **優先改進** | Walk-Forward 資料切分、近期資料重訓與完整防 Leakage 檢查 | 先讓評估方式接近真正的未來預測，避免對單一年份過度樂觀 | 2026/06～08 已評估過 E0.1/E0.2/E2.0，現在只能當已開封的歷史比較，不可用它挑參數 |
+| **E2.1（選擇性）** | **未測試** | Random Forest 的機率校準／分類門檻，需在歷史 Walk-Forward 中事先選擇 | 檢查為何幾乎全判下跌 | 嚴禁用已開封 2026/06～08 直接選門檻 |
 
 ## 實驗編號規則
 
@@ -272,3 +314,4 @@ E1.3 每個版本以 Validation CE 最低選 C，結果在 `results/E1.3/`。**�
 | 2026-11-10 | **E1.3** | 比較 11 項 Linear、22 項 sin/cos only、33 項 Linear+sin/cos，固定頻率 1 rad/訓練標準差，沒有二次與交互項；各自掃 C=0.001/0.01/0.1/1 | **最低 Validation CE**，選 C=0.1/1/1 | Val AR **+0.1026%/+0.0201%/+0.1082%**；2025 Test AR **+0.0647%/+0.0687%/+0.0603%**；C 版本雖然 Val CE 最低但 Test AR 最差。預測上漲標的在 Val 平均 +1.52%，Test 平均 −0.25% | **E2.0 延後**：先比較 E0.1/E0.2，再改善跨時段 Walk-Forward |
 | 2026-11-10 | **E0.1** | 新增「跟昨日方向」與「昨日上漲才買、否則現金」兩種無訓練策略；2020～2025 全 50 指定股票、72,874 筆有效樣本，另與 Always Down／UP 對照 | 無訓練／無調參；只看前一股票交易日 y | 跟昨天正確率 **50.30%**、平均 Signed AR **−0.0220%**；買／現金平均 **−0.0251%**；Always Down **+0.0281%**；方向跟隨的示意複利資產終值 **0.713** | **Tree E2.0 延後**；先嘗試簡單反轉／延續規則與更嚴謹 Walk-Forward；保留 2026/06～08 不查看 |
 | 2026-11-10 | **E0.2（含 E0.1 2026 Test）** | 先固定去年同月同日的單股 y；若休市選上一交易日；與已固定的昨日方向做相同 2026/06～08（64 天、3,200 筆）歷史測試，另測只買／現金 | 無訓練、無調參；第一次打開 2026/06～08 期間 | **2026 Test Signed AR：昨天 +0.1411%、去年 −0.0282%、Always Down −0.0548%**；只買／現金 64 天示意累積 +6.32%／+0.74%；2021～2025 排名不同 | **2026/06～08 已非 pristine Test**；E2.0 延後，先做規則與 Walk-Forward 穩定性檢查 |
+| 2026-11-10 | **E2.0** | 首次 RandomForestClassifier；11 個既有 lagged 特徵、80 棵樹；三組深度 4/8/12 與葉節點下限 200/100/40；用七段 Expanding Walk-Forward 選模型，接著用截至 2026/05 全部資料重訓 | **七段平均 Validation CE 最小**，選 RF-small（depth 4，leaf 200） | 2026/06～08 已開封 Test：CE **0.695717**、Accuracy **52.59%**、AR **−0.0535%**、預測 UP **8/3200**；略高於 Always Down（−0.0548%），明顯低於 E0.1（+0.1411%）。七段僅 3 段勝過 Always Down | 研究偏向下跌與機率門檻問題；只用歷史 WF 做選模，勿再根據已開封 Test 調參；驗證全球資訊 09:00 可得性 |
