@@ -2,6 +2,31 @@
 
 Updated: **2026-11-10 (Asia/Taipei)**. Repository: `Yangray0124/html_fp` (private).
 
+## CURRENT LATEST RESULTS (2026-11-10): E0.3 and E2.1, stock-to-index map
+
+**User's latest requests fulfilled:** (1) E0.3 follow direction from 3 calendar months ago, (2) E2.1 use only the ORIGINAL 3 Global predictors vs all 11, (3) list all 50 course companies and estimate their relation to `^TWII`, (4) redesign README clickable table-of-contents and correct ambiguous "cash mean" translation. Tree E2.0 already completed in previous turn.
+
+**E0.3 (no fitting):** for target stock/trading date `t`, find same month/day **three calendar months earlier**, or the last available earlier trading day of that same stock if that date was closed. Compare to original E0.1 yesterday on identical rows. In the **already-opened** 2026 Jun–Aug 64-day, 3,200-stock-day period: three-month Signed AR **−0.0020%**, directional accuracy **49.625%**, buy-if-UP else no-trade mean across *all stock-days* (nontrades count as 0) **+0.0264%**. E0.1 same 3,200 rows Signed AR **+0.1411%**, buy/no-trade mean **+0.0980%**; Always Down Signed AR **−0.0548%**. 2020-Apr through 2025-Dec has 70,074 valid rows: 3-month Signed AR **+0.01156%**, E0.1 **−0.01673%**, Always Down **+0.02728%**. No reliable three-month seasonality. Program `experiments/e0_3_follow_three_months.py`, metrics `results/E0.3/period_metrics.csv`, chart `results/E0.3/equity_opened_test_2026_06_08.svg`.
+
+**E2.1 (three Global predictors only):** `prev_nasdaq_return`, `prev_sp500_return`, `prev_vix` are the ONLY three Global predictors previously included among the E1.x/E2.0 eleven features. E2.1 uses the fixed original E2.0 RF-small configuration (80 trees, max_depth=4, min_samples_leaf=200, max_features=sqrt, seed 42) and fixed Logistic Regression C=1, comparing 3 vs 11 features. NO model/threshold selection using 2026 Test. Seven expanding historical folds same as E2.0. Outcomes:
+
+| Variant | Mean fold CE | Mean fold AR | Already-opened 2026 Jun-Aug Test CE | Test AR | Test UP rate |
+|---|---:|---:|---:|---:|---:|
+| RF 11 | 0.687360 | +0.0409% | 0.695717 | −0.0535% | 0.25% |
+| **RF Global3** | 0.687760 | +0.0426% | 0.694963 | **−0.0548%** | **0%** |
+| Logistic 11 | 0.687586 | +0.0443% | 0.696809 | −0.0589% | 1.34% |
+| **Logistic Global3** | **0.687061** | +0.0551% | **0.693579** | **−0.0548%** | **0%** |
+
+Global3 Logistic improves cross entropy while all hard classifications are DOWN; better probabilistic forecast does NOT necessarily imply higher AR. Scripts `experiments/e2_1_global_only_ablation.py`, aggregate `results/E2.1/`, chart `results/E2.1/walk_forward_comparison.svg`. The scripts explicitly sort by date/stock before RF training because bootstrap random sampling with fixed seed is row-order-sensitive.
+
+**GLOBAL timestamp interpretation — critical:** E1.x shared loader `experiments/e1_1_logistic_early_stopping.py:load_features` computes Nasdaq and S&P500 percent changes using GLOBAL rows (date labels), joins Global onto each stock by **same nominal date**, THEN shifts the three Global columns **one stock trading row**. Therefore for stock date `t` the feature is the matched Global record for the previous STOCK trading date, **not necessarily the immediately previous U.S. market session**. `prev_vix` is a VIX LEVEL, not a return; `^TWII`, `^KS11` and `TX_OI` do exist in supplied Global CSV but are currently **NOT features**. On ordinary days prior-day U.S. markets close around 04:00/05:00 Taipei on current TW morning, typically before 09:00; U.S./TW holidays, missing Global records, data-provider stamps and source publishing times still need verification. No claim this pipeline is proven safe for live submissions.
+
+**50 names + relation to index:** The 50 *stock IDs and order* come directly from provided `data/info.json/Top50@Y`. Names/market/sector mapped using external official TWSE listing and OTC/company metadata; 48 TWSE-listed, 2 OTC (`8069` 元太 and `3293` 鈊象). [Full 50 company names / industries / historic Pearson correlations and beta vs `^TWII`](TOP50_COMPANIES_TAIEX.md), dataset CSV `results/Top50/top50_taiex_daily_correlation_2020_2025.csv`, 50-stock correlation SVG `results/Top50/top50_taiex_correlation.svg`; local source script `scripts/analyze_top50_taiex.py`. Descriptive `2020–2025` same-date **adjusted stock close-to-close** vs **TAIEX index close-to-close** returns: median correlation 0.512, highest TSMC 0.869, lowest Far EasTone 0.225; this does not imply forecast usefulness, index weight or causal influence. `^TWII` is a cap-weighted **price** index. The course Top50 list is NOT the FTSE TWSE Taiwan50 or Yuanta 0050 constituent list. Two OTC stocks are not direct TAIEX members.
+
+**Terminology corrected in README:** `只買不放空：平均每筆股票交易日報酬（未買記 0）` is the buy/no-trade strategy's mean across ALL stock-day rows, including nontrades as 0; not interest earned on cash. It is not the official signed AR (which requires 0/1 for every stock).
+
+**README:** now has a clean three-column clickable quick-navigation table, concise experiment index E0.0–E2.1, direct sections E0.3, E2.1 and Top50, with full chronological diary at end. NEXT step if interested: test other genuinely predeclared features or rolling rule stability, *without further tuning on opened 2026 Jun–Aug test*. Use a future truly unseen period for next independent evaluation.
+
 ## LATEST COMPLETED — E2.0 Random Forest (2026-11-10, supersedes older E2.0 deferred plans below)
 
 User explicitly asked to try **Random Forest now** after E0.1/E0.2; **E2.0 is COMPLETED**, not deferred. It is **RandomForestClassifier**, NOT Gradient Boosted Trees. Retained the same 11 prior-trading-day predictor features and the same pooled model over 50 designated stocks. Code: [experiments/e2_0_random_forest.py](../experiments/e2_0_random_forest.py); results and three SVG charts: [results/E2.0](../results/E2.0/).
