@@ -2,6 +2,24 @@
 
 Updated: **2026-11-10 (Asia/Taipei)**. Repository: `Yangray0124/html_fp` (private).
 
+## IMPORTANT CORRECTION — course Top50 vs NASDAQ/S&P500/VIX (2026-11-11)
+
+The user clarified: they meant **how each of the 50 Taiwanese companies relates to NASDAQ, S&P 500, VIX, etc., not only TAIEX**. We computed genuine 2020–2025 historical per-stock Pearson correlations on matched Taiwan dates, separately for (i) Taiwan adjusted close-to-close, (ii) previous close to today's open (OVERNIGHT), (iii) today's open to close (INTRADAY, actual competition target). Full **50-row** table with Nasdaq Composite `^IXIC`, S&P500 `^GSPC`, VIX daily **change** `Δ^VIX`, plus KOSPI/TAIEX comparison is at [TOP50_GLOBAL_INDICES.md](TOP50_GLOBAL_INDICES.md) and [CSV](../results/Top50/top50_us_global_correlations_2020_2025.csv). View chart [heatmap](../results/Top50/top50_us_global_heatmap.svg); reproducible script [analyze_top50_global_indices.py](../scripts/analyze_top50_global_indices.py). No raw row-level class data committed.
+
+**Key Pearson r medians across these 50 stocks (each ~1340–1354 paired dates):**
+- With **NASDAQ already-aligned prior US close-to-close return**: TW stock OVERNIGHT **+0.414**, TW stock CLOSE-TO-CLOSE **+0.216**, TW stock INTRADAY **−0.040**.
+- With **S&P500**: TW overnight **+0.411**, TW close-close **+0.203**, TW intraday **−0.044**.
+- With **ΔVIX**: TW intraday median **+0.046**.
+- Same-day TW close-close correlation with KOSPI median **+0.402**, with TAIEX median **+0.512** (DESCRIPTIVE ONLY, these same-day Asia closes are not available at Taiwan 09:00).
+- Nasdaq and S&P500 RETURNS within supplied Global CSV correlate **+0.949** with each other. These are HIGHLY STATISTICALLY DEPENDENT indicators, not independent features.
+- Example TSMC `2330`: NASDAQ vs overnight **+0.505**; vs TSMC close-close **+0.369**; vs TSMC INTRADAY **−0.101**; vs S&P500 INTRADAY **−0.114**. The stronger overnight response vs weak/reversed intraday relationship is important for this contest.
+
+**CRITICAL DATE/FEATURE ALIGNMENT FINDING (new):** The course `data/global/global_data.csv` appears to label **US indices by the NEXT TAIWAN trading date when US previous-night close is visible**, at least on verified samples: Global `2020-01-03` `^IXIC=9092.19`, `^GSPC=3257.85` are **actual US 2020-01-02 closing prices**, and Global `2020-01-06` `^IXIC=9020.77`, `^GSPC=3234.85` are **actual US 2020-01-03 closes**. External sources: Nasdaq historical [^IXIC](https://finance.yahoo.com/quote/%5EIXIC/history/), [FRED S&P500 historical](https://fred.stlouisfed.org/data/SP500); official [Nasdaq regular 16:00 ET close](https://www.nasdaq.com/market-activity/stock-market-holiday-schedule), usually Taiwan 04:00 or 05:00 next morning. **Prior E1.x/E2.x loader joins Global on stock Taiwan date THEN shifts these columns by another stock trading row (`.shift(1)`)**, so it likely uses **one further stale Taiwan-trading-day lag** beyond the latest U.S. session available before the 09:00 cutoff. We MUST not silently edit the old results or incorrectly describe them as using the latest US closing information. The E2.1 Global-only no-predictive-edge finding is therefore **specific to the original extra-lag features**, not evidence that the correctly aligned US overnight signal is useless.
+
+CAVEATS: We have verified the alignment on sample early 2020 dates but **NOT every holiday/US close timestamp and publication latency**. Global CSV has missing rows on some Taiwan trading dates; Taiwan `^TWII` and Korea `^KS11` same-date closes are not known at Taiwan's 09:00 morning deadline. For proper live-aligned features, make a verified timestamp-aware as-of join to the last US market session **published before local 09:00**; do not use current-day TWII/KOSPI closes and do not blindly shift extra. In correlations, compute successive AVAILABLE Global CSV observation returns and match on same Taiwan `date`; since Global skips some dates, an observed change can aggregate over multiple underlying US sessions.
+
+**Next research recommendation (not yet executed):** audit the full-market-date alignment and construct a new explicitly named E2.2 correction experiment. Compare corrected current-Taiwan-date global inputs against original extra-shifted versions using HISTORICAL chronological walk-forward folds. **Do not use previously opened 2026 Jun–Aug period to choose parameters, features, thresholds or models.** Keep existing E1/E2 experiment code/results immutable for reproducibility.
+
 ## CURRENT LATEST RESULTS (2026-11-10): E0.3 and E2.1, stock-to-index map
 
 **User's latest requests fulfilled:** (1) E0.3 follow direction from 3 calendar months ago, (2) E2.1 use only the ORIGINAL 3 Global predictors vs all 11, (3) list all 50 course companies and estimate their relation to `^TWII`, (4) redesign README clickable table-of-contents and correct ambiguous "cash mean" translation. Tree E2.0 already completed in previous turn.
