@@ -1,0 +1,13 @@
+{
+  "experiment_id": "E1.1",
+  "best_epoch": 13,
+  "stopped_after_epoch": 25,
+  "best_validation_cross_entropy": 0.6852014726904719,
+  "intercept": -0.18874825343716534,
+  "learning_rate": 0.05,
+  "batch_size": 512,
+  "l2": 0.001,
+  "patience": 12,
+  "seed": 42,
+  "selection_rule": "min validation CE with 1e-5 improvement tolerance"
+}
