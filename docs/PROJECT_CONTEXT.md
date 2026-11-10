@@ -2,6 +2,47 @@
 
 Updated: **2026-11-11 (Asia/Taipei)**. Repository: `Yangray0124/html_fp` (private).
 
+## NEW LATEST 2026-11-11: E4.0 Expected Intraday RETURN instead of P(UP) — ACTUALLY RUN
+
+User asked to "先做成預測值；看看哪些先值得改，直接動手改". Motivation: contest Signed AR `mean(sign_pred * true_return)` depends on magnitudes, so simply classifying `P(UP)>.5` is not in general Bayes optimal for expected AR. We built E4.0 from scratch, **ran 13 variants for 7 expanding chronological validation folds, 91 trained models** on the teacher's private `fin_pred_data.zip`, 50 Top50@Y stocks. **77,674 rows prior to 2026-06-01**, all 2026 Jun-Aug 64 already-opened dates excluded BEFORE scoring/training/tuning; official full Phase1 is 84 days/4200 rows, not scored. Old E1.4–E3.0 results preserved. All folds only train on prior dates. Classifier pipeline and numerical comparisons reproduce original E1.4/E3.0 results exactly.
+
+**Target:** `r=adjusted_close/adjusted_open-1` (decimal), train regression on `100*r` percentage points for numerical stability, predict `r_hat` (divide output by 100), official binary UP if `r_hat>0`, DOWN otherwise. Huber-LightGBM uses objective='huber', alpha=.9; this **does not strictly optimize mean AR**, but may be empirically effective. Classification baselines use `P(UP)>=.5`. All transformations fit train only. Time-zone/date availability of US overnight ^IXIC, ^VIX aligned with TW dates only sample-verified, global full history publishing times/holidays not yet audited. TX_OI from course is **open interest**, NOT exchange night price, and NO external TAIFEX night or FinMind margin datasets were used.
+
+**Features & ablation**:
+- `global2`: Nasdaq previous-night return, prior-night ΔVIX.
+- `core9`: global2 + stock previous intraday/overnight returns + lagged foreign/investment-trust/dealer net buying divided by yesterday volume + lagged foreign ownership level/change.
+- `extended14`: core9 + lagged TX_OI percent change, previous 5-day average intraday return, trailing 20-day close-close volatility, 20-day trailing relative stock volume, trailing 5-day close-close momentum, ALL lagged >= one stock trading day.
+- fixed model configs: Ridge(alpha=100), HuberRegressor(epsilon=1.35,alpha=100), Ridge with cubic SplineTransformer(n_knots=4) on 2 global indicators, LightGBM(objective='regression' or 'huber', 120 trees, 7 leaves, maxdepth3, min_leaf250, learning rate .04, reg_lambda100), HGBR(depth3 maxleaves7, 100 iters, learningrate .04). No tuning on opened test. LightGBM installed in current session; repo requirements updated lightgbm>=4.0.
+
+**Actual seven-fold equal-weight mean AR and # folds above Always Down**:
+| Method | Mean AR | Wins versus Always Down |
+|---|---:|---:|
+| Always Down | **+0.042505%** | — |
+| E1.4 original 2-Global logistic classifier | +0.046285% | 2/7 |
+| E3.0 original Spline + flows logistic classifier | +0.062481% | 4/7 |
+| Ridge on Global2 | +0.022329% | 2/7 |
+| Ridge on Global2 + flows with Spline | +0.060950% | 4/7 |
+| Huber-LightGBM with Global2 ONLY | +0.039047% | 2/7 |
+| Huber-LightGBM core9 | +0.066026% | 5/7 |
+| Ordinary regression LightGBM extended14 | +0.058633% | 4/7 |
+| **Huber-LightGBM extended14** | **+0.078487%** | **6/7** |
+| HistGradientBoostingRegressor extended14 | +0.068338% | 5/7 |
+
+**Important contrast:** E4.0 best Huber-LightGBM extended14 accuracy only **53.18%**, versus original E3.0 Spline+flows Logistic **55.83%**, yet AR higher. Mean predicted UP **32.98%** vs Spline's **1.69%**. Expected-return magnitude RMSE still high **1.8307 percentage points**, compared with constant-zero prediction **1.8325 pp** on the same all-fold pooled validation rows; predictive signal weak even though directional AR may improve. Previous E0.1 yesterday-follow on these SAME seven folds has mean AR approximately **−0.01405%**, NOT the +0.1411% from a DIFFERENT 2026 Jun-Aug opened period.
+
+**Best fold actual AR**:
+2023H1 +0.05542% vs Down −0.04484%; 2023H2 +0.08325% vs Down +0.03162%; 2024H1 +0.05698% vs Down +0.05345%; 2024H2 +0.01579% vs Down +0.01540%; 2025H1 +0.11779% vs Down +0.01537%; 2025H2 +0.05387% vs Down +0.07155% (ONLY loss versus Down); 2026JanMay +0.16631% vs Down +0.15498%.
+
+**Exploratory uncertainty: 5000 within-fold, circular moving 5-trading-day block bootstrap**, paired by DATE (50 stock returns on one date treated together), equal-weight 7-fold AR uplift. Extended Huber-LightGBM vs Always Down **+0.035981 pp**, 95% **[−0.002269,+0.079205] pp**; vs E3.0 Spline Logistic **+0.016005 pp**, interval **[−0.015172,+0.047528] pp**. Both include 0, **DO NOT claim statistically reliable new edge**, also not corrected for repeated experimental model search on the development period. Event sensitivity: models TRAIN unchanged, evaluation only omits *previously discussed* 2024-08-07, 2025-04-08/11/15. Best Huber 7-fold AR becomes ~**+0.0770%**, Down ~**+0.0561%**, wins 5/7. One event 2025-04-11 contributes +9.75 percentage points *within that single date* to uplift vs Down. Still needs genuine future never-opened test.
+
+**Artifacts confirmed GitHub:**
+- [Repo E4.0 standalone script](../experiments/e4_0_return_regression.py) — reads teacher ZIP, 13 model setups, self-contained loader, history fold outputs; requires new `lightgbm` dependency added in `requirements.txt`.
+- [docs/E4_0_RETURN_REGRESSION.md](E4_0_RETURN_REGRESSION.md) — full comparison/definition/limits.
+- [results/E4.0/summary.csv](../results/E4.0/summary.csv) 13 models; [paired_block_bootstrap.csv](../results/E4.0/paired_block_bootstrap.csv); [event_sensitivity.csv](../results/E4.0/event_sensitivity.csv); [comparison.svg](../results/E4.0/comparison.svg).
+- README #e40 lists headline. Large detailed local artifacts under `/mnt/data/E4_0_return_regression/`: `walk_forward_folds.csv` all 91 fold records, `local_daily_validation.csv` daily per model, `local_stockday_predictions.csv` derived 32MB, `return_calibration_deciles.csv`, result chart PNG/SVG, `config.json`, and `paired_block_bootstrap.csv`. To download local outputs with code, `/mnt/data/E4_0_expected_return_models_2026-11-11.zip` (8.4 MiB). These file paths must be reverified in any future session before linking; private raw ZIP NOT included.
+
+**NEXT most meaningful direction**: hold E4.0 fixed; audit published US Global timestamps, use truly unseen data for holdout. Could test an explicit market-common-factor + stock idiosyncratic residual return model. Need not blindly add fourth/fifth polynomial degree. For any future 09:00 live submission, source data as-of accuracy critical and output final 0/1 not raw return.
+
 ## LATEST NEW BASELINE E0.4 — 100,000 random predictions (2026-11-11)
 
 The user requested "試一下隨機預測". We ACTUALLY simulated **100,000 independent Monte Carlo runs per scheme** on the SAME OPENED `2026-06-01..2026-08-31` 64 Taiwan trading days × 50 course stocks = 3,200 stock-days. Source: user's `/mnt/data/fin_pred_data.zip` course data; sorted `date,stock_id`; `return=adj_close/adj_open - 1`; binary `UP` label verified exactly matches `return > 0`. NO model fitting, no model tuning, no held-out claims, not official full Phase 1 84-day/4200 predictions. Reproducible [script](../experiments/e0_4_random_prediction.py), [MC summary](../results/E0.4/random_summary.csv), [full methodology](E0_4_RANDOM_BASELINES.md), README `#e04`.
