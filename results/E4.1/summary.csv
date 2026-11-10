@@ -1,0 +1,3 @@
+variant,mean_AR,accuracy,up_fraction,wins_over_down
+E4_plus_previous_3days_19,0.0007108741338325,0.530272,0.328998,3
+original_E4_14,0.0007848656806206,0.531780,0.329774,6
