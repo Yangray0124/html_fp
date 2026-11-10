@@ -1,0 +1,47 @@
+{
+  "id": "E1.6",
+  "stage": "seven historical expanding-window validation folds",
+  "prediction_days": "2023-01-01 to 2026-05-31",
+  "model": "E1.5 global2 Logistic degree1 and degree4, C=.1",
+  "features": [
+    "course aligned prior-night Nasdaq return",
+    "prior-night VIX change"
+  ],
+  "actions": {
+    "long": 1,
+    "flat": 0,
+    "short": -1
+  },
+  "confidence_rule": "p>0.5+δ => long; p<0.5-δ => short; otherwise flat",
+  "delta_grid": [
+    0,
+    0.01,
+    0.02,
+    0.03,
+    0.04,
+    0.05,
+    0.06,
+    0.08,
+    0.1
+  ],
+  "costs": "hypothetical 10bp or 20bp on each executed stock-day roundtrip, not market fee claim",
+  "portfolio_average": "mean(position * realized open-to-close return) over ALL opportunities, including abstentions=0",
+  "not_an_official_submission": "binary prediction rule cannot submit flat positions",
+  "not_used": "2026 June-Aug previously opened Test",
+  "restrictions": [
+    "all-market US closing date alignment sample validated only, not fully audited",
+    "degree4 model and the extreme-event hypothesis have been discussed using earlier development analysis",
+    "0.04 width chosen after inspecting a grid; 6/7 is selected validation performance and must not be treated as new test",
+    "named event days 2024-08-07 and 2025-04-11 are never dropped from fitting; leave-out is outcome sensitivity only"
+  ],
+  "headline": {
+    "degree4_no_abstain_ar": 0.0007386154,
+    "degree4_delta04_ar": 0.0005864321,
+    "delta04_coverage": 0.8446488,
+    "delta04_beats_down_folds": 6,
+    "sequential_threshold_rule_mean_ar": 0.0005682856,
+    "sequential_threshold_rule_beats_down_folds": 2,
+    "delta04_after_removing_two_named_dates_ar": 0.000487156,
+    "always_down_after_removing_two_dates": 0.000527
+  }
+}
