@@ -1,0 +1,38 @@
+{
+  "experiment_id": "E1.2",
+  "description": "Polynomial degree 2 with Logistic Regression",
+  "selected_C": 0.001,
+  "c_grid": [
+    0.001,
+    0.01,
+    0.1,
+    1
+  ],
+  "selection": "minimum 2025 H1 validation cross entropy, not validation AR",
+  "train": "2020-01-01 to 2024-12-31",
+  "validation": "2025-01-01 to 2025-06-30",
+  "test_2025_h2": "2025-07-01 to 2025-12-31 (previously inspected)",
+  "holdout_2026_jan_may": "2026-01-01 to 2026-05-31 (not Phase 1)",
+  "input_features": [
+    "prev_intraday_return",
+    "prev_close_return",
+    "prev_volume_ratio",
+    "prev_rsi",
+    "prev_atr_ratio",
+    "prev_sma_gap",
+    "prev_macd_ratio",
+    "prev_foreign_volume_ratio",
+    "prev_nasdaq_return",
+    "prev_sp500_return",
+    "prev_vix"
+  ],
+  "expanded_terms": 77,
+  "pipeline": [
+    "train-only median imputation",
+    "train-only input scaling",
+    "degree-2 polynomial expansion including interactions",
+    "train-only expanded-feature scaling",
+    "L2 Logistic Regression"
+  ],
+  "warning": "Backtest only. Verify feature publication time for daily submission."
+}
