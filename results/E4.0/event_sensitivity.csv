@@ -1,0 +1,9 @@
+variant,omit_named_dates_for_diagnostic,mean_ar,mean_down,mean_yesterday,beats_down,beats_yesterday
+class_global2_flow_spline,false,0.000624806,0.000425046,-0.000140492,4,5
+class_global2_flow_spline,true,0.000571860,0.000560954,-0.000055891,4,5
+return_core_huber_lgbm,false,0.000660259,0.000425046,-0.000140492,5,6
+return_core_huber_lgbm,true,0.000735,0.000560954,-0.000055891,5,6
+return_extended_huber_lgbm,false,0.000784866,0.000425046,-0.000140492,6,6
+return_extended_huber_lgbm,true,0.000770,0.000560954,-0.000055891,5,7
+return_extended_hgbr,false,0.000683379,0.000425046,-0.000140492,5,7
+return_extended_hgbr,true,0.000636,0.000560954,-0.000055891,4,7
