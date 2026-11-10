@@ -67,6 +67,10 @@ python experiments/e1_2_poly2_logistic.py --zip fin_pred_data.zip
 python experiments/e1_3_trigonometric_logistic.py --zip fin_pred_data.zip
 ```
 
+## Academic/reporting distinction
+
+Despite IDs E1.0/E1.1/E1.2/E1.3, these are **variations of ONE model family: Logistic Regression** (different optimization or basis functions). The course report requires **at least FOUR different ML approaches**, so **do not claim the four IDs already satisfy that requirement**. E2.0 Gradient Boosted Decision Trees would introduce a second family; plan additional materially different approaches later.
+
 ## Planned experiment registry
 
 | ID | Status | Plan |
