@@ -14,7 +14,7 @@
 | [2026 測試集比較](#test-2026) | [E2.1 Global-only](#e21) | [新聊天室銜接](#handoff) |
 | [E0.1 昨天方向](#e01) | [E2.0 Random Forest](#e20) | [專案檔案架構](#structure) |
 | [E1.0–E1.6 Logistic](#model-summary) | **[E1.6 三態策略（含觀望）](#e16)** | [如何重跑](#run) |
-| [研究計畫](#roadmap) | **[E3.2：全部模型 64 日同期比較](#e32)** | [完整實驗日記](#diary) |
+| [研究計畫](#roadmap) | **[E4.0 預測報酬率](#e40)** | [完整實驗日記](#diary) |
 | [公開資料研究計畫](docs/PUBLIC_DATA_SOURCES.md) | [E1.1 訓練曲線](#e11) | [老師 PDF／資料規格](docs/COURSE_SOURCE_GUIDE.md) |
 
 ---
@@ -42,6 +42,7 @@
 | **E2.1** | 只用原本 3 個 Global Features（RF／Logistic），與原始 11 個特徵比較 | RF Global-only Test AR −0.0548%；Logistic Global-only Test AR −0.0548% | 已完成 |
 | **E3.0** | 使用原 ZIP 前日法人／持股與 TX_OI，測試 Logistic、Spline 與淺層 Boosted Trees | 七段歷史 Val：Spline＋法人 CE 0.686654，AR +0.0625%，4/7 勝 Always Down | 已完成（歷史驗證） |
 | **E3.2** | **E1.4～E3.0 全模型用相同 2026/06～08 已開封 64 日評估**，Train 到 2026/05 | E1.5 四特徵四次 **+0.0319%**、E3.0 Spline＋法人 **+0.0286%**；E0.1 昨天方向 **+0.1411%**；6/8 的影響很大 | **最新完成，非全 84 日官方分數** |
+| **E4.0** | **將分類改成預測盤中報酬率**：Ridge、Huber、Spline Ridge、LightGBM／Huber-LightGBM、HGBR；含 2／9／14 特徵消融 | 七段歷史 WF：**Huber-LightGBM 14 特徵 AR +0.0785%、6/7 勝 Always Down**；95% Bootstrap CI 相對 Down **[−0.0023,+0.0792] 個百分點** | **最新完成（非獨立測試）** |
 
 <a id="e04"></a>
 ## E0.4 — 隨機預測真的比我們差嗎？
@@ -156,6 +157,37 @@
 
 [重跑 E0.2](experiments/e0_2_follow_last_year.py) · [兩組規則的歷年與 2026 測試結果](results/E0.2/period_metrics.csv) · [設定與測試集狀態](results/E0.2/config.json)
 
+
+<a id="e40"></a>
+## E4.0 — 先預測「開盤到收盤的報酬率」，再決定 UP／DOWN
+
+這次根據老師 AR 的數學目標，正式將**要預測的值**從 `P(Close>Open)` 改成**盤中預期報酬率** `r=(adjusted_close/adjusted_open)-1`，模型預測 `r>0` 則 UP，否則 DOWN。分類模型原來使用 `P(UP)>=0.5`。若已知條件期望報酬，`sign(E[r|x])` 對 Signed AR 才是理想決策，不需要以 0.5 的上漲機率決定；**但本次 Huber 損失並不在數學上等於直接最大化平均報酬**。
+
+**完全相同的七段 Walk-Forward（2023 H1～2026/05）**；只從老師 `fin_pred_data.zip` 讀出 2026/06/01 前 **77,674 筆**，訓練專用補值／標準化，保留 Logistic 分類比較組。**沒有評估先前已開封 2026/06～08 的 64 天，也不是正式 Phase 1 的 84 天成績**。本次仍未取得真正的外部 TAIFEX 夜盤價或 FinMind 融資融券檔。
+
+| 模型 | 七段平均 Signed AR | 勝 Always Down | 平均 UP 預測比例 |
+|---|---:|---:|---:|
+| Always Down | +0.0425% | — | 0% |
+| Logistic（原 Global2） | +0.0463% | 2/7 | 0.35% |
+| Spline Logistic＋法人（原 E3.0） | +0.0625% | 4/7 | 1.69% |
+| 預期報酬：Ridge＋Spline／法人 | +0.0609% | 4/7 | 26.43% |
+| **Huber-LightGBM：只有 NASDAQ、VIX** | +0.0390% | 2/7 | 18.63% |
+| **Huber-LightGBM：Core 9 特徵** | **+0.0660%** | **5/7** | 33.32% |
+| **Huber-LightGBM：擴充 14 特徵** | **+0.0785%** | **6/7** | **32.98%** |
+| 一般 LightGBM：14 特徵 | +0.0586% | 4/7 | 43.28% |
+| HistGradientBoosting 回歸：14 特徵 | +0.0683% | 5/7 | 41.80% |
+
+![E4.0：不同回歸與分類模型的七段平均 AR](results/E4.0/comparison.svg)
+
+**14 特徵內容**：美股已按台灣日期標示的 NASDAQ 夜間報酬、VIX 變化（2）；昨日個股盤中／隔夜報酬（2）；前日外資／投信／自營商淨買超除以成交量、外資持股比率及變化（5）；前日 TX_OI 變化、5 日盤中平均、20 日收盤報酬波動、20 日相對成交量、5 日收盤動能（5）。**所有個股欄位均使用昨天或更早資訊**；US Global 全期間原始時戳／休市仍待完全核對。TX_OI **不是**期貨夜盤價。
+
+**更好的方向仍不等於已證明的模型**。Huber-LightGBM 14 特徵平均 AR 雖然較高，而且 6/7 段勝 Always Down，對 Always Down 的提升約 **+0.0360 個百分點**。將每日 50 股一起視為同一交易日、在每段內做五個交易日的區塊 Bootstrap（5,000 次），該差距探索性 95% 區間 **[−0.0023,+0.0792] 個百分點**；相對 E3.0 Spline Logistic＋法人則 **[−0.0152,+0.0475]**，**都包含 0**，加上我們已經試過多組模型，不能宣稱確定提升。事後移除 2024/08/07、2025/04/08、11、15 後，Huber 平均 AR 仍約 +0.0770%，相對基準 +0.0561%，勝 5/7 段。
+
+**Accuracy 反而較低**：Huber-LightGBM 14 特徵約 53.18%，Spline Logistic＋法人約 55.83%；但 Huber 的 AR 更高，因為 AR 考慮實際漲跌幅度，而不只是猜對次數。此外 Huber 的回歸 RMSE 約 **1.8307 個百分點**，與「永遠預測 0 報酬」的約 **1.8325 個百分點**非常接近；數值預測能力仍然很弱，不應將其當作精確的股票價格預言。
+
+[詳細實驗報告](docs/E4_0_RETURN_REGRESSION.md) · [可重跑 Python](experiments/e4_0_return_regression.py) · [13 種模型平均結果](results/E4.0/summary.csv) · [五日區塊 Bootstrap](results/E4.0/paired_block_bootstrap.csv) · [事件敏感度](results/E4.0/event_sensitivity.csv)
+
+**下一步較值得做的不是把多項式再升到五次，而是固定這個基準後，嘗試「市場共同報酬＋個股相對報酬」的雙層模型**，同時保留全新未見時段做最後檢驗。
 
 <a id="e32"></a>
 ## E3.2 — 全部 E1.4～E3.0 放到相同的 64 天（已開封歷史測試）
@@ -551,6 +583,7 @@ python experiments/e1_3_trigonometric_logistic.py --zip /path/to/fin_pred_data.z
 python experiments/e1_4_reduced_quadratic.py --zip /path/to/fin_pred_data.zip
 python experiments/e1_5_high_degree_logistic.py --zip /path/to/fin_pred_data.zip
 python experiments/e1_6_selective_trading.py --zip /path/to/fin_pred_data.zip
+python experiments/e4_0_return_regression.py --zip /path/to/fin_pred_data.zip
 python experiments/e2_0_random_forest.py --zip /path/to/fin_pred_data.zip --jobs 4
 python experiments/e0_3_follow_three_months.py --zip /path/to/fin_pred_data.zip
 python experiments/e2_1_global_only_ablation.py --zip /path/to/fin_pred_data.zip --jobs 4
@@ -610,3 +643,4 @@ E1.3 每個版本以 Validation CE 最低選 C，結果在 `results/E1.3/`。**�
 | 2026-11-11 | **E3.0** | 使用老師原本 ZIP 的前日法人淨買超／持股與 TX_OI（不是夜盤），加入 Nasdaq／ΔVIX；比較線性、定向平方、Spline Logistic、淺層 Gradient Boosting | 七段 WF 2023 H1～2026/05；**2026/06～08 已開封 Test 不用來選模** | Global2＋法人 Spline CE **0.686654**、AR **+0.0625%**、4/7 段勝 Always Down；但是 2025/04/08、11、15 對優勢有高度集中，移除三天後相對 Always Down 只多 **+0.0011 個百分點**；加入法人相對不加法人 Spline AR 僅多 **+0.0013 個百分點** | 先確認來源 09:00 前可用性、公開夜盤和融資融券原始檔，再做未見時段的穩健驗證 |
 | 2026-11-11 | **E3.2** | 把 E1.4／E1.5／E1.6／E3.0 放到與 E0.1／E2.x 相同已開封 2026/06～08 的 **64 日**；只訓練到 2026/05；保持固定原模型設定 | **3,200 股票日不是完整 84 日 4,200 筆 Phase1**；結果僅描述性，不用來調參 | E1.5 四特徵四次 **+0.0319%**、E3.0 Spline＋法人 **+0.0286%**、Always Down **−0.0548%**、E0.1 昨天方向 **+0.1411%**；Global2 四次的優勢全來自 **6/8**，Spline＋法人改善 94.4% 也來自該日 | 記錄極端事件依賴；不可用已開封的 64 日選新模型或策略 |
 | 2026-11-11 | **E0.4** | 以固定 Seed 在相同已開封的 2026/06～08 64 日 × 50 支進行 10 萬次隨機方向模擬；每股日獨立亂猜與每天 50 家同向亂猜 | 沒有訓練、沒有選參，模擬亂數分布而非未來績效 CI | 兩種方法隨機 AR 平均都約 0%；95% 區間分別 **[−0.1014%, +0.1006%]** 與 **[−0.2979%, +0.2992%]**；超過 E0.1 +0.1411% 比率 **0.309%／17.971%** | 同日股票共變讓亂猜的 AR 方差膨脹；需真正未見日期驗證 E0.1 |
+| 2026-11-11 | **E4.0** | 從機率分類改成直接預測盤中報酬率再取 sign；E1.4／E3.0 基準＋Ridge、Huber、Spline Ridge、LightGBM/HGB 回歸，2／9／14 特徵固定對照 | 七段 expanding WF 到 2026/05，**已開封 2026/06～08 不用於選模型** | 14 特徵 Huber-LightGBM 平均 AR **+0.0785%**，**6/7** 段勝 Always Down +0.0425%；相比原 Spline Logistic＋法人 +0.0625% 有增益，但 Bootstrap vs Down **[−0.0023,+0.0792] 個百分點**仍含零；Accuracy 約 53.18% 低於分類模型但 AR 高 | 可能更接近 AR 目標；精確預測報酬仍困難，下一步市場／個股分層與未見資料驗證 |
