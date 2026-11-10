@@ -50,6 +50,18 @@ Source [E0.2 code](../experiments/e0_2_follow_last_year.py), [period metrics](..
 
 **Tree Model E2.0 is deferred** at the user's request. Prioritize intuitive baseline rules and properly defined walk-forward comparisons.
 
+## E2.0 Random Forest — new model family completed
+
+User explicitly requested Random Forest as the next experiment, so the earlier "Tree Model deferred" plan is **superseded**. E2.0 uses 80 trees in each of three fixed configurations, the same 11 lagged predictors, and 7 chronological expanding-window folds (2023 H1 through 2026 Jan-May). Hyperparameters selected by **mean validation cross entropy** (not Validation AR or opened 2026 Jun–Aug results). Selected: **RF-small** max_depth 4, min_samples_leaf 200, max_features sqrt, random seed 42; mean fold CE 0.687360; only 3/7 validation periods beat Always Down's AR.
+
+Train on all history through 2026-05-31 (77,674 stock-days), then merely **report** the already-opened 2026/06–08 historical Test (64 days × 50 = 3,200 outcomes). On that period: Random Forest CE 0.695717, Accuracy 52.59%, AR **−0.053546%**, predicts UP only **8 of 3,200 (0.25%)**. Logistic Regression newly refit on the same data: AR −0.058943%; Always Down −0.054793%; fixed simple E0.1 yesterday-direction AR +0.141109%. Historical scores, no transactional costs or 09:00 feature availability verification.
+
+RF differed from Always Down on only **4 of the 64 trading days**. Observed AR improvement vs Always Down is **+0.001247 percentage points**; basic **day-block bootstrap** (10,000 draws, seed 42) on daily mean differences gives approximate 95% interval **[−0.0091, +0.0118] percentage points**, containing 0. This is exploratory uncertainty, not a guarantee or a full statistical test (serial market autocorrelation remains). There is no evidence yet of robust improvement. The test was revealed earlier for E0.1/E0.2 and is therefore NOT a pristine holdout, even if E2.0 hyperparameters were chosen exclusively from past folds.
+
+Top RF impurity-based split importances: previous Nasdaq return 23.1%, S&P 500 return 19.2%, previous VIX 15.3%. Importance indicates split-criterion contribution, **not causal effects**, reliable future predictability, or 09:00 availability. Model's mean predicted-up probability on opened test is ≈44.51%, below the 50% hard threshold on almost all observations; this is a major reason for predicted-down collapse. Any future class-weight or decision-threshold adjustment must be selected on past chronological folds, NOT the opened 2026 historical Test.
+
+[Run script](../experiments/e2_0_random_forest.py) · [all fold results](../results/E2.0/walk_forward_folds.csv) · [RF hyperparameter summary](../results/E2.0/candidate_summary.csv) · [opened-test metrics](../results/E2.0/split_metrics.csv) · [walk-forward figure](../results/E2.0/walk_forward_metrics.svg).
+
 ## What past ML experiments showed
 
 E1.0 / E1.1 (linear logistic), E1.2 (degree-2 features), E1.3 (linear / sin/cos / combined) have **not consistently beaten Always Down** on already-inspected periods. In E1.3, apparent Validation advantage was highly concentrated on **2025-04-11**: all 50 selected stocks predicted UP, mean intraday return +5.11%; that one day explained ~94.9% of combined linear+sin/cos's improvement over Always Down on 2025 H1 Validation. Do **not** delete that day; use multiple market regimes, per-day aggregation, and robustness diagnostics.
