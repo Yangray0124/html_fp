@@ -1,6 +1,30 @@
 # Project context — read this first in a new chat
 
-Updated: **2026-11-10 (Asia/Taipei)**. Repository: `Yangray0124/html_fp` (private).
+Updated: **2026-11-11 (Asia/Taipei)**. Repository: `Yangray0124/html_fp` (private).
+
+## NEWEST RESEARCH: E1.4 reduced quadratic Logistic (2026-11-11)
+
+User hypothesized an **inverted-U** between expectations and intraday returns: both excessively bullish/bearish expectation cause intraday declines, moderate expectation raises returns. This is testable by `sigmoid(b0+b1*x+b2*x²)`; inverted-U logit requires **b2<0** and a vertex within the relevant observed range. Important distinction: **signed** fair-value minus opening-price discrepancy predicts opposite directional moves depending on sign, while squaring alone `(expected-actual)^2` destroys sign and implies symmetric outcomes. **Actual opening price cannot be used as a Phase2 input because submission is before Taiwan 09:00.** Historical opening price can be used for descriptive mechanism testing, NEVER as an input for same-day predictions.
+
+We ran a **new E1.4** using just 4 past/overnight predictors: (i) same Taiwan-date course `^IXIC` previous-US-session return (`us_nasdaq`, *without the earlier extra stock-row shift*), (ii) aligned `Δ^VIX` from preceding US session, (iii) previous STOCK trading day's intraday return, (iv) previous STOCK trading day's overnight return. Source data/time before 09:00 has only been **sample-verified**, needs full holidays/release timestamp audit. Fixed L2 Logistic `C=0.1`, hard threshold 0.5, median imputation and two standardizations fitted on each TRAIN only; no manual Test tuning. Seven expanding historical validation folds 2023 H1/H2, 2024 H1/H2, 2025 H1/H2, 2026 Jan-May. **2026 Jun–Aug previously opened Test is filtered OUT before modeling, not scored or used.** Original E1.2's 77-term models used an extra lag in Global values and therefore are not clean direct feature-complexity controls.
+
+| E1.4 fixed variant | Terms | 7-fold mean CE | 7-fold mean AR | Beats Always Down across folds |
+|---|---:|---:|---:|---:|
+| Global2 NASDAQ + ΔVIX linear | 2 | **0.686829** | +0.0463% | 2/7 |
+| Global2 polynomial degree2 | 5 | 0.686989 | +0.0420% | 1/7 |
+| 4-input linear | 4 | 0.687047 | +0.0414% | 3/7 |
+| 4-input + only global squares | 6 | 0.687347 | **+0.0525%** | 3/7 |
+| 4-input + NASDAQ/previous overnight squares/cross | 7 | 0.688578 | +0.0340% | 4/7 |
+| 4-input complete degree2 | 14 | **0.690677** | +0.0347% | 3/7 |
+| Always Down | — | — | +0.0425% | — |
+
+A legacy-extra-lag 4-input linear diagnostic mean CE 0.687414, AR +0.0537% is **not apples-to-apples with corrected inputs**; included only to show extra lag changes results, not tune timing based on opened Test.
+
+**Actual 2020–2025 exploratory decile analysis:** 1,354 distinct Taiwan trading days with available Nasdaq nightly change binned into 10 similarly populated DATE bins; calculate 50-stock per-day mean intraday return then average those days. Lowest 10% NASDAQ prior-night returns (≤ approx −1.81%): Taiwan intraday mean **+0.0807%**. Highest 10% (≥ approx +1.76%): Taiwan intraday mean **−0.0874%**. The middle deciles are NOT clearly best, so the symmetric inverted-U is **NOT supported by this descriptive pattern**. Instead extremes suggest possible *asymmetric intraday reversal*: terrible U.S. night → Taiwan intraday partial recovery; very positive U.S. night → Taiwan intraday partial fade. It is only historical co-movement, not a proven stable tradable edge; market regimes/outlier days may dominate. The prior paper about overnight-vs-intraday returns motivated hypothesis exploration but does not itself establish our estimated decile pattern.
+
+**Saved:** `experiments/e1_4_reduced_quadratic.py` (re-run; outputs detailed fold CSV), `results/E1.4/candidate_summary.csv`, `results/E1.4/nasdaq_decile_intraday_2020_2025.csv`, `results/E1.4/nasdaq_deciles.svg`, README section `#e14`. Local analysis includes seven-fold full CSV, charts and full reference script in a downloadable ZIP. **Never claim E1.4 has an independent new test score**; all results are development/retrospective.
+
+**Next recommended research:** test *signed* expected-move proxy and its square using strictly before-09:00 features; evaluate by year and apply date-block uncertainty analysis. Correct Global as-of availability first. Avoid accidentally using current day's *actual* Open/High/Low/Close as predictors.
 
 ## IMPORTANT CORRECTION — course Top50 vs NASDAQ/S&P500/VIX (2026-11-11)
 
