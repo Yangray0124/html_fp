@@ -11,7 +11,7 @@
 | [全部實驗總表](#experiment-index) | [E0.3 三個月前方向](#e03) | [50 家 × NASDAQ／S&P 500](#top50) |
 | [2026 測試集比較](#test-2026) | [E2.1 Global-only](#e21) | [新聊天室銜接](#handoff) |
 | [E0.1 昨天方向](#e01) | [E2.0 Random Forest](#e20) | [專案檔案架構](#structure) |
-| [E1.0–E1.3 Logistic](#model-summary) | [E1.3 sin/cos](#e13) | [如何重跑](#run) |
+| [E1.0–E1.4 Logistic](#model-summary) | [E1.4 精簡二次模型](#e14) | [如何重跑](#run) |
 | [研究計畫](#roadmap) | [E1.2 多項式](#e12) | [完整實驗日記](#diary) |
 | [完整數據表](#test-2026) | [E1.1 訓練曲線](#e11) | [老師 PDF／資料規格](docs/COURSE_SOURCE_GUIDE.md) |
 
@@ -32,6 +32,7 @@
 | **E1.1** | Mini-batch Gradient Descent + Early Stopping | 2025 H2 AR +0.0680%；最佳 Epoch 13 | 已完成 |
 | **E1.2** | 11 Features → 77 個二次多項式項 | 2025 H2 AR +0.0630%；未改善 | 已完成 |
 | **E1.3** | 一次項 vs sin/cos vs 一次項＋sin/cos | 2025 H2 AR +0.0647%／+0.0687%／+0.0603% | 已完成 |
+| **E1.4** | **精簡 2／4 個盤前特徵；針對性二次 Logistic**；檢驗倒 U 型 | 七段 WF：Global2 Linear **CE 0.686829**；四特徵＋Global 平方項 AR **+0.0525%**；完整 14 項較差 | **本次完成** |
 | **E2.0** | Random Forest，80 棵樹；7 段 Walk-Forward 選設定 | 2026 Jun–Aug AR −0.0535%，接近 Always Down | 已完成 |
 | **E2.1** | **只用原本 3 個 Global Features（RF／Logistic）**，與原始 11 個特徵比較 | RF Global-only Test AR −0.0548%；Logistic Global-only Test AR −0.0548% | **本次新增** |
 
@@ -123,6 +124,37 @@
 
 [重跑 E0.2](experiments/e0_2_follow_last_year.py) · [兩組規則的歷年與 2026 測試結果](results/E0.2/period_metrics.csv) · [設定與測試集狀態](results/E0.2/config.json)
 
+
+<a id="e14"></a>
+## E1.4 — 精簡二次 Logistic：極端預期會造成盤中下跌嗎？
+
+**研究問題：** 若美股前一晚極端樂觀／悲觀，台股盤中是否都較容易下跌，中間情況反而較易上漲？這相當於 Logistic Regression `sigmoid(b0+b1*x+b2*x²)` 裡的 **負二次係數**、頂點落在合理資料範圍的倒 U 型假說。另一種不同的機制是 **「合理價 − 實際開盤價」** 的*有方向*價差，必須保留正負號：若僅平方，反而會把太便宜與太貴的情況混成一類。**正式開盤價在台北 09:00 截止前未知，絕不能當天放進 Feature**。
+
+這次只留 4 個事前可得的變數：**Global 已按台灣日期對齊的 NASDAQ 前晚報酬、前晚 VIX 變化、個股昨天盤中報酬、個股昨天隔夜報酬**。使用 **2023 H1～2026 Jan–May 的七段擴展式 Walk-Forward**、固定 L2 `C=0.1`、分類門檻 0.5、每 Fold 僅用 Train Fit 中位數 Imputer／StandardScaler。沒有讀取 2026/06～08 已開封的歷史測試標籤。
+
+| 變體 | 項數 | 七段平均 Val CE ↓ | 七段平均 Signed AR | 勝 Always Down 段數 |
+|---|---:|---:|---:|---:|
+| **Global2 Linear（NASDAQ + ΔVIX）** | **2** | **0.686829** | +0.0463% | 2/7 |
+| Global2 完整二次 | 5 | 0.686989 | +0.0420% | 1/7 |
+| 四特徵 Linear | 4 | 0.687047 | +0.0414% | 3/7 |
+| **四特徵＋Global 兩個平方項** | **6** | 0.687347 | **+0.0525%** | **3/7** |
+| 四特徵＋NASDAQ、昨日隔夜的平方與交互項 | 7 | 0.688578 | +0.0340% | 4/7 |
+| 四特徵完整二次（平方＋交互） | 14 | **0.690677** | +0.0347% | 3/7 |
+| Always Down | — | — | +0.0425% | — |
+
+這些是七段 Validation 平均值，**不能直接當成獨立 Test 成績**。Global2 Linear 平均 CE 最好，但不是最多 AR；六特徵模型 AR 略高，但七段僅 3 段勝過 Always Down，尚無穩定優勢。
+
+### 實際資料支持倒 U 型嗎？
+
+把 **2020～2025** 每個台股交易日對應的 NASDAQ 前晚報酬，按**不同交易日**（不是 50 個彼此獨立的股票）分成 10 組，觀察 50 家當日盤中平均報酬：
+
+![E1.4 NASDAQ 前晚報酬十分位與台股盤中報酬](results/E1.4/nasdaq_deciles.svg)
+
+NASDAQ 最低 10%（前晚跌幅大於約 **1.81%**）台股盤中平均 **+0.0807%**；最高 10%（前晚上漲大於約 **1.76%**）台股盤中平均 **−0.0874%**。中間組並沒有明顯比兩端更好，**目前不支持「兩側都下跌、中間上漲」的對稱倒 U 型**；反而可以觀察到極端利空後盤中可能反彈、極端利多後可能回落的**非對稱現象**。仍需分年份驗證、按交易日估計不確定性，避免把 2020 年極端事件當穩定規律。
+
+**注意 Global 對齊仍未完成全期間可得時間戳記核實。** 此次用的是課程 Global CSV 已按台灣日期對齊的美股欄位（已抽樣核對 US 實際收盤日），與 E1.2 多延後一個台股交易日的舊版特徵不同；所以不應把 E1.2 vs E1.4 數值差異都歸因於二次項或特徵刪減。
+
+[重跑 E1.4 程式](experiments/e1_4_reduced_quadratic.py) · [七段平均結果](results/E1.4/candidate_summary.csv) · [NASDAQ 十分位數據](results/E1.4/nasdaq_decile_intraday_2020_2025.csv)
 
 <a id="e20"></a>
 ## E2.0 — Random Forest：非線性模型真的比較好嗎？
@@ -311,6 +343,7 @@ html_fp/
 │   ├── e1_1_logistic_early_stopping.py # E1.1 Mini-batch + Early Stopping
 │   ├── e1_2_poly2_logistic.py         # E1.2 Polynomial Degree 2
 │   ├── e1_3_trigonometric_logistic.py # E1.3 sin/cos 對照與 C 搜尋
+│   ├── e1_4_reduced_quadratic.py      # E1.4 精簡非線性假設
 │   ├── e2_0_random_forest.py          # E2.0 Random Forest + 7 段 Walk-Forward
 │   ├── e0_3_follow_three_months.py    # E0.3 三個月前方向
 │   └── e2_1_global_only_ablation.py   # E2.1 3 Global vs 11 features
@@ -324,6 +357,7 @@ html_fp/
     ├── E1.1/                           # 設定、Epoch 紀錄、最佳 w、三張 SVG 曲線
     ├── E1.2/                           # C 搜尋、77 項權重、Holdout 與圖表
     ├── E1.3/                           # 三種變體、係數、AR 分解與圖表
+    ├── E1.4/                           # 四特徵與二次項 WF、NASDAQ 分組圖
     ├── E2.0/                           # RF 七段驗證、模型比較、重要度與圖表
     ├── E0.3/                           # 三個月前簡單規則
     ├── E2.1/                           # Global-only 與完整特徵消融
@@ -343,6 +377,7 @@ python experiments/e1_0_logistic_baseline.py --zip /path/to/fin_pred_data.zip
 python experiments/e1_1_logistic_early_stopping.py --zip /path/to/fin_pred_data.zip
 python experiments/e1_2_poly2_logistic.py --zip /path/to/fin_pred_data.zip
 python experiments/e1_3_trigonometric_logistic.py --zip /path/to/fin_pred_data.zip
+python experiments/e1_4_reduced_quadratic.py --zip /path/to/fin_pred_data.zip
 python experiments/e2_0_random_forest.py --zip /path/to/fin_pred_data.zip --jobs 4
 python experiments/e0_3_follow_three_months.py --zip /path/to/fin_pred_data.zip
 python experiments/e2_1_global_only_ablation.py --zip /path/to/fin_pred_data.zip --jobs 4
@@ -396,3 +431,4 @@ E1.3 每個版本以 Validation CE 最低選 C，結果在 `results/E1.3/`。**�
 | 2026-11-10 | **E2.0** | 首次 RandomForestClassifier；11 個既有 lagged 特徵、80 棵樹；三組深度 4/8/12 與葉節點下限 200/100/40；用七段 Expanding Walk-Forward 選模型，接著用截至 2026/05 全部資料重訓 | **七段平均 Validation CE 最小**，選 RF-small（depth 4，leaf 200） | 2026/06～08 已開封 Test：CE **0.695717**、Accuracy **52.59%**、AR **−0.0535%**、預測 UP **8/3200**；略高於 Always Down（−0.0548%），明顯低於 E0.1（+0.1411%）。七段僅 3 段勝過 Always Down | 研究偏向下跌與機率門檻問題；只用歷史 WF 做選模，勿再根據已開封 Test 調參；驗證全球資訊 09:00 可得性 |
 | 2026-11-10 | **E0.3** | 昨日／三個月前方向固定規則比較；三個月以前同月日若休市，取更早最近交易日；不訓練 | 無超參數選擇 | 2026/06～08 Accuracy **49.63%**，Signed AR **−0.0020%**，只買／不交易每股日平均 **+0.0264%**；同期 E0.1 **+0.1411%** | 季度規律不穩定，不能只看單一已開封 Test |
 | 2026-11-10 | **E2.1** | 只取原本三個 Global 特徵（Nasdaq return、S&P 500 return、VIX level）與原 11 個特徵比較；同一 RF-small 設定及固定 C=1 Logistic，七段歷史 WF | 不根據 2026 Test 選參 | Global-only RF 平均 Val CE **0.687760**、Test AR **−0.0548%**；Global-only Logistic 平均 Val CE **0.687061**、Test AR **−0.0548%**；兩者全判 Down | 確認 Global 發布時間、報酬／機率與 AR 分離；再考慮門檻或其他 Global 欄位 |
+| 2026-11-11 | **E1.4** | 利用 ZIP 事前已知的 NASDAQ、ΔVIX、昨日盤中／隔夜，固定 C=0.1、比較 2／4 個輸入的一次項、部分平方與完整二次（最多 14 項） | 七段 expanding WF 的平均 CE/AR；不讀 2026/06～08 Test | Global2 Linear 七段 CE **0.686829**；四特徵＋Global 平方項七段 AR **+0.0525%**、僅 3/7 段勝 Always Down；完整二次 CE **0.690677** 更差。NASDAQ 兩端分組沒有對稱倒 U，極端負 NASDAQ 後台股盤中平均 **+0.0807%**、極端正 NASDAQ 後 **−0.0874%** | 正式開盤價不可用於 09:00 前預測；全期間 Global 來源時間仍需核對；再做分年穩定性與不確定性分析 |
