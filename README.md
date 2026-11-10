@@ -11,7 +11,7 @@
 | [全部實驗總表](#experiment-index) | [E0.3 三個月前方向](#e03) | [50 家 × NASDAQ／S&P 500](#top50) |
 | [2026 測試集比較](#test-2026) | [E2.1 Global-only](#e21) | [新聊天室銜接](#handoff) |
 | [E0.1 昨天方向](#e01) | [E2.0 Random Forest](#e20) | [專案檔案架構](#structure) |
-| [E1.0–E1.5 Logistic](#model-summary) | **[E1.5 三～五次多項式](#e15)** | [如何重跑](#run) |
+| [E1.0–E1.6 Logistic](#model-summary) | **[E1.6 三態策略（含觀望）](#e16)** | [如何重跑](#run) |
 | [研究計畫](#roadmap) | [E1.2 多項式](#e12) | [完整實驗日記](#diary) |
 | [完整數據表](#test-2026) | [E1.1 訓練曲線](#e11) | [老師 PDF／資料規格](docs/COURSE_SOURCE_GUIDE.md) |
 
@@ -33,7 +33,8 @@
 | **E1.2** | 11 Features → 77 個二次多項式項 | 2025 H2 AR +0.0630%；未改善 | 已完成 |
 | **E1.3** | 一次項 vs sin/cos vs 一次項＋sin/cos | 2025 H2 AR +0.0647%／+0.0687%／+0.0603% | 已完成 |
 | **E1.4** | 精簡 2／4 個盤前特徵；針對性二次 Logistic；檢驗倒 U 型 | 七段 WF：Global2 Linear CE 0.686829；完整二次 14 項較差 | 已完成 |
-| **E1.5** | **同樣 2／4 個特徵，測一次～五次完整多項式 Logistic** | 七段 WF：Global2 **四次 AR +0.0739%**，但只有 2/7 段勝 Always Down；**最低 CE 仍是一次** | **最新完成** |
+| **E1.5** | 同樣 2／4 個特徵，測一次～五次完整多項式 Logistic | 七段 WF：Global2 四次 AR +0.0739%，但只有 2/7 段勝 Always Down；最低 CE 仍是一次 | 已完成 |
+| **E1.6** | **增加不買不賣（Flat）**：一次／四次 Logistic 的信心觀望帶、極端美股行情篩選 | 四次 ±0.04：平均模擬報酬 +0.0586%，交易 84.5%，事後觀察 6/7；**時間順序選門檻僅 2/7** | **最新完成（探索性）** |
 | **E2.0** | Random Forest，80 棵樹；7 段 Walk-Forward 選設定 | 2026 Jun–Aug AR −0.0535%，接近 Always Down | 已完成 |
 | **E2.1** | **只用原本 3 個 Global Features（RF／Logistic）**，與原始 11 個特徵比較 | RF Global-only Test AR −0.0548%；Logistic Global-only Test AR −0.0548% | **本次新增** |
 
@@ -125,6 +126,44 @@
 
 [重跑 E0.2](experiments/e0_2_follow_last_year.py) · [兩組規則的歷年與 2026 測試結果](results/E0.2/period_metrics.csv) · [設定與測試集狀態](results/E0.2/config.json)
 
+
+<a id="e16"></a>
+## E1.6 — 遇到沒把握的訊號，能不能「不買也不賣」？
+
+**這是自訂模擬策略，不是老師正式 Phase 1／Phase 2 的競賽 AR。** 官方仍要求對每支股票填 `0/1`，而模擬中的空手 `position=0` 表示當天沒有部位，不等於官方「預測下跌」的 `0`。一開始每天都沒有持倉、只模擬開盤到收盤；做多 = +1，放空 = −1，觀望 = 0。
+
+沿用 E1.5 **Global2（NASDAQ 前晚報酬、ΔVIX）** 的一次與四次 Logistic Regression，固定 `C=0.1`，七段 2023 H1～2026/05 **Expanding Walk-Forward**。沒有評估先前已開封的 2026/06～08 Test。新增**信心觀望帶** `δ`：
+
+```text
+p(今天上漲) > 0.50 + δ  → 做多
+p(今天上漲) < 0.50 - δ  → 做空
+其他                       → 空手觀望
+```
+
+比較 `δ = 0 / .01 / .02 / .03 / .04 / .05 / .06 / .08 / .10`，以及「只做多、否則觀望」和「僅在前晚 NASDAQ 極端波動才交易」等版本。
+
+| 策略 | 有交易的股票日比例 | 平均每個股票日模擬報酬（含未交易 0） | 七段勝 Always Down |
+|---|---:|---:|---:|
+| Always Down（每天做空） | 100% | +0.0425% | — |
+| 一次 Logistic，δ=0 | 100% | +0.0463% | 2/7 |
+| 四次 Logistic，δ=0 | 100% | **+0.0739%** | 2/7 |
+| **四次 Logistic，δ=0.04（空手帶 0.46～0.54）** | **84.5%** | **+0.0586%** | **6/7（事後挑選）** |
+| 四次 Logistic，只做多／否則空手 | 1.2% | +0.0157% | 3/7 |
+| 永遠空手 | 0% | 0% | — |
+
+![E1.6 觀望寬度 vs 模擬報酬／交易涵蓋率](results/E1.6/abstention_comparison.svg)
+
+**非常重要的穩健性檢查：**
+
+1. `δ=0.04` 的 **6/7** 是在看過多個候選門檻後得知的，帶有 Multiple Testing／Selection Bias。改成**每段只利用先前驗證時段選 δ**，四次模型的平均模擬報酬只有 **+0.0568%**，僅 **2/7 段**勝 Always Down。不要稱固定 δ=0.04 是已驗證的優良策略。
+2. 原始模型照常訓練，**只在事後比較數字時暫時移除 2024/08/07 與 2025/04/11**，不是重新篩訓練集。固定 `δ=.04` 的七段平均模擬報酬由 **+0.0587%** 變 **+0.0487%**，同期間 Always Down 由 **+0.0425%** 變 **+0.0527%**，優勢消失。兩個交易日的 50 家股票高度共變，不能當 100 次獨立事件。
+3. 如果假設**每筆已執行交易來回成本 0.10%**（純示意，非聲稱真實費率），`δ=.04` 的平均淨值約 **−0.0258%／股票日**。交易成本與放空可行性非常關鍵。
+
+**市場事件是否反映在盤前特徵？** 2024/08/07 的前晚 NASDAQ +1.03%、ΔVIX −10.86；2025/04/11 前晚 NASDAQ −4.31%、ΔVIX +7.10。部分事件已反映在已知 Global 指標，但**開盤以後突發的事件不可預知**。目前不能因為事後知道哪些日子對模型最有利，就在訓練時刪除它們；應使用當時已知的高波動特徵標記市場狀態，並另做事件剔除的結果敏感度分析。
+
+**下一步：** 不要急著把 `δ=.04` 當定案。更合理的是在歷史 Walk-Forward 內用**預測盤中報酬（有正負大小）與交易成本**來決定何時交易，而不只依據分類機率距離 0.5 的大小。所有新假設要在未見過的未來市場再驗證；全球資料的原始時間戳記與假日仍需全面核實。
+
+[可重跑程式](experiments/e1_6_selective_trading.py) · [核心統計](results/E1.6/key_metrics.csv) · [時間順序選門檻](results/E1.6/sequential_threshold_selection.csv) · [兩個大事件敏感度](results/E1.6/shock_day_sensitivity.csv) · [實驗設定](results/E1.6/config.json)
 
 <a id="e15"></a>
 ## E1.5 — 把特徵從一次展開到五次，真的有幫助嗎？
@@ -410,6 +449,7 @@ python experiments/e1_2_poly2_logistic.py --zip /path/to/fin_pred_data.zip
 python experiments/e1_3_trigonometric_logistic.py --zip /path/to/fin_pred_data.zip
 python experiments/e1_4_reduced_quadratic.py --zip /path/to/fin_pred_data.zip
 python experiments/e1_5_high_degree_logistic.py --zip /path/to/fin_pred_data.zip
+python experiments/e1_6_selective_trading.py --zip /path/to/fin_pred_data.zip
 python experiments/e2_0_random_forest.py --zip /path/to/fin_pred_data.zip --jobs 4
 python experiments/e0_3_follow_three_months.py --zip /path/to/fin_pred_data.zip
 python experiments/e2_1_global_only_ablation.py --zip /path/to/fin_pred_data.zip --jobs 4
@@ -465,3 +505,4 @@ E1.3 每個版本以 Validation CE 最低選 C，結果在 `results/E1.3/`。**�
 | 2026-11-10 | **E2.1** | 只取原本三個 Global 特徵（Nasdaq return、S&P 500 return、VIX level）與原 11 個特徵比較；同一 RF-small 設定及固定 C=1 Logistic，七段歷史 WF | 不根據 2026 Test 選參 | Global-only RF 平均 Val CE **0.687760**、Test AR **−0.0548%**；Global-only Logistic 平均 Val CE **0.687061**、Test AR **−0.0548%**；兩者全判 Down | 確認 Global 發布時間、報酬／機率與 AR 分離；再考慮門檻或其他 Global 欄位 |
 | 2026-11-11 | **E1.4** | 利用 ZIP 事前已知的 NASDAQ、ΔVIX、昨日盤中／隔夜，固定 C=0.1、比較 2／4 個輸入的一次項、部分平方與完整二次（最多 14 項） | 七段 expanding WF 的平均 CE/AR；不讀 2026/06～08 Test | Global2 Linear 七段 CE **0.686829**；四特徵＋Global 平方項七段 AR **+0.0525%**、僅 3/7 段勝 Always Down；完整二次 CE **0.690677** 更差。NASDAQ 兩端分組沒有對稱倒 U，極端負 NASDAQ 後台股盤中平均 **+0.0807%**、極端正 NASDAQ 後 **−0.0874%** | 正式開盤價不可用於 09:00 前預測；全期間 Global 來源時間仍需核對；再做分年穩定性與不確定性分析 |
 | 2026-11-11 | **E1.5** | 延續 E1.4，只用 2／4 個盤前已知的特徵，測一次～五次完整多項式 Logistic Regression；固定 C=0.1、七段 Expanding Walk-Forward | 比較每段 CE／AR，按七段平均 CE 解釋模型選擇，**未讀取 2026/06～08 Test** | Global2 四次平均 AR **+0.0739%**，但只有 **2/7** 段勝 Always Down，2024/08/07 和 2025/04/11 對收益貢獻高度集中；最佳平均 CE 是 Global2 **一次 0.686829**。四特徵五次 Val CE **0.702159**，Train CE 下降但 Validation 變差 | 高次項易 Overfitting；可優先檢驗少量有金融意義的非線性、分年和交易日區塊穩定性 |
+| 2026-11-11 | **E1.6** | E1.5 Global2 一次／四次 Logistic 改成做多／放空／空手三態；比較觀望機率帶 ±0～0.10、只做多／觀望及盤前 NASDAQ 異常日策略 | 七段時序 WF，**已開封 2026/06～08 未評估**；觀望區間選擇需避免在同一 Validation 上挑結果 | 固定四次 ±0.04：交易 84.5%、平均毛報酬 **+0.0586%**、後驗 6/7 勝 Always Down；但依更早 Fold 順序選門檻只 **2/7**；扣假設 10bp／每交易後 **−0.0258%**；事後排除 2024/08/07、2025/04/11 優勢消失 | 不要事後挑選或刪除大事件；改研究事前可得的事件指標、預估報酬與交易成本 |
