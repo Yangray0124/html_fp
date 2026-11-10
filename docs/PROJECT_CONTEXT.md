@@ -2,6 +2,34 @@
 
 Updated: **2026-11-11 (Asia/Taipei)**. Repository: `Yangray0124/html_fp` (private).
 
+## LATEST: E1.6 Long / Short / Flat and major event sensitivity (2026-11-11)
+
+User asked whether to exclude major events, whether such events are reflected in features, and whether to test **a third trading action: do nothing / neither buy nor short**. We **completed E1.6** from the original course ZIP with E1.5's 2 market inputs only (Taiwan-date-aligned prior-night Nasdaq returns, VIX level DELTA) and logistic degrees **1 and 4**, fixed C=0.1. **Seven chronological expanding folds 2023 H1 through 2026 Jan-May**; absolutely no model/tuning/evaluation of previously inspected 2026 June-Aug holdout. The 0/1 course contest DOES NOT support abstention; this is a separate hypothetical 3-way historical trading simulation.
+
+Positions `+1` = open-to-close LONG, `-1` = open-to-close SHORT, `0` = FLAT/no trade. With (p=P(UP)): long if `p>0.5+δ`; short if `p<0.5-δ`; otherwise flat. Compare δ in {0,.01,.02,.03,.04,.05,.06,.08,.10}; plus long-or-flat, and event-only trades with `|Nasdaq return|` above a percentile cutoff computed on **distinct training dates only**. Gross mean per stock-day is `mean(position * (adjclose/adjopen - 1))`, including flat opportunities as **zero**; it is NOT the official binary contest signed AR. Hypothetical 10bp/20bp roundtrip per executed opportunity is only a cost scenario, NOT verified actual stock fees/short sale feasibility.
+
+Results, seven-fold equally weighted averages:
+
+| Variant | Trade coverage | Gross mean stock-day simulated return | Beats Always Down across 7 folds |
+|---|---:|---:|---:|
+| Always Down (always short) | 100% | +0.0425% | baseline |
+| Degree 1, δ=0 | 100% | +0.0463% | 2/7 |
+| Degree 1, δ=.04 | 77.8% | +0.0362% | 3/7 |
+| Degree 4, δ=0 | 100% | **+0.0739%** | 2/7 |
+| Degree 4, δ=.04 | **84.5%** | +0.0586% | **6/7 (post-hoc selected!)** |
+| Degree 4, only long else flat | 1.18% | +0.0157% | 3/7 |
+| Always flat | 0% | 0% | — |
+
+**CAUTION: δ=.04 was seen after comparing MANY threshold choices, so its apparent 6/7 historical win rate is subject to multiple testing.** To examine this, each later validation fold independently selects δ using ONLY earlier finished validation folds' average gross return; first fold δ=0. Degree4 sequential threshold-selection yields gross mean **+0.05683%**, trade coverage 69.95%, and only **2/7** wins versus Always Down. Degree1 dynamic selection gives mean +0.03108%, wins 0/7. Even this nested-in-time design is exploratory because strategy idea and threshold grid were motivated by earlier development inspection. No new pristine independent test yet.
+
+**Major event analysis:** 2024-08-07 aligned preceding-night Nasdaq **+1.03%**, VIX delta **−10.86**, 50-stock average actual intraday **+3.25%**; 2025-04-11 Nasdaq **−4.31%**, VIX delta **+7.10**, mean actual intraday **+5.11%**. Both known overnight shocks were *partly* visible from input indicators; a shock arising after Taiwan 09:00 would not be. These dates were **NOT removed from training**. Post-hoc excluding only their realized-day PnL to diagnose fragility: degree4 δ=.04 gross mean **+0.0487%**, Always Down on matched remaining dates **+0.0527%**; improvement DISAPPEARS (earlier +0.0587% vs +0.0425% before date removal). Wins drop from 6/7 to 4/7. This is outcome sensitivity, NOT permission to delete observations from model training or pick exclusions using known future realized returns.
+
+**Cost sensitivity:** at hypothetical 10 basis points (=0.10%) per executed stock-day roundtrip, degree4 δ=.04's mean net becomes **−0.0258%**; full-coverage degree4 d4 δ=0 mean net **−0.0261%**. This ignores actual trading feasibility, sell tax, borrow costs, slippage, margin etc. Raw classifier p is NOT a calibrated estimator of expected *signed intraday return*, so gating by |p−0.5| is a crude heuristic; for later research, a train-only expected-return / expected-edge model with no-trade zone centered on transaction costs is better motivated.
+
+**Artifacts:** Reproducible [experiments/e1_6_selective_trading.py](../experiments/e1_6_selective_trading.py), [results/E1.6/key_metrics.csv](../results/E1.6/key_metrics.csv), [results/E1.6/abstention_comparison.svg](../results/E1.6/abstention_comparison.svg), [results/E1.6/sequential_threshold_selection.csv](../results/E1.6/sequential_threshold_selection.csv), [results/E1.6/shock_day_sensitivity.csv](../results/E1.6/shock_day_sensitivity.csv), [results/E1.6/config.json](../results/E1.6/config.json). Also generated locally in current container `/mnt/data/E1_6_selective/` full fold metrics (private derived date-level curves not committed), chart PNG/SVG, posterior inspection and full experiment code. Older E0.0–E2.1 not overwritten. **When opening new chat, read this section first.**
+
+**Next if user wants:** test train-only signed `predicted_intraday_return` and trade only if `|predicted_return| > estimated total roundtrip cost`, check per-year conditional behavior, volatility regime, and truly future unseen days. First ensure course Global U.S. date-alignment is valid at 09:00 on all holidays; never tune on opened 2026 June-Aug. Keep the course raw dataset controlled and private.
+
 ## LATEST E1.5 — Degree 1 to 5 polynomial Logistic (2026-11-11)
 
 User asked: with E1.4's reduced features, does increasing to higher polynomial degrees (third, fourth, fifth) help? **We executed the experiment on the user's original course ZIP**, same 50-stock pooled data; E1.5 uses identical E1.4 input extraction, train-only median imputer, input StandardScaler, complete polynomial degree expansion, train-only post-expansion StandardScaler, fixed L2 logistic **C=0.1** and cutoff 0.5. Tested BOTH:
