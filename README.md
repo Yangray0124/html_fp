@@ -52,7 +52,19 @@ E1.2 幾乎追平 Always Down，但仍未超越。**這個期間已經被我們�
 
 E1.3-C 在 Validation 預測上漲的股票，其實際平均盤中報酬 **+1.5208%**；在 2025 下半年卻是 **−0.2501%**。這是它在 Validation 領先、後來卻落後的直接數值原因。三角函數也不是免費的獨立資訊：`sin(z) ≈ z`、`cos(z) ≈ 1 − z²/2`（z 小時），且 11 個股市指標並非自然週期變數。訓練期上漲佔比 **45.35%**，2025 下半年只有 **42.57%**，顯示類別分布也有漂移。
 
-詳見 [E1.3 詳細評估](results/E1.3/split_metrics.csv)、[預測上漲股票的實際報酬診斷](results/E1.3/predicted_up_diagnostics.csv)、[Feature 解釋](docs/FEATURES_AND_RSI.md)。
+### Validation 對單一事件的敏感度（事後診斷）
+
+我們將 E1.3-C 的 Validation AR 拆分到各個交易日，發現 **2025-04-11** 這一天平均盤中報酬 **+5.1099%**、50 支股票全部被模型預測為上漲。這一天單獨解釋了模型相對 Always Down 的 **94.9% Validation AR 優勢**。
+
+| 同一個 Validation 期間 | 全部 116 天 | 事後排除 2025-04-11（115 天） |
+|---|---:|---:|
+| Always Down | +0.0154% | +0.0599% |
+| E1.3-A 一次項 | +0.1026% | +0.0591% |
+| E1.3-C 一次項 + sin/cos | +0.1082% | +0.0647% |
+
+此項排除僅為 **敏感度分析**：不是資料清洗指令、不是新訓練結果，也不代表可以事後刪除不利樣本。股票同日高度相關，應按**交易日**觀察平均貢獻並做 Walk-Forward，不應把 50 支股票視為 50 次獨立成功。
+
+詳見 [E1.3 詳細評估](results/E1.3/split_metrics.csv)、[預測上漲股票的實際報酬診斷](results/E1.3/predicted_up_diagnostics.csv)、[單日事件敏感度](results/E1.3/validation_outlier_sensitivity.csv)、[Feature 解釋](docs/FEATURES_AND_RSI.md)。
 
 ## E1.2 — 二次多項式與正則化比較
 
@@ -150,4 +162,4 @@ E1.3 每個版本以 Validation CE 最低選 C，結果在 `results/E1.3/`。**�
 | 2026-11-10 | **E1.0** | 11 個 lagged 特徵；50 支股票合併；Median Imputer + StandardScaler + sklearn Logistic Regression | 預設求解收斂，未調參 | Test AR **+0.0647%**，Accuracy **57.19%**，Up 1.47% | 檢查模型是否陷入多數類別策略 |
 | 2026-11-10 | **E1.1** | 改成 Mini-batch Gradient Descent（512）、LR 0.05、L2 0.001、Seed 42；每輪監測 Validation CE；Patience 12，回復最佳 `w` | **Validation CE 最小** | Best Epoch **13/25**，Val CE **0.685201**，Test AR **+0.0680%**，Up 0.96%；仍低於 Always Down | 比較 AR-based 選模、特徵消融和 Walk-Forward（新實驗再另編號） |
 | 2026-11-10 | **E1.2** | 11 個 lagged 特徵 → 77 個二次多項式項（含平方與交互作用）；Train-only 標準化；L2 Logistic，C=0.001/0.01/0.1/1；增加 2026/01～05 Holdout | **最低 Validation CE**，最佳 C=0.001 | Val AR **+0.0181%**，2025 Test AR **+0.0630%**；2026 Holdout AR **+0.1547%**（Always Down +0.1550%）；仍大多預測下跌 | 暫不盲目增加 Degree；用多時段 Walk-Forward 驗證、特徵消融與 Tree-based 模型比較 |
-| 2026-11-10 | **E1.3** | 比較 11 項 Linear、22 項 sin/cos only、33 項 Linear+sin/cos，固定頻率 1 rad/訓練標準差，沒有二次與交互項；各自掃 C=0.001/0.01/0.1/1 | **最低 Validation CE**，選 C=0.1/1/1 | Val AR **+0.1026%/+0.0201%/+0.1082%**；2025 Test AR **+0.0647%/+0.0687%/+0.0603%**；C 版本雖然 Val CE 最低但 Test AR 最差。預測上漲標的在 Val 平均 +1.52%，Test 平均 −0.25% | **E2.0 待測**：Gradient Boosted Trees；先規劃 Walk-Forward folds 和防 Leakage 特徵檢查 |
+| 2026-11-10 | **E1.3** | 比較 11 項 Linear、22 項 sin/cos only、33 項 Linear+sin/cos，固定頻率 1 rad/訓練標準差，沒有二次與交互項；各自掃 C=0.001/0.01/0.1/1 | **最低 Validation CE**，選 C=0.1/1/1 | Val AR **+0.1026%/+0.0201%/+0.1082%**；2025 Test AR **+0.0647%/+0.0687%/+0.0603%**；C 版本雖然 Val CE 最低但 Test AR 最差。預測上漲標的在 Val 平均 +1.52%，Test 平均 −0.25% | **E2.0 待測**：Gradient Boosted Trees；先規劃 Walk-Forward folds、檢查 4/11 集中效應與防 Leakage 特徵 |
