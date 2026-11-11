@@ -1,0 +1,272 @@
+{
+  "experiment": "E6.0",
+  "protocol": "Predict all 50 first; append known labels after date; full refit each next date",
+  "start": "2026-09-01",
+  "end": "2026-11-11",
+  "scale_days": 90,
+  "weight_formula": "(1 + calendar_age_days / scale_days)^(-2); normalize train-row mean to 1",
+  "strategies": [
+    {
+      "name": "H14_uniform_control",
+      "model": "huber",
+      "features": "base",
+      "transform": "raw",
+      "weight": "uniform"
+    },
+    {
+      "name": "H14_raw",
+      "model": "huber",
+      "features": "base",
+      "transform": "raw",
+      "weight": "recency"
+    },
+    {
+      "name": "H12_no_US",
+      "model": "huber",
+      "features": "no_us",
+      "transform": "raw",
+      "weight": "recency"
+    },
+    {
+      "name": "H28_context",
+      "model": "huber",
+      "features": "context",
+      "transform": "raw",
+      "weight": "recency"
+    },
+    {
+      "name": "H14_abs",
+      "model": "huber",
+      "features": "base",
+      "transform": "abs",
+      "weight": "recency"
+    },
+    {
+      "name": "H14_poly2",
+      "model": "huber",
+      "features": "base",
+      "transform": "poly2",
+      "weight": "recency"
+    },
+    {
+      "name": "H14_trig",
+      "model": "huber",
+      "features": "base",
+      "transform": "trig",
+      "weight": "recency"
+    },
+    {
+      "name": "H14_signed_square",
+      "model": "huber",
+      "features": "base",
+      "transform": "signed_square",
+      "weight": "recency"
+    },
+    {
+      "name": "H14_mixed",
+      "model": "huber",
+      "features": "base",
+      "transform": "mixed",
+      "weight": "recency"
+    },
+    {
+      "name": "R14_raw",
+      "model": "ridge",
+      "features": "base",
+      "transform": "raw",
+      "weight": "recency"
+    },
+    {
+      "name": "R14_poly2",
+      "model": "ridge",
+      "features": "base",
+      "transform": "poly2",
+      "weight": "recency"
+    },
+    {
+      "name": "R14_trig",
+      "model": "ridge",
+      "features": "base",
+      "transform": "trig",
+      "weight": "recency"
+    },
+    {
+      "name": "R14_mixed",
+      "model": "ridge",
+      "features": "base",
+      "transform": "mixed",
+      "weight": "recency"
+    },
+    {
+      "name": "LR14_raw",
+      "model": "logistic",
+      "features": "base",
+      "transform": "raw",
+      "weight": "recency"
+    },
+    {
+      "name": "LR14_poly2",
+      "model": "logistic",
+      "features": "base",
+      "transform": "poly2",
+      "weight": "recency"
+    },
+    {
+      "name": "BCE28_return_cap99",
+      "model": "bce",
+      "features": "context",
+      "transform": "raw",
+      "weight": "recency"
+    }
+  ],
+  "base_features": [
+    "us_nasdaq",
+    "us_vix_delta",
+    "prev_intraday",
+    "prev_overnight",
+    "foreign_net_to_volume",
+    "trust_net_to_volume",
+    "dealer_net_to_volume",
+    "foreign_hold_delta",
+    "foreign_hold_level",
+    "prev_tx_oi_change",
+    "prev_intraday_ma5",
+    "prev_cc_vol20",
+    "prev_volume_ratio20",
+    "prev_cc_momentum5"
+  ],
+  "extra_features": [
+    "prev_market_return",
+    "prev_market_up",
+    "prev_market_std",
+    "prev_market_ma3",
+    "prev_market_ma5",
+    "prev_market_up_change",
+    "prev_market_up_ma5",
+    "prev_peer_return",
+    "prev_peer_up",
+    "prev_peer_foreign",
+    "prev_relative_return",
+    "prev_intraday_lag2",
+    "prev_intraday_lag3",
+    "prev_cc_momentum3"
+  ],
+  "validation_days": 47,
+  "tree_parameters": {
+    "n_estimators": 120,
+    "num_leaves": 7,
+    "max_depth": 3,
+    "min_child_samples": 250,
+    "learning_rate": 0.04,
+    "reg_lambda": 100,
+    "colsample_bytree": 0.8,
+    "random_state": 42,
+    "n_jobs": 1,
+    "huber_alpha": 0.9
+  },
+  "linear_parameters": {
+    "ridge_alpha": 100,
+    "logistic_C": 0.1,
+    "logistic_max_iter": 1000,
+    "logistic_tol": 1e-05
+  },
+  "transformations": {
+    "imputation": "Unweighted training-only column median; all-missing column -> 0",
+    "scaling": "Train-only time-weighted mean/std; clip z to [-10,10]; linear models rescale expanded columns",
+    "raw_tree": "Median-imputed original features, no scaling/clipping",
+    "abs": "[z, abs(z)]",
+    "signed_square": "[z, z*abs(z)]",
+    "trig": "[z, sin(z), cos(z)]; frequency 1 rad per training std",
+    "poly2": "Degree 1 and 2 with all pair interactions, no bias; 119 columns",
+    "mixed": "[z,abs(z),z*abs(z),sin(z),cos(z)] plus five predeclared pair interactions; 75 columns",
+    "bce_weights": "time_weight * min(abs(train_return), unweighted train P99), normalize final mean to 1"
+  },
+  "source_sha256": {
+    "fin_pred_data.zip": "7433b27103107c630e293708a7ca4b7bfcec524e91ea6dc5be3e9b7d885b90e2",
+    "1111.zip": "75d6258fe9e23dbe45261d0b86c9f0e2d533a047a6acf6b7b713d108cb6e5171"
+  },
+  "source_code_sha256": "c621491188692fe44ba3ab1c9ba8890ea0db59f99e8172eec5e4cc1f4f05a27a",
+  "data_audit": {
+    "invalid_price_rows": 50,
+    "invalid_price_dates": {
+      "2026-10-23": 50
+    },
+    "valid_rows": 83224,
+    "sector_mapping": {
+      "2330": "semiconductor",
+      "2317": "electronics",
+      "2454": "semiconductor",
+      "2308": "electronics",
+      "2881": "finance",
+      "2882": "finance",
+      "2382": "electronics",
+      "2412": "telecom",
+      "2891": "finance",
+      "3711": "semiconductor",
+      "2886": "finance",
+      "2303": "semiconductor",
+      "6669": "electronics",
+      "5871": "finance",
+      "2884": "finance",
+      "2357": "electronics",
+      "2345": "electronics",
+      "1216": "consumer",
+      "2885": "finance",
+      "2603": "shipping",
+      "3045": "telecom",
+      "2892": "finance",
+      "2880": "finance",
+      "6505": "materials",
+      "5880": "finance",
+      "3231": "electronics",
+      "3017": "electronics",
+      "2383": "electronics",
+      "2207": "consumer",
+      "2327": "electronics",
+      "4904": "telecom",
+      "2002": "materials",
+      "3008": "electronics",
+      "2890": "finance",
+      "2883": "finance",
+      "1303": "materials",
+      "2301": "electronics",
+      "2395": "electronics",
+      "3034": "semiconductor",
+      "2379": "semiconductor",
+      "8069": "electronics",
+      "2887": "finance",
+      "2912": "consumer",
+      "3661": "semiconductor",
+      "2059": "electronics",
+      "3653": "electronics",
+      "1301": "materials",
+      "2615": "shipping",
+      "3293": "consumer",
+      "2609": "shipping"
+    }
+  },
+  "integrity_checks": {
+    "prefix_invariance": "passed",
+    "same_day_outcome_invariance": "passed",
+    "recency_weight_direction": "passed"
+  },
+  "versions": {
+    "numpy": "2.4.6",
+    "pandas": "2.3.3",
+    "scikit-learn": "1.9.1",
+    "lightgbm": "4.7.0"
+  },
+  "warnings": [
+    "September onward is development validation used for strategy selection, not untouched test.",
+    "Course US date alignment and historical publication times not fully audited; this is retrospective date-causal validation.",
+    "Current archive may contain revisions unavailable at historic forecast time.",
+    "Frozen broad sectors use existing project taxonomy; not a point-in-time industry membership dataset.",
+    "All earlier valid rows, including June-August labels, intentionally train under this new authorized protocol.",
+    "12-feature control drops Nasdaq and VIX; not a reproduction of the unknown original live generator.",
+    "Daily sum AR is sum of daily equal-weight 50-stock signed means, not a compounded return or official mean AR."
+  ],
+  "completed": true,
+  "fits_completed": 752,
+  "first_training_rows": 80874,
+  "last_training_rows": 83174
+}

@@ -1,6 +1,50 @@
 # Project context — read this first in a new chat
 
-Updated: **2026-11-11 (Asia/Taipei)**. Repository: `Yangray0124/html_fp` (private).
+Updated: **2026-11-12 (Asia/Taipei)**. Repository: `Yangray0124/html_fp` (private).
+
+## LATEST E6.0 — daily online development validation completed (2026-11-12)
+
+**User-authorized new protocol:** initial Train is all available valid dates through 2026/08/31, including earlier opened June–August data; validation begins 2026/09/01 and continues through latest archive date **2026/11/11**. For EVERY strategy/date: fit only dates strictly before target date, predict all 50, score, then include that date for the next fit. Full retrain each date, no within-day label leakage. User clarified weighting means newer data receive greater weights: `w=(1+calendar_age_days/90)^(-2)`, normalized to mean 1 each fit. Scale 90 days fixed before full run. This supersedes old split restrictions ONLY for this explicitly requested experiment; old E0–E5 records are retained.
+
+**Actually completed 16 model/feature strategies × 47 valid dates = 752 fits on CPU**, plus AlwaysDown, AlwaysUp, Yesterday baselines. Removed 50 invalid-price rows on 2026/10/23 BEFORE stock lag/rolling features; initial 80,874 training stock-days, last fit 83,174, validation 2,350. Snapshot SHA-256 and versions in `results/E6.0/config.json`. Latest archive has no 11/12 observations. September–November is deliberately inspected and used for strategy selection; no pristine test remains in this evaluation.
+
+Models: Huber-LightGBM (E4-like fixed trees), Ridge, Logistic and P99 return-weighted BCE-LightGBM. Feature bases: original14, no-US12, market/sector context28. Basis transforms: raw, abs, full degree2 (119), sin/cos (42), signed square (28), mixed (75). Train-only median imputer and time-weighted standardization; transformed z clipped [-10,10]. One H14 uniform-weight control isolates time weighting. Broad 7-sector mapping frozen from repo taxonomy; no clusters fitted to validation outcomes. Classification scores use >=.5, regression predicted return >0.
+
+**Results (mean Signed AR / sum of daily 50-stock means / accuracy / positive-AR dates):**
+- BCE28_return_cap99 **+0.268675% / +12.627733% / 53.7447% / 30 of 47** (1263/2350 correct).
+- R14_mixed **+0.263486% / +12.383838% / 54.0% / 26 of 47** (1269 correct).
+- H14_uniform_control **+0.215461% / +10.126676% / 54.8511% / 24 of 47** (1289 correct).
+- H14_raw with time weights **+0.038526% / +1.810728% / 51.4468% / 22 of 47**.
+- H28_context **−0.039205% / −1.842638% / 50.6383% / 24 of 47**.
+- AlwaysDown **−0.039436% / −1.853509% / 51.7872% / 20 of 47**.
+- AlwaysUp **+0.039436% / +1.853509% / 48.2128% / 27 of 47**.
+- Yesterday **−0.128111% / −6.021223% / 48.9787% / 16 of 47**.
+
+**Interpretation:** top two are development candidates, retain unweighted Huber as control. Time weighting degraded Huber; adding context to Huber also degraded it. Ridge mixed helped versus raw Ridge in this period. BCE28 changes both model/objective and features; need matched BCE14 to isolate context value in a NEW experiment, not claim context alone caused gain. Top three each have positive mean AR in Sep, Oct, and first eight valid Nov dates. Top two paired 5-day circular date-block bootstrap mean gains vs unweighted Huber are +0.053214 pp CI [-0.273784,+0.351528] and +0.048025 pp CI [-0.189062,+0.286787]; both include zero; 3000 resamples, no correction for 16-strategy selection. Daily AR sums are NOT compound returns or official mean AR; separate illustrative compounded returns are in summary.
+
+**11/11 remains unsuccessful:** BCE28 AR −0.8670%, 9 UP calls; Ridge mixed −1.1261%, 2 UP; unweighted Huber −1.2443%, 4 UP; time-weighted Huber −1.3116%, 2 UP; H28 context −1.4492%, zero UP. These are newly replayed daily retrained models, NOT the user's unknown-generation 12-feature submission. Do not tune on this single date's outcomes or claim this task solved the broad-up-day failure.
+
+Verified prefix invariance and current-day outcome perturbation, strict train-date cutoffs, +50 training rows/day, 50 unique predictions/date/strategy, independent metric recalculation and opposite Always Up/Down AR. **US publication timestamps, holiday alignment and revised-snapshot availability remain unaudited**, so do not claim fully point-in-time-safe real 09:00 replay.
+
+Artifacts: `experiments/e6_0_daily_online.py`, `scripts/report_e6_0.py`, `docs/E6_0_DAILY_ONLINE.md`, `results/E6.0/{summary.csv,monthly_summary.csv,paired_bootstrap_exploratory.csv,config.json,verification.json,comparison.svg}`. Gitignored `data/live/E6.0/{stockday_predictions.csv,daily_metrics.csv,fit_log.csv}` stores 44,650 per-stock strategy rows (19 including baselines). The task only compares strategies; no future daily submission generated. Repro environment `.venv` (Python 3.11), installed existing requirements. E5.1 market/residual decomposition remains unexecuted; E6.0 is the new evaluation-framework experiment, not that decomposition.
+
+## Recent breadth inspection through 2026-11-11
+
+At user request, inspected the latest 20 valid 50-stock dates in `data/1111.zip`, spanning **2026-10-13 through 2026-11-11**. This entire displayed range is now opened descriptive data. Prior to 11/11, the last 3 valid dates (11/06, 11/09, 11/10) had mean stock-day UP fraction **71.3333%** and mean intraday return **+2.197782%**; preceding 5-date and 10-date UP fractions were **49.2%** and **44.8%**. Recent rebound is visible, but does not establish that a momentum rule forecasts the next day or explains the submitted model's internals. No retraining or threshold tuning performed. Local date-level table: `data/live/diagnostics_2026-11-11/recent20_market_breadth.csv` (gitignored).
+
+**New data quality finding:** all 50 target stocks have invalid adjusted prices on **2026-10-23**; inspected stock 2330 has adjusted open=-1, adjusted close=-1, y=-1. Excluded invalid-price rows from breadth calculation, never count as DOWN or FLAT. Earlier non-empty-field checks did not detect these sentinels. Need audit actual live generation code for sentinel handling before computing rolling features; no evidence yet that this defect caused the 11/11 prediction errors. These are file-valid observation dates, not an externally verified exchange-calendar audit.
+
+## 2026-11-11 actual submitted prediction audit
+
+User supplied local `data/live/phase2_2026-11-11_E4_HuberLightGBM_12features_NO_US_CLOSE.csv` (SHA-256 `ebd48a14acaaaf7177b811ccf6f70e21f21acba9b13a65229230731f103877e0`). Matched all 50 unique Top50@Y IDs to `data/1111.zip` actual 2026-11-11 adjusted open/close; all actual labels agree with the price definition. Submitted predictions: **6 UP, 44 DOWN**; actual: **40 UP, 9 DOWN, 1 FLAT**. Confusion: TP=6, FN=34, FP=0, TN=10 (flat counts as binary 0). Accuracy **32%**, Signed AR **-1.056281%**; same-day Always Down **-1.449220%**, Always Up **+1.449220%**. All six UP calls were correct, but UP recall was only **15%**; this one day does not establish future precision. Aggregate loss reflects widespread missed intraday rises across multiple sectors.
+
+**Provenance limitation:** filename explicitly says `12features_NO_US_CLOSE`; historical E4.0 champion uses 14 features. No generating script, model artifact, exact feature list, training cutoff or prediction-time input snapshot for this submission was found in this checkout. Do not call this a confirmed evaluation of the documented 14-feature E4, and do not assert the removed features caused the loss. The two documented E4 global inputs are Nasdaq return and VIX change, but their omission in the submitted variant is only a hypothesis until code is recovered. No model was refitted and no new model experiment was completed. Next diagnostic should recover submission provenance and compare matched 12/14-feature controls on historical development folds before testing market/group features. 11/11 remains opened descriptive data, not a tuning target.
+
+Local-only per-stock comparison and metadata: `data/live/diagnostics_2026-11-11/stock_comparison.csv`, `summary.json` (gitignored). Only aggregate outcomes are recorded in tracked docs.
+
+## 2026-11-11 outcome inspection — opened descriptive date
+
+At the user's explicit request, inspected the 2026-11-11 outcomes from local `data/1111.zip` (SHA-256 `75d6258fe9e23dbe45261d0b86c9f0e2d533a047a6acf6b7b713d108cb6e5171`). Used the original teacher archive's `Top50@Y` list. All 50 stocks have exactly one row on this date, finite positive adjusted open/close, and supplied `y` agrees with `adjusted_close > adjusted_open` for all 50. There are **40 UP, 9 DOWN, 1 FLAT** (official binary labels: 40 ones, 10 zeros); equal-weight mean open-to-close return is **+1.449220%**. These are observed outcomes, not predictions or a model evaluation. **2026-11-11 is now explicitly opened and must not be described as an untouched test date.** No model was fitted or selected. Raw archive and per-stock outcomes remain outside Git.
 
 ## NEW LATEST E5.0 — Return-weighted binary classification actually tested (2026-11-11)
 
