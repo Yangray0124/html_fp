@@ -2,6 +2,31 @@
 
 Updated: **2026-11-11 (Asia/Taipei)**. Repository: `Yangray0124/html_fp` (private).
 
+## NEW LATEST E5.0 — Return-weighted binary classification actually tested (2026-11-11)
+
+User requested ONLY #1 from earlier six recommendations: `Return-Weighted Classification`, not Market+Stock, cross sectional, overnight, regime, or rolling. **We actually trained 6 x 7 = 42 LightGBM models** from the user-supplied teacher `fin_pred_data.zip`, same **14 E4.0 lagged features**, same E4.0 tree design: 120 trees, max_depth 3, 7 leaves, min_child_samples 250, lr=.04, L2=100, seed=42. Seven expanding historical dev folds 2023H1, 2023H2, 2024H1, 2024H2, 2025H1, 2025H2, 2026JanMay (819 dates, 40,939 stock-days); training uses only prior dates and only through **2026/05/29 (77,674 stock-days)**. The previous E4 Huber was re-fit as a control and EXACTLY reproduces original +0.078486568% seven-fold mean AR. Test labels NEVER used for training or sample weighting. **Weights normalized to mean 1 WITHIN each train fold** to keep absolute L2 scale comparable. Variants: unweighted BCE, abs return, clipped at TRAIN abs-return P95 and P99, sqrt(abs return), E4 Huber regression. Raw abs-return weighted BCE score is NOT ordinary P(UP); ideal threshold at .5 approximates E[r|x]>0. Capped/sqrt weight break exact equivalence.
+
+**Seven-fold equal-fold mean Signed AR / wins against Always Down / mean UP rate**:
+- Always Down **+0.042505%,** no model.
+- Unweighted BCE LightGBM **+0.039238%**, 3/7, UP 5.60%, Acc 55.38%.
+- abs-return weighted BCE **+0.061230%**, 5/7, UP 47.50%, Acc 51.57%.
+- cap Train P95 weighted BCE **+0.063031%**, 5/7, UP 46.40%.
+- cap Train P99 weighted BCE **+0.067410%**, 5/7, UP 47.73%, Acc 51.65%.
+- sqrt(abs-return) weighted BCE **+0.065403%**, 5/7, UP 43.59%.
+- **E4.0 Huber-LightGBM +0.078487%**, 6/7, UP 32.98%, Acc 53.18%.
+
+**Opened June–September 2026 full 84-day 4,200-stock-day retrospective check**: created by combining original teacher ZIP with the user's September-onward `data.zip`, training FIXED as-of through 2026/05 and only scoring after 2026/06. Note we had already inspected these 84 days before, so **NOT pristine, cannot select weights based on it**. Always Down **−0.020392%**; unweighted BCE **+0.033313%**; |r|-weighted BCE **−0.034207%**; clipped P95 **+0.001676%**; P99 **−0.025611%**; sqrt |r| **+0.030447%**; **E4 Huber +0.075071%**. Main result: weighted classification improved vs unweighted on historical seven-fold dev average but does NOT replicate on 2026 84-day opened period; **do NOT replace E4 Huber baseline**.
+
+Exploratory 5-consecutive-trading-day within-fold circular moving-block bootstrap B=3000, paired by DATE (50 stocks/day correlated): P99 weighted vs unweighted +0.02816 pp, 95% **[-0.01528,+0.07749]** pp; P99 vs E4 Huber -0.01109 pp, interval **[-0.04090,+0.01742]** pp; intervals include zero, no multiple testing correction. Posthoc 2024-08-07, 2025-04-08,11,15 omitted from EVALUATION ONLY: P99 +0.0640% vs Down +0.0561%, 4/7 wins; Huber +0.0770%, 5/7. Do not cherry-pick events.
+
+**Artifacts**:
+- GitHub `docs/E5_0_RETURN_WEIGHTED_CLASSIFICATION.md` (full methodology, results, caution);
+- `experiments/e5_0_return_weighted_classification.py` (repo reproducible run, imports existing `experiments/e4_0_return_regression.py`);
+- `results/E5.0/summary.csv`, `results/E5.0/period_AR_percent.csv`, `results/E5.0/opened_84day_descriptive_NOT_for_tuning.csv`, `results/E5.0/bootstrap_selected.csv`; README `#e50`.
+- Local fully executed original script `/mnt/data/E5_0_run/e5_0_return_weighted_classification.py` and original E4 imported source; detailed `/mnt/data/E5_0_return_weighted_classification/`: fold_metrics.csv (42 rows), feature_split_importance.csv, event_sensitivity.csv, block_bootstrap_exploratory.csv, local_daily_validation.csv, config.json, opened 84 descriptive.csv, README_E5_0.md, E5_0_comparison.png. User download `/mnt/data/E5_0_return_weighted_classification_2026-11-11.zip`. Exact sandbox file path needs verification in new sessions.
+
+**NEXT** user hasn't yet asked E5.1; current best is E4 Huber, E5 weighted BCE as secondary. Persistent issue: full 09:00 availability audit for source global course alignment not yet done. Do not submit E5 2026-11-11 CSV based on 84-day historical results.
+
 ## NEW LATEST E4.1 — 3 previous trading-day intraday pattern & E4 ablation (2026-11-11)
 
 The user asked whether top stocks UP/DOWN on Taiwan **2026-11-10** were rising during previous 3 trading days (2026-11-05, 06, 09) and whether one can use last three days to predict. The original course ZIP `fin_pred_data.zip` + the new user incremental `data.zip` were actually loaded. **11/10 had 24 of 50 stocks up, 26 down or flat**. The top rising stocks included 1303 +3.96% (previous intraday 11/05 −6.74%, 11/06 +6.68%, 11/09 +6.05%), 3017 +3.33% (−6.39%, 0.00%, +9.25%), 2059 +3.32% (−4.02%, +5.07%, +4.71%), 2603 +3.02% (−3.90%, +2.71%, +0.41%). But falling 2207 −4.33% previously was UP +0.75%, +0.19%, +2.11%; 3653 −4.30% previously −4.05%, 0%, +12.48%; 2327 −3.48% previously −7.01%, +2.61%, +4.71%. This demonstrates prior intraday rebound NOT enough to select next day's sign.
