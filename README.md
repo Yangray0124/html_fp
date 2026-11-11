@@ -2,7 +2,7 @@
 
 透過歷史台股、美股與技術指標，預測指定 **50 支台股在某交易日的收盤價是否高於開盤價**。這個儲存庫記錄可重現的 ML 實驗、訓練曲線和研究日誌；目前僅包含離線回測，**還沒有建立 Phase 2 正式的每日自動提交流程**。
 
-> **下一階段（尚未重跑模型）：** 已查證可用的 [公開外部資料來源與 09:00 可用性](docs/PUBLIC_DATA_SOURCES.md)，先評估台指期夜盤及前一日法人／融資融券。**目前 E1.0～E1.6 的既有分數尚未使用這批新外部資料。**
+> **最新研究狀態（2026-11-11）：** 已完成 **E5.0 報酬幅度加權分類**。七段歷史 Walk-Forward 中，P99 限幅加權分類 AR **+0.0674%（5/7 段勝 Always Down）**，但仍低於 **E4.0 的 14 特徵 Huber-LightGBM +0.0785%（6/7 段）**；在**已開封**的 2026/06～09、84 天上，P99 分類 **−0.0256%**、E4.0 **+0.0751%**。**目前保留 E4.0 作主要基準，不以 84 天答案選模。** [查看 E5.0](#e50) · [公開資料與 09:00 可得性](docs/PUBLIC_DATA_SOURCES.md)。
 
 ## <a id="contents"></a>🧭 快速導覽
 
@@ -10,7 +10,7 @@
 
 | 🔬 **實驗與比較** | 📈 **最新研究** | 📚 **資料與操作** |
 |:---|:---|:---|
-| [全部實驗總表](#experiment-index) | [E0.4 隨機預測基準](#e04) | [50 家 × NASDAQ／S&P 500](#top50) |
+| [全部實驗總表](#experiment-index) | **[E5.0 加權分類最新實驗](#e50)** | [50 家 × NASDAQ／S&P 500](#top50) |
 | [2026 測試集比較](#test-2026) | [E2.1 Global-only](#e21) | [新聊天室銜接](#handoff) |
 | [E0.1 昨天方向](#e01) | [E2.0 Random Forest](#e20) | [專案檔案架構](#structure) |
 | [E1.0–E1.6 Logistic](#model-summary) | **[E1.6 三態策略（含觀望）](#e16)** | [如何重跑](#run) |
@@ -622,6 +622,8 @@ python experiments/e1_4_reduced_quadratic.py --zip /path/to/fin_pred_data.zip
 python experiments/e1_5_high_degree_logistic.py --zip /path/to/fin_pred_data.zip
 python experiments/e1_6_selective_trading.py --zip /path/to/fin_pred_data.zip
 python experiments/e4_0_return_regression.py --zip /path/to/fin_pred_data.zip
+python experiments/e4_1_previous_3day_ablation.py --zip /path/to/fin_pred_data.zip
+python experiments/e5_0_return_weighted_classification.py --zip /path/to/fin_pred_data.zip
 python experiments/e2_0_random_forest.py --zip /path/to/fin_pred_data.zip --jobs 4
 python experiments/e0_3_follow_three_months.py --zip /path/to/fin_pred_data.zip
 python experiments/e2_1_global_only_ablation.py --zip /path/to/fin_pred_data.zip --jobs 4
@@ -644,7 +646,11 @@ E1.3 每個版本以 Validation CE 最低選 C，結果在 `results/E1.3/`。**�
 
 我們已確認：**二次多項式與 sin/cos 都沒有穩定改善 AR**。目前優先進行不同市場時段的 Walk-Forward 評估、檢查股市資訊何時可得，以及找出哪些特徵真正有預測能力。正式競賽的資料對齊與提交流程仍需另行驗證。
 
-### 下一步實驗規劃（尚未執行，不是成績）
+### 最新已完成的比較與下一步
+
+**E5.0 已完成，未取代 E4.0。** 下一個可考慮的是 **E5.1：市場共同報酬＋個股相對報酬**；目前只是研究計畫，尚未實測。所有新模型須保持 09:00 前資料可得性、七段時序驗證，並以真正未見日期檢驗。**2026/06～09 84 天與 11/10 單日已被觀察，不能當作全新的 Test。**
+
+### 較早規劃的候選（部分現已完成；請以實驗總表為準）
 
 | 預定編號 | 狀態 | 方法／更動 | 核心假設 | 評估方式 |
 |---|---|---|---|---|
