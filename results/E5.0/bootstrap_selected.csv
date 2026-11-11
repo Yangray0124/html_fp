@@ -1,0 +1,6 @@
+variant,baseline,mean_delta_pp,ci95_low_pp,ci95_high_pp,block_days,draws,warning
+BCE_abs_return_cap99,BCE_unweighted,0.028160716633719884,-0.015281022198939606,0.07748520701818179,5,3000,Exploratory_unadjusted_for_model_selection
+BCE_abs_return_cap99,E4_Huber_regression,-0.011086219554257768,-0.040904644477665245,0.017424567212859312,5,3000,Exploratory_unadjusted_for_model_selection
+BCE_abs_return_cap99,AlwaysDown,0.024894592156243026,-0.024556614253932272,0.07201396069075228,5,3000,Exploratory_unadjusted_for_model_selection
+BCE_abs_return,BCE_unweighted,0.02198497612090629,-0.019916584434432484,0.06575606781955681,5,3000,Exploratory_unadjusted_for_model_selection
+BCE_sqrt_abs_return,BCE_unweighted,0.02614580460244943,-0.013591222584468887,0.06840331587458312,5,3000,Exploratory_unadjusted_for_model_selection
