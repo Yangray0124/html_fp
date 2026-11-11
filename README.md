@@ -15,7 +15,7 @@
 | [E0.1 昨天方向](#e01) | [E2.0 Random Forest](#e20) | [專案檔案架構](#structure) |
 | [E1.0–E1.6 Logistic](#model-summary) | **[E1.6 三態策略（含觀望）](#e16)** | [如何重跑](#run) |
 | [研究計畫](#roadmap) | **[E4.1 前三天特徵驗證](#e41)** | [完整實驗日記](#diary) |
-| [公開資料研究計畫](docs/PUBLIC_DATA_SOURCES.md) | [E1.1 訓練曲線](#e11) | [老師 PDF／資料規格](docs/COURSE_SOURCE_GUIDE.md) |
+| [公開資料研究計畫](docs/PUBLIC_DATA_SOURCES.md) · [金融競賽方法研究（2026）](docs/FINANCIAL_ML_COMPETITIONS_METHODS_2026.md) | [E1.1 訓練曲線](#e11) | [老師 PDF／資料規格](docs/COURSE_SOURCE_GUIDE.md) |
 
 ---
 
