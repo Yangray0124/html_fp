@@ -1,0 +1,7 @@
+variant,period,days,stockdays,AR_pct,accuracy_pct,pred_up,always_down_AR_pct
+BCE_unweighted,2026JunSep_opened_84days,84,4200,0.033313,53.261905,104,-0.020392
+BCE_abs_return,2026JunSep_opened_84days,84,4200,-0.034207,49.952381,1701,-0.020392
+BCE_abs_return_cap95,2026JunSep_opened_84days,84,4200,0.001676,50.761905,1397,-0.020392
+BCE_abs_return_cap99,2026JunSep_opened_84days,84,4200,-0.025611,50.000000,1599,-0.020392
+BCE_sqrt_abs_return,2026JunSep_opened_84days,84,4200,0.030447,51.880952,1200,-0.020392
+E4_Huber_regression,2026JunSep_opened_84days,84,4200,0.075071,53.190476,601,-0.020392
