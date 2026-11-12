@@ -1,5 +1,7 @@
 # Project context — read this first in a new chat
 
+> **最新更新：11/12 固定策略追加評估。** 當天 14 漲、36 跌；BCE28 AR **+0.1123%**，為 16 個模型最低，低於 AlwaysDown **+2.4345%**。9/1–11/12 共 48 日累計平均 AR：Ridge mixed **+0.269964%** 第一、BCE28 **+0.265417%** 第二、等權 Huber **+0.264906%** 第三。原參數未調整；以截至 11/11 的資料訓練，這是事後追加評估，並非開盤前留存的實盤預測。11/12 已開封；下方原 47 日結果保留作歷史紀錄。詳見 [完整追加結果](E6_0_NOV12_EXTENSION.md)。
+
 Updated: **2026-11-12 (Asia/Taipei)**. Repository: `Yangray0124/html_fp` (private).
 
 ## LATEST E6.0 — daily online development validation completed (2026-11-12)
