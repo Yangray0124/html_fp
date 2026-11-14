@@ -1,0 +1,36 @@
+{
+  "experiment": "E7.1",
+  "strategy": "C_lambda1_rho0.1",
+  "target_date": "2026-11-13",
+  "generated_at_utc": "2026-11-14T14:35:14.514852+00:00",
+  "status": "retrospective forecast, not a pre-open recorded submission",
+  "train_max_date": "2026-11-12",
+  "train_rows": 83224,
+  "features": 63,
+  "lambda_value": 1.0,
+  "rho": 0.1,
+  "predicted_up": 7,
+  "predicted_down": 43,
+  "source_sha256": {
+    "data/fin_pred_data.zip": "7433b27103107c630e293708a7ca4b7bfcec524e91ea6dc5be3e9b7d885b90e2",
+    "data/1112.zip": "acd2aa11fdde2ea68d18b3799bc27c96e784f644557b14bb4b70c6f8548c7ed4",
+    "experiments/e7_1_grouped_ridge.py": "f4156400fdbfb043bc18a942936c7506403785c69ba7f22ea6fa41567f3b5617",
+    "experiments/e6_0_daily_online.py": "c621491188692fe44ba3ab1c9ba8890ea0db59f99e8172eec5e4cc1f4f05a27a",
+    "scripts/predict_e7_1.py": "5dfaf2598bd0af767a139c9a321cbe05600cbd7729df175e6d02abfde32ef028",
+    "results/E7.1/config.json": "36b5f420d12d236951f75d6c412640c0e3e83f43a9df82a2de6c656a775a7a93"
+  },
+  "prediction_sha256": "e2165f7fe04174a625fe9f88514ad49d97d9fae9024887055fd7b7b65a732b66",
+  "checks": {
+    "synthetic_target_row_invariance": true,
+    "independent_sklearn_solution": true,
+    "Nov12_prediction_replay": true,
+    "50_unique_binary_predictions": true,
+    "Top50_order_matches_previous_uploaded_file": true
+  },
+  "limitations": [
+    "No official Nov13 template present; header id/date and Top50 order inferred from existing Nov11 file and teacher info.",
+    "Nov13 actual outcomes not available or used; no accuracy or AR score calculated.",
+    "Historical publication-time/revision audit remains incomplete. All source dates strictly before target.",
+    "Parameters selected on opened data through Nov12; forecast generated after Nov13. No platform submission made."
+  ]
+}
