@@ -1,0 +1,19 @@
+{
+  "rho_increases_reduce_yesterday_coefficient_norm": true,
+  "current_open_perturbation": true,
+  "finite_values": true,
+  "strict_training_cutoff": true,
+  "training_growth_50_per_date": true,
+  "independent_AR_accuracy": true,
+  "model_fits": 1344,
+  "stockday_predictions": 86400,
+  "validation_days": 48,
+  "versions": {
+    "numpy": "2.4.6",
+    "pandas": "2.3.3",
+    "scipy": "1.17.1",
+    "scikit-learn": "1.9.1",
+    "matplotlib": "3.11.2"
+  },
+  "report_code_sha256": "2a1d6778a8abee576ac022ba3dfca9deeb5a3f98fa1ee68171f92734a6d60987"
+}

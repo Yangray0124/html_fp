@@ -1,0 +1,316 @@
+{
+  "experiment": "E7.1",
+  "completed": true,
+  "start": "2026-09-01",
+  "end": "2026-11-12",
+  "days": 48,
+  "feature_groups": {
+    "yesterday": [
+      "prev_intraday",
+      "prev_direction",
+      "prev_flat",
+      "prev_abs_return",
+      "prev_normalized_return",
+      "prev_overnight",
+      "prev_close_position",
+      "prev_upper_wick",
+      "prev_lower_wick",
+      "prev_range",
+      "prev_intraday_lag2",
+      "prev_intraday_lag3",
+      "prev_streak",
+      "prev_intraday_ma3",
+      "prev_intraday_ma5",
+      "prev_market_return",
+      "prev_market_up",
+      "prev_peer_return",
+      "prev_peer_up",
+      "prev_relative_return"
+    ],
+    "other": [
+      "foreign_net_to_volume",
+      "trust_net_to_volume",
+      "foreign_hold_delta",
+      "foreign_hold_level",
+      "prev_volume_ratio20",
+      "prev_cc_vol20",
+      "prev_cc_momentum3",
+      "prev_cc_momentum5",
+      "prev_peer_foreign",
+      "prev_volume_change",
+      "prev_amount_ratio20",
+      "prev_amount_change",
+      "prev_trades_ratio20",
+      "prev_trades_change",
+      "prev_amount_per_trade_ratio20",
+      "prev_foreign_ratio_ma3",
+      "prev_foreign_ratio_ma5",
+      "prev_trust_ratio_ma3",
+      "prev_trust_ratio_ma5",
+      "prev_dealer_a_ratio",
+      "prev_dealer_a_ratio_ma3",
+      "prev_dealer_a_ratio_ma5",
+      "prev_dealer_b_ratio",
+      "prev_dealer_b_ratio_ma3",
+      "prev_dealer_b_ratio_ma5",
+      "prev_hold_change5",
+      "prev_rsi",
+      "prev_rsi_change",
+      "prev_sma_change",
+      "prev_macd_relative",
+      "prev_atr_relative",
+      "prev_bb_upper_relative",
+      "prev_bb_lower_relative",
+      "prev_bb_mid_change",
+      "prev_cc_momentum10",
+      "prev_cc_momentum20",
+      "g_nasdaq_change",
+      "g_sp500_change",
+      "g_vix_change",
+      "g_vix_level",
+      "g_taiex_change",
+      "g_kospi_change",
+      "g_txoi_change"
+    ]
+  },
+  "lambdas": [
+    0.001,
+    0.01,
+    0.1,
+    1.0
+  ],
+  "rhos": [
+    0.1,
+    0.25,
+    0.5,
+    1.0,
+    2.0,
+    4.0
+  ],
+  "specifications": [
+    [
+      "A",
+      0.001,
+      1.0
+    ],
+    [
+      "A",
+      0.01,
+      1.0
+    ],
+    [
+      "A",
+      0.1,
+      1.0
+    ],
+    [
+      "A",
+      1.0,
+      1.0
+    ],
+    [
+      "C",
+      0.001,
+      0.1
+    ],
+    [
+      "C",
+      0.001,
+      0.25
+    ],
+    [
+      "C",
+      0.001,
+      0.5
+    ],
+    [
+      "B",
+      0.001,
+      1.0
+    ],
+    [
+      "C",
+      0.001,
+      2.0
+    ],
+    [
+      "C",
+      0.001,
+      4.0
+    ],
+    [
+      "C",
+      0.01,
+      0.1
+    ],
+    [
+      "C",
+      0.01,
+      0.25
+    ],
+    [
+      "C",
+      0.01,
+      0.5
+    ],
+    [
+      "B",
+      0.01,
+      1.0
+    ],
+    [
+      "C",
+      0.01,
+      2.0
+    ],
+    [
+      "C",
+      0.01,
+      4.0
+    ],
+    [
+      "C",
+      0.1,
+      0.1
+    ],
+    [
+      "C",
+      0.1,
+      0.25
+    ],
+    [
+      "C",
+      0.1,
+      0.5
+    ],
+    [
+      "B",
+      0.1,
+      1.0
+    ],
+    [
+      "C",
+      0.1,
+      2.0
+    ],
+    [
+      "C",
+      0.1,
+      4.0
+    ],
+    [
+      "C",
+      1.0,
+      0.1
+    ],
+    [
+      "C",
+      1.0,
+      0.25
+    ],
+    [
+      "C",
+      1.0,
+      0.5
+    ],
+    [
+      "B",
+      1.0,
+      1.0
+    ],
+    [
+      "C",
+      1.0,
+      2.0
+    ],
+    [
+      "C",
+      1.0,
+      4.0
+    ]
+  ],
+  "scale_days": 90,
+  "objective": "sum(w*(100*r-intercept-Xbeta)^2)/sum(w) + lambda*(rho*sum(beta_yesterday^2)+sum(beta_other^2)); intercept unpenalized",
+  "preprocessing": "Train-only median, weighted mean/std, z clipped [-10,10], weighted recenter for intercept. Same for all rho/lambda.",
+  "global_rule": "All global source teacher row dates strictly < target; no same-date US input. Conservative extra lag vs original E6.",
+  "technical_indicators": "Provided RSI, SMA pctchange, MACD/SMA, ATR/SMA, upper/mid-1, lower/mid-1, mid pctchange, all stock-lagged. No adjusted-close versus unknown indicator price-basis ratios.",
+  "source_sha256": {
+    "data/fin_pred_data.zip": "7433b27103107c630e293708a7ca4b7bfcec524e91ea6dc5be3e9b7d885b90e2",
+    "data/1112.zip": "acd2aa11fdde2ea68d18b3799bc27c96e784f644557b14bb4b70c6f8548c7ed4",
+    "experiments/e7_1_grouped_ridge.py": "f4156400fdbfb043bc18a942936c7506403785c69ba7f22ea6fa41567f3b5617",
+    "experiments/e6_0_daily_online.py": "c621491188692fe44ba3ab1c9ba8890ea0db59f99e8172eec5e4cc1f4f05a27a"
+  },
+  "data_audit": {
+    "invalid_price_rows": 50,
+    "invalid_price_dates": {
+      "2026-10-23": 50
+    },
+    "valid_rows": 83274,
+    "sector_mapping": {
+      "2330": "semiconductor",
+      "2317": "electronics",
+      "2454": "semiconductor",
+      "2308": "electronics",
+      "2881": "finance",
+      "2882": "finance",
+      "2382": "electronics",
+      "2412": "telecom",
+      "2891": "finance",
+      "3711": "semiconductor",
+      "2886": "finance",
+      "2303": "semiconductor",
+      "6669": "electronics",
+      "5871": "finance",
+      "2884": "finance",
+      "2357": "electronics",
+      "2345": "electronics",
+      "1216": "consumer",
+      "2885": "finance",
+      "2603": "shipping",
+      "3045": "telecom",
+      "2892": "finance",
+      "2880": "finance",
+      "6505": "materials",
+      "5880": "finance",
+      "3231": "electronics",
+      "3017": "electronics",
+      "2383": "electronics",
+      "2207": "consumer",
+      "2327": "electronics",
+      "4904": "telecom",
+      "2002": "materials",
+      "3008": "electronics",
+      "2890": "finance",
+      "2883": "finance",
+      "1303": "materials",
+      "2301": "electronics",
+      "2395": "electronics",
+      "3034": "semiconductor",
+      "2379": "semiconductor",
+      "8069": "electronics",
+      "2887": "finance",
+      "2912": "consumer",
+      "3661": "semiconductor",
+      "2059": "electronics",
+      "3653": "electronics",
+      "1301": "materials",
+      "2615": "shipping",
+      "3293": "consumer",
+      "2609": "shipping"
+    }
+  },
+  "checks": {
+    "prefix_invariance": true,
+    "all_current_stock_and_global_features_perturbed": true,
+    "sklearn_equivalence_all_first_date_specs": true
+  },
+  "cautions": [
+    "Already inspected development validation; rho/lambda selection here is not independent testing.",
+    "Published-time and snapshot revisions not fully audited. Conservative date lag is not a complete publication-time audit.",
+    "Fixed broad industry mapping; correlated features prevent causal coefficient interpretation.",
+    "A vs B tests all other features together. B vs C changes only group penalty.",
+    "No new external sources or future submission."
+  ],
+  "fits_completed": 1344,
+  "control_source_sha256": "0b8fc5d7e9dd5d935c19315f34397f51e0a3ef3eebf643355ddc22f7ebd887b7"
+}
