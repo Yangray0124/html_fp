@@ -1,0 +1,9 @@
+{
+  "net_sum_daily_gain_pp": 2.155723629452581,
+  "largest_gain_date": "2026-11-06",
+  "largest_gain_pp": 3.8972982421030498,
+  "win_dates": 21,
+  "loss_dates": 23,
+  "ties": 4,
+  "interpretation": "Largest single-day gain exceeds total net gain. Diagnostic only; no observations removed or parameters changed."
+}
