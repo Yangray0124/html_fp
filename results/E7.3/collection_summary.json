@@ -1,0 +1,93 @@
+{
+  "experiment": "E7.3",
+  "stage": "free news acquisition only; no model training",
+  "collected_at_utc": "2026-11-14T15:13:11+00:00",
+  "sources": [
+    {
+      "fetch_id": "25a88bc70cd8aa289ad5773cfcd0f28a81ac5b2860102218aa4a9f00a7cc6b8d",
+      "source": "cna_finance",
+      "url": "https://feeds.feedburner.com/rsscna/finance",
+      "seen": "2026-11-14T15:13:04+00:00",
+      "status": 200,
+      "error": null,
+      "retry_after": null,
+      "records": 20
+    },
+    {
+      "fetch_id": "e0a46f38114b4ea291dfc1d8fe4c05e252b8ce6ee325aba86ab7aef2229f6199",
+      "source": "cna_technology",
+      "url": "https://feeds.feedburner.com/rsscna/technology",
+      "seen": "2026-11-14T15:13:06+00:00",
+      "status": 200,
+      "error": null,
+      "retry_after": null,
+      "records": 20
+    },
+    {
+      "fetch_id": "a3878ac68a56ed587c1109703e9b69071330b7119f9dbb0b2457cca512bea266",
+      "source": "cna_intworld",
+      "url": "https://feeds.feedburner.com/rsscna/intworld",
+      "seen": "2026-11-14T15:13:08+00:00",
+      "status": 200,
+      "error": null,
+      "retry_after": null,
+      "records": 20
+    },
+    {
+      "fetch_id": "533d9800b65e050cfe915b6e949a9561d174d8b2a1068b2bf7369f54faaaad94",
+      "source": "cna_securities",
+      "url": "https://www.cna.com.tw/list/asc.aspx",
+      "seen": "2026-11-14T15:13:09+00:00",
+      "status": 200,
+      "error": null,
+      "retry_after": null,
+      "records": 20
+    },
+    {
+      "fetch_id": "1a536632b1417fbfc9e575732eb52542a892bd9a17f511be2002b70309316d0b",
+      "source": "cna_tsmc_tag",
+      "url": "https://www.cna.com.tw/tag/21764/",
+      "seen": "2026-11-14T15:13:10+00:00",
+      "status": 200,
+      "error": null,
+      "retry_after": null,
+      "records": 48
+    }
+  ],
+  "historical_probe": [
+    {
+      "source": "gdelt_sep01",
+      "status": 429,
+      "error": "HTTP Error 429: Too Many Requests",
+      "retry_after": null,
+      "fetched_utc": "2026-11-14T15:06:31+00:00"
+    }
+  ],
+  "article_versions": 125,
+  "unique_urls": 123,
+  "direct_stock_articles": 31,
+  "stocks_with_direct_articles": [
+    "2330",
+    "2412",
+    "2454",
+    "3008"
+  ],
+  "published_min": "2026-11-10T00:36:00+00:00",
+  "published_max": "2026-11-14T14:15:35+00:00",
+  "strict_nov13_cutoff_utc": "2026-11-13T00:55:00+00:00",
+  "strict_nov13_eligible_articles": 0,
+  "checks": {
+    "alias_collision_tests": true,
+    "first_seen_preserved": true,
+    "revision_asof_cutoff": true,
+    "late_collection_not_backdated": true
+  },
+  "source_code_sha256": "4112f7c7f7b3791de4cfc82d6d813ef9a7998aa319f3b29739a89135702e906d",
+  "limitations": [
+    "Latest RSS and official news lists are rolling windows, not complete historical archives; TSMC tag sampling overrepresents semiconductors.",
+    "first_seen is local successful-fetch time of this content version. Cannot turn a later collection into a historical pre-open observation.",
+    "GDELT seendate is index time, not verified original publication time; returned titles may be later versions.",
+    "Alias and keyword tagging is heuristic; no sentiment/direction claim, no verified supplier relationships.",
+    "No automatic scheduling was installed; rerun collector to accumulate snapshots. No full articles fetched, no paid API used."
+  ]
+}
