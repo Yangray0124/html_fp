@@ -1,0 +1,10 @@
+{
+  "actuals_identical_across_strategies": true,
+  "strict_training_cutoff": true,
+  "train_growth_50_per_date": true,
+  "independent_AR_and_accuracy": true,
+  "opposite_baseline_identities": true,
+  "model_fits": 144,
+  "validation_dates": 48,
+  "strategy_stockday_rows": 33600
+}
