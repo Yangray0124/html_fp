@@ -1,0 +1,68 @@
+{
+  "experiment": "E7.2",
+  "strategy": "original_D_public_night",
+  "target_date": "2026-11-16",
+  "generated_at_utc": "2026-11-15T18:00:10.996428+00:00",
+  "generated_at_taipei": "2026-11-16T02:00:10.996428+08:00",
+  "status": "pre-open forecast saved; no target outcomes read; not submitted to platform",
+  "train_max_date": "2026-11-13",
+  "train_rows": 83274,
+  "features": 70,
+  "lambda_value": 1.0,
+  "rho_yesterday": 0.1,
+  "rho_night": 1.0,
+  "time_scale_days": 90,
+  "predicted_up": 6,
+  "predicted_down": 44,
+  "prediction_sha256": "f889af8074019d8514dd1d011cab999378eaf3bccc14d5a875f8c147eb98f02b",
+  "prediction_path": "data/live/E7.2_forecast_2026-11-16/prediction_2026-11-16_E7.2_D.csv",
+  "public_target_features": [
+    {
+      "tx_night_return": "-0.00489515266045859",
+      "tx_night_vs_prev_day_close": "-0.0029201076789706626",
+      "tx_night_range": "0.033400878850663694",
+      "tx_night_close_position": "0.5112474437627812",
+      "tx_night_volume_ratio20": "1.2008771460662138",
+      "tx_night_abs_return": "0.00489515266045859",
+      "tx_night_missing": "0.0",
+      "contract": "202611",
+      "night_source_date": "2026-11-16",
+      "day_source_date": "2026-11-13"
+    }
+  ],
+  "actual_night_session_start_taipei": "2026-11-13T15:00:00+08:00",
+  "actual_night_session_end_taipei": "2026-11-14T05:00:00+08:00",
+  "public_download_utc": "2026-11-15T17:58:05.331224+00:00",
+  "official_session_evidence_url": "https://www.taifex.com.tw/cht/3/futDailyMarketReport?commodityId=TX",
+  "source_sha256": {
+    "data/fin_pred_data.zip": "7433b27103107c630e293708a7ca4b7bfcec524e91ea6dc5be3e9b7d885b90e2",
+    "data/1112.zip": "acd2aa11fdde2ea68d18b3799bc27c96e784f644557b14bb4b70c6f8548c7ed4",
+    "data/1113.zip": "b476b28d76926b572fcc517fe5dfb5c58ffda3e5006a22cf64c754db1529a314",
+    "data/live/E7.2/taifex/TX_all.csv": "920d6d28281fe3aa8b07d6b5dfca4056e4d6cc4fffb512c03b9c440d4c49706a",
+    "data/live/E7.2/2026-11-13/TX_20261113.csv": "419c5c1ef1913d6dc9e4bdd4db4d741fc024c109711e603157e5849cdba6391a",
+    "data/live/E7.2_forecast_2026-11-16/TX_20261116.csv": "4f4dd15ebd103e68a61180132bea5dc0c8e2d24d0b59a9e3f4de69ff75590ccb",
+    "data/live/E7.2_forecast_2026-11-16/official_session_page.html": "cc5dca873d206a916c4a983df04cc982b8178801834ea0013b1275eabe81e0ed",
+    "scripts/predict_e7_2_nov16.py": "7f7c330fceffc4560272864495753401a35a6d0eee464ea93c14eedb83d9a0ad",
+    "scripts/predict_e7_1.py": "5dfaf2598bd0af767a139c9a321cbe05600cbd7729df175e6d02abfde32ef028",
+    "experiments/e7_2_public_futures.py": "fa25c73fb582fdf1b68b58d7162dbe1243fa94c0e4492bacde04cce878869aec",
+    "experiments/e7_1_grouped_ridge.py": "f4156400fdbfb043bc18a942936c7506403785c69ba7f22ea6fa41567f3b5617",
+    "experiments/e6_0_daily_online.py": "c621491188692fe44ba3ab1c9ba8890ea0db59f99e8172eec5e4cc1f4f05a27a"
+  },
+  "snapshot_policy": "Use original 1112 historical rows, append Nov13 only from 1113. Ignore historical placeholder/global additions. Keep original D valid-row training policy; no E7.5 complete-date restriction.",
+  "checks": {
+    "frozen_original_D_implementation": true,
+    "original_D_Nov13_reproduced": true,
+    "synthetic_target_feature_invariance": true,
+    "independent_sklearn_solution": true,
+    "strict_stock_and_global_source_date_cutoff": true,
+    "actual_weekend_night_ended_before_download": true,
+    "target_day_session_excluded": true,
+    "preopen_generated_before_0855": true,
+    "50_unique_binary_predictions_template_order": true
+  },
+  "limitations": [
+    "No official Nov16 template supplied; id/date header and row order follow prior user submission and fixed course Top50.",
+    "Teacher indicator/global publication provenance and historical snapshot revision caveats remain; current target public snapshot was actually downloaded before the forecast.",
+    "No Nov16 labels loaded or scored. Platform submission not performed."
+  ]
+}
