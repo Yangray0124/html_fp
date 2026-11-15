@@ -1,0 +1,18 @@
+{
+  "selected_at_utc": "2026-11-15T17:48:17.799796+00:00",
+  "selected_new_strategy": "MarketStock_Ridge",
+  "selected_decomposed_strategy": "MarketStock_Ridge",
+  "validation_end": "2026-10-31",
+  "validation_days": 39,
+  "eligible": [
+    "Market_only",
+    "MarketStock_Ridge",
+    "MarketStock_Huber",
+    "Direct_Huber"
+  ],
+  "rule": "Highest Sep-Oct mean Signed AR among eligible new models; exact tie follows eligibility order. Also freeze best of the two decomposed variants. Controls/ablations reported, not used to retune.",
+  "validation_summary_sha256": "9b27cd48d843dc88af7f1d97ac9e9529dfddbe1bc24f3e064c96a3264369b134",
+  "code_sha256": "47b3126963e8383eb6bde8fd7770d15caddf170c32e0249778f6728622a2d15e",
+  "november_used_for_this_selection": false,
+  "caveat": "November already opened in previous experiments; designs may be influenced by it."
+}

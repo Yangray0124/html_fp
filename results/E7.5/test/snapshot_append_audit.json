@@ -1,0 +1,17 @@
+{
+  "shared_stock_rows_identical": true,
+  "shared_global_rows_identical": true,
+  "ignored_historical_stock_additions": {
+    "2026-09-25": 50,
+    "2026-09-28": 50,
+    "2026-10-09": 50,
+    "2026-10-26": 50
+  },
+  "ignored_historical_global_additions": [
+    "2026-09-25",
+    "2026-09-28",
+    "2026-10-09",
+    "2026-10-26"
+  ],
+  "policy": "Freeze all historical rows from 1112.zip; append only dates after its final stock/global date from 1113.zip."
+}

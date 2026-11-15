@@ -1,0 +1,6 @@
+{
+  "all_21450_stock_predictions_identical": true,
+  "all_summary_values_identical": true,
+  "selection_unchanged": true,
+  "reason": "Only test snapshot append handling changed; validation fully rerun to confirm identical output."
+}

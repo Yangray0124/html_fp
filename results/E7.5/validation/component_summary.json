@@ -1,0 +1,12 @@
+{
+  "days": 39,
+  "market_MAE_pct": 0.6779697740650275,
+  "market_RMSE_pct": 0.8032400187305272,
+  "market_direction_accuracy_pct": 51.28205128205128,
+  "ridge_mean_daily_spearman": 0.1229469332363027,
+  "ridge_valid_spearman_days": 39,
+  "ridge_residual_RMSE_pct": 2.1363189188977185,
+  "huber_mean_daily_spearman": 0.11283800168202784,
+  "huber_valid_spearman_days": 39,
+  "huber_residual_RMSE_pct": 2.1380769011419147
+}
