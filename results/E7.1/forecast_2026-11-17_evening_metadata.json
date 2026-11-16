@@ -1,0 +1,51 @@
+{
+  "experiment": "E7.1",
+  "strategy": "C_lambda1_rho0.1_evening_US_through_Nov13",
+  "target_date": "2026-11-17",
+  "generated_at_taipei": "2026-11-16T21:52:11.462447+08:00",
+  "status": "pre-open evening fallback saved; not submitted; original D not replaced",
+  "train_max_date": "2026-11-16",
+  "train_rows": 83324,
+  "features": 63,
+  "lambda_value": 1,
+  "rho_yesterday": 0.1,
+  "rho_other": 1,
+  "time_scale_days": 90,
+  "predicted_up": 4,
+  "predicted_down": 46,
+  "prediction_path": "data/live/E7.1_forecast_2026-11-17_evening/prediction_2026-11-17_E7.1_C_evening.csv",
+  "prediction_sha256": "f9ab0c0c13ec2ab9a8fed631c39b60ed5690166e2d9d10201c249cdbe9c6dcea",
+  "global_positive_source_dates": {
+    "^IXIC": "2026-11-13",
+    "^GSPC": "2026-11-13",
+    "^VIX": "2026-11-13",
+    "^TWII": "2026-11-16",
+    "^KS11": "2026-11-16"
+  },
+  "source_sha256": {
+    "data/live/E7.2_forecast_2026-11-17/teacher_1116.zip": "42d4db0db1d4a1a9dd850d4cc3c5c6169ebf51414d55fb6d9a9ca26b754c1daf",
+    "data/fin_pred_data.zip": "7433b27103107c630e293708a7ca4b7bfcec524e91ea6dc5be3e9b7d885b90e2",
+    "data/1112.zip": "acd2aa11fdde2ea68d18b3799bc27c96e784f644557b14bb4b70c6f8548c7ed4",
+    "data/1113.zip": "b476b28d76926b572fcc517fe5dfb5c58ffda3e5006a22cf64c754db1529a314",
+    "scripts/forecast_input_snapshots.py": "6d80f3859c1417a9d20695e30af24499c7924cbe2a39f3cba301727a1aa78d6d",
+    "scripts/prepare_e7_2_nov17.py": "1a97e3eeea4d6826f50a88d1a674170bd63d3e65ce417364caa701c97c444d4b",
+    "scripts/predict_e7_1.py": "5dfaf2598bd0af767a139c9a321cbe05600cbd7729df175e6d02abfde32ef028",
+    "experiments/e7_1_grouped_ridge.py": "f4156400fdbfb043bc18a942936c7506403785c69ba7f22ea6fa41567f3b5617",
+    "experiments/e6_0_daily_online.py": "c621491188692fe44ba3ab1c9ba8890ea0db59f99e8172eec5e4cc1f4f05a27a",
+    "scripts/predict_e7_1_nov17_evening.py": "ddeb2fb3bbd615977ad4894d2f6d067c834ce9ad893b8ca866bc385778766044"
+  },
+  "checks": {
+    "fixed_C_parameters_and_features": true,
+    "original_C_Nov13_reproduced": true,
+    "independent_sklearn_solution": true,
+    "target_placeholder_invariance": true,
+    "excluded_US_row_invariance": true,
+    "50_unique_binary_predictions": true,
+    "training_dates_before_target": true
+  },
+  "limitations": [
+    "This is C with conservative evening US cutoff, not exact original morning C input timing and not D.",
+    "US series dated Nov16 in teacher archive lack verified session alignment at evening generation; excluded. Historical source revision/publication caveats persist.",
+    "No Nov17 official template supplied; fixed course ID order used. No platform submission or scheduler. No Nov17 outcomes loaded/scored."
+  ]
+}
