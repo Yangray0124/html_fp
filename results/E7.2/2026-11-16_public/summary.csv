@@ -1,0 +1,4 @@
+strategy,correct,accuracy_pct,AR_pct,predicted_up
+D_original,42,84,4.149202847385777,6
+AlwaysDown,48,96,4.577154380147153,0
+AlwaysUp,2,4,-4.577154380147153,50
