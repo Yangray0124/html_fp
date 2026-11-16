@@ -1,0 +1,3 @@
+strategy,mean_delta_pp,sum_delta_pp,ci95_low_pp,ci95_high_pp,win_days,lose_days,tie_days
+D_calendar,-0.44242152770984156,-0.44242152770984156,,,0,1,0
+D_calendar_monday,-0.36647216062123467,-0.36647216062123467,,,0,1,0
