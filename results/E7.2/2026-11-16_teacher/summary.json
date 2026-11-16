@@ -1,0 +1,42 @@
+{
+  "date": "2026-11-16",
+  "status": "Teacher adjusted-price local score; not a platform submission/status confirmation",
+  "scored_at_utc": "2026-11-16T13:43:00.642009+00:00",
+  "teacher_archive_sha256": "42d4db0db1d4a1a9dd850d4cc3c5c6169ebf51414d55fb6d9a9ca26b754c1daf",
+  "prediction_sha256": "f889af8074019d8514dd1d011cab999378eaf3bccc14d5a875f8c147eb98f02b",
+  "up": 2,
+  "down": 47,
+  "flat": 1,
+  "max_public_vs_teacher_return_difference_pp": 2.3092638912203256e-14,
+  "models": [
+    {
+      "strategy": "D_original",
+      "correct": 42,
+      "accuracy_pct": 84.0,
+      "AR_pct": 4.149202847385779,
+      "predicted_up": 6
+    },
+    {
+      "strategy": "AlwaysDown",
+      "correct": 48,
+      "accuracy_pct": 96.0,
+      "AR_pct": 4.577154380147153,
+      "predicted_up": 0
+    },
+    {
+      "strategy": "AlwaysUp",
+      "correct": 2,
+      "accuracy_pct": 4.0,
+      "AR_pct": -4.577154380147153,
+      "predicted_up": 50
+    },
+    {
+      "strategy": "Teammate",
+      "correct": 19,
+      "accuracy_pct": 38.0,
+      "AR_pct": -0.5176308216593499,
+      "predicted_up": 31
+    }
+  ],
+  "teammate_csv_sha256": "e7516b47d70bf05248f25b1377cd93df310ae6cfcad15509ef73eacb16f0bc3e"
+}

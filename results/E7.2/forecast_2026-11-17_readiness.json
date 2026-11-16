@@ -1,0 +1,27 @@
+{
+  "target_date": "2026-11-17",
+  "status": "teacher data ready; waiting for completed target night; no forecast CSV generated",
+  "prepared_at_utc": "2026-11-16T13:43:08.557353+00:00",
+  "train_max_date": "2026-11-16",
+  "train_rows": 83324,
+  "features": 70,
+  "teacher_archive_sha256": "42d4db0db1d4a1a9dd850d4cc3c5c6169ebf51414d55fb6d9a9ca26b754c1daf",
+  "teacher_snapshot": "data/live/E7.2_forecast_2026-11-17/teacher_1116.zip",
+  "lambda_value": 1,
+  "rho_yesterday": 0.1,
+  "rho_night": 1,
+  "time_scale_days": 90,
+  "snapshot_policy": "Keep frozen 1112 history; append Nov13 from 1113 and Nov16 from frozen 1116 only. Ignore four backfilled historical placeholder/global dates.",
+  "checks": {
+    "common_historical_rows_unchanged": true,
+    "teacher_50_valid_prices_labels": true,
+    "original_D_Nov16_scores_reproduced": true,
+    "target_placeholder_invariance": true,
+    "train_dates_strictly_before_target": true
+  },
+  "limitations": [
+    "Historical teacher/global publication and revision provenance still not fully audited.",
+    "No official Nov17 template supplied: fixed course ID order and date header.",
+    "No scheduler installed and no platform submission performed."
+  ]
+}
