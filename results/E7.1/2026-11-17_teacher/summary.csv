@@ -1,0 +1,3 @@
+strategy,correct,accuracy_pct,AR_pct,predicted_up
+C_evening,28,56.00000000000001,-0.2178512735859372,4
+D_original,30,60.0,-0.15930921504387838,0

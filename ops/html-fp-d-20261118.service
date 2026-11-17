@@ -1,0 +1,14 @@
+[Unit]
+Description=Generate fixed original D forecast for 2026-11-18 (no submission)
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+WorkingDirectory=/work/u4161854/html_fp
+ExecStart=/work/u4161854/html_fp/.venv/bin/python /work/u4161854/html_fp/scripts/run_nov18_D_job.py
+Environment=PYTHONUNBUFFERED=1
+Environment=OPENBLAS_NUM_THREADS=4
+Environment=OMP_NUM_THREADS=4
+Restart=on-failure
+RestartSec=600
+TimeoutStartSec=300

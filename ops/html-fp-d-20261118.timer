@@ -1,0 +1,11 @@
+[Unit]
+Description=Run Nov18 D forecast at 06:30 Asia/Taipei
+
+[Timer]
+OnCalendar=2026-11-18 06:30:00 Asia/Taipei
+AccuracySec=1s
+Persistent=true
+Unit=html-fp-d-20261118.service
+
+[Install]
+WantedBy=timers.target

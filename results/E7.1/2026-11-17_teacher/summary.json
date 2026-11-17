@@ -1,0 +1,29 @@
+{
+  "date": "2026-11-17",
+  "status": "Local teacher adjusted-price confirmation; user reports C submission, exact platform file not verified",
+  "up": 20,
+  "down": 24,
+  "flat": 6,
+  "models": [
+    {
+      "strategy": "C_evening",
+      "correct": 28,
+      "accuracy_pct": 56.00000000000001,
+      "AR_pct": -0.2178512735859372,
+      "predicted_up": 4
+    },
+    {
+      "strategy": "D_original",
+      "correct": 30,
+      "accuracy_pct": 60.0,
+      "AR_pct": -0.15930921504387838,
+      "predicted_up": 0
+    }
+  ],
+  "teacher_sha256": "f12684e11ba0b9301904d5d36a8797da2bf7a1522306b2c0d3bbbf261fe4c574",
+  "forecast_hashes": {
+    "C_evening": "f9ab0c0c13ec2ab9a8fed631c39b60ed5690166e2d9d10201c249cdbe9c6dcea",
+    "D_original": "570fd9a9dfd77508f9bfce45ba0ab994c31a3c218d73062489e31b792855c618"
+  },
+  "max_public_return_difference_pp": 2.223221606811876e-14
+}
