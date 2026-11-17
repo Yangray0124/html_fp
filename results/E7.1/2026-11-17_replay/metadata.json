@@ -1,0 +1,65 @@
+{
+  "experiment": "E7.1",
+  "target_date": "2026-11-17",
+  "generated_at_utc": "2026-11-17T08:24:56.389022+00:00",
+  "status": "Post-close replay; Nov17 already opened; no tuning or platform submission",
+  "features": 63,
+  "lambda_value": 1,
+  "rho_yesterday": 0.1,
+  "time_scale_days": 90,
+  "train_max_date": "2026-11-16",
+  "train_rows": 83324,
+  "US_source_policy": "Use frozen teacher Nov16 global row, same inputs as saved morning D; unlike evening C no additional Nov13 US cap",
+  "predicted_up": 2,
+  "prediction_sha256": "ececfa004668256f2a630bffc63cf4982c776b4c8ca668c244c548e9a97e1bcf",
+  "prediction_path": "data/live/E7.1_replay_2026-11-17/prediction_2026-11-17_C_original_RETROSPECTIVE.csv",
+  "models": [
+    {
+      "strategy": "C_original_replay",
+      "predicted_up": 2,
+      "correct": 28,
+      "accuracy_pct": 56.00000000000001,
+      "AR_pct": -0.22108527681993947
+    },
+    {
+      "strategy": "C_evening_user_reported",
+      "predicted_up": 4,
+      "correct": 28,
+      "accuracy_pct": 56.00000000000001,
+      "AR_pct": -0.2178512735859362
+    },
+    {
+      "strategy": "D_original",
+      "predicted_up": 0,
+      "correct": 30,
+      "accuracy_pct": 60.0,
+      "AR_pct": -0.15930921504387782
+    }
+  ],
+  "checks": {
+    "earlier_C_morning_diagnostic_reproduced": true,
+    "independent_sklearn_solution": true,
+    "target_placeholder_invariance": true,
+    "training_dates_before_target": true,
+    "original_saved_forecasts_unchanged": true
+  },
+  "source_sha256": {
+    "data/live/E7.2_forecast_2026-11-17/teacher_1116.zip": "42d4db0db1d4a1a9dd850d4cc3c5c6169ebf51414d55fb6d9a9ca26b754c1daf",
+    "data/live/score_2026-11-17_public/scored_50stocks.csv": "14f1e936dbf907f5c933d2a759e09587825912d31967e58cf761cb96015c2606",
+    "data/live/E7.2_diagnostic_2026-11-17/stock_comparison.csv": "eb7550c43ac63fc2087ba43ea7c434e0f9d5b7f526a767fbdce3bde638546835",
+    "scripts/replay_e7_1_nov17.py": "2e8b83ad0c7ce09147f3836f4b2d0bcfe1e064a781dccfbcf32df30263ee4603",
+    "scripts/predict_e7_1.py": "5dfaf2598bd0af767a139c9a321cbe05600cbd7729df175e6d02abfde32ef028",
+    "scripts/forecast_input_snapshots.py": "6d80f3859c1417a9d20695e30af24499c7924cbe2a39f3cba301727a1aa78d6d",
+    "scripts/prepare_e7_2_nov17.py": "1a97e3eeea4d6826f50a88d1a674170bd63d3e65ce417364caa701c97c444d4b",
+    "experiments/e7_1_grouped_ridge.py": "f4156400fdbfb043bc18a942936c7506403785c69ba7f22ea6fa41567f3b5617",
+    "experiments/e6_0_daily_online.py": "c621491188692fe44ba3ab1c9ba8890ea0db59f99e8172eec5e4cc1f4f05a27a",
+    "data/fin_pred_data.zip": "7433b27103107c630e293708a7ca4b7bfcec524e91ea6dc5be3e9b7d885b90e2",
+    "data/1112.zip": "acd2aa11fdde2ea68d18b3799bc27c96e784f644557b14bb4b70c6f8548c7ed4",
+    "data/1113.zip": "b476b28d76926b572fcc517fe5dfb5c58ffda3e5006a22cf64c754db1529a314"
+  },
+  "limitations": [
+    "Public unadjusted-price score remains provisional until teacher Nov17 prices.",
+    "Original C source dates are conservative but teacher publication/session alignment and revision provenance remain incompletely audited.",
+    "Not a new pre-open forecast, and not the user-reported submitted evening C."
+  ]
+}
