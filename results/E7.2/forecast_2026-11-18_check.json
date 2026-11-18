@@ -1,0 +1,76 @@
+{
+  "checked_at_utc": "2026-11-18T00:35:10.272143+00:00",
+  "target_date": "2026-11-18",
+  "D_generated_at_taipei": "2026-11-18T06:30:28.624592+08:00",
+  "prediction_sha256": "e401522b97c98a90ceab5a8d7d654994d04463a22b16689324c21eab6d4f533d",
+  "D_up": 12,
+  "C_up": 21,
+  "changed_stocks": 9,
+  "latest_US_closes": [
+    {
+      "series": "nasdaq",
+      "symbol": "^IXIC",
+      "previous_date": "2026-11-16",
+      "latest_date": "2026-11-17",
+      "previous_close": 24509.759765625,
+      "latest_close": 24328.3828125,
+      "change_pct": -0.7400193019410195
+    },
+    {
+      "series": "sp500",
+      "symbol": "^GSPC",
+      "previous_date": "2026-11-16",
+      "latest_date": "2026-11-17",
+      "previous_close": 7416.58984375,
+      "latest_close": 7340.52978515625,
+      "change_pct": -1.0255395026037006
+    },
+    {
+      "series": "vix",
+      "symbol": "^VIX",
+      "previous_date": "2026-11-16",
+      "latest_date": "2026-11-17",
+      "previous_close": 22.90999984741211,
+      "latest_close": 25.459999084472656,
+      "change_pct": 11.130507437993685
+    }
+  ],
+  "US_inputs_actually_used": {
+    "g_nasdaq_change": -0.0249246101523181,
+    "g_sp500_change": -0.0191862484906013,
+    "g_vix_change": 0.0362694710161068,
+    "g_vix_level": 20.0,
+    "g_taiex_change": -0.0230986097812161,
+    "g_kospi_change": -0.0258837407178217,
+    "g_txoi_change": 0.5591787439613527
+  },
+  "alignment_findings": [
+    "Teacher Nov17 NASDAQ and SP500 levels match public US Nov16 closes to rounding, so original D uses one extra session lag relative to current morning public close.",
+    "Teacher Nov17 VIX=20 equals Cboe Nov16 OPEN; Nov16 CLOSE is22.91. This numerical match does not prove a general mapping for all historical rows.",
+    "Cboe CSV fetched in this check ends Nov16; Nov17 VIX25.46 is from date-verified Yahoo daily data.",
+    "No direct substitution of new US quotes into the frozen model; first reconcile historical field definitions before any new model variant."
+  ],
+  "scheduler_cleanup": {
+    "disable_timer": {
+      "returncode": 0,
+      "stderr": "Removed \"/home/u4161854/.config/systemd/user/timers.target.wants/html-fp-d-20261118.timer\".\n"
+    },
+    "restore_linger": {
+      "returncode": 0,
+      "stderr": ""
+    }
+  },
+  "checks": {
+    "all_D_source_hashes_verified": true,
+    "prediction_hash_verified": true,
+    "50_unique_binary_predictions": true,
+    "US_quote_dates_verified": true,
+    "no_forecast_overwrite": true
+  },
+  "quote_source_sha256": {
+    "data/live/E7.2_forecast_2026-11-18/us_check/nasdaq.json": "e1fd5e4eabc9196a7fc3f4a6224ce492b86698e0b94f2da5845de4a6400903f1",
+    "data/live/E7.2_forecast_2026-11-18/us_check/sp500.json": "13be1232cd10673c5d6d2bd717d9fed66a170da0ef679b2d2a7b07e3433f3201",
+    "data/live/E7.2_forecast_2026-11-18/us_check/vix.json": "daa8416bda73207aab9a6e8d134b274fe06d4f21505bd4053161fdc5ac5fa3ae",
+    "data/live/E7.2_forecast_2026-11-18/us_check/cboe_vix.csv": "311c6cf4c34f712b60c3604747652aa47df0ba25058d35651ac1cf8d93bf5119"
+  }
+}
