@@ -1,0 +1,38 @@
+{
+  "checks": [
+    {
+      "id": "1303",
+      "name": "南亞",
+      "open": 278.0,
+      "close": 253.5,
+      "matched": true
+    },
+    {
+      "id": "2884",
+      "name": "玉山金",
+      "open": 46.20000076293945,
+      "close": 42.150001525878906,
+      "matched": true
+    },
+    {
+      "id": "3008",
+      "name": "大立光",
+      "open": 4820.0,
+      "close": 4410.0,
+      "matched": true
+    },
+    {
+      "id": "2327",
+      "name": "國巨*",
+      "open": 375.0,
+      "close": 352.0,
+      "matched": true
+    }
+  ],
+  "source_sha256": {
+    "data/live/score_2026-11-18_public/yahoo_1303.json": "d51d3ca31d378be67745b181a8c0eaa5dd733b1dedab325760e4f90c8515455f",
+    "data/live/score_2026-11-18_public/yahoo_2884.json": "a9b9d1c18d016bbb21968b5842d63f612226f3e77cccc344ea3af99ea30deb84",
+    "data/live/score_2026-11-18_public/yahoo_3008.json": "9ee5c1da0b1c62f95454819606fb7ef41f05002cba46cf551f1cc43ce8a68fbc",
+    "data/live/score_2026-11-18_public/yahoo_2327.json": "8c965c76f7304cbc7b2264bb7e1614004b4c18e0a591ab3070a7a5703fa5fd82"
+  }
+}

@@ -1,0 +1,110 @@
+{
+  "date": "2026-11-18",
+  "status": "Provisional official MIS regular-close scoring; teacher target prices still placeholders",
+  "scored_at_utc": "2026-11-18T05:54:35.447712+00:00",
+  "chosen": "User said using updated D (22 UP); platform receipt/exact upload not independently verified",
+  "up": 16,
+  "down": 31,
+  "flat": 3,
+  "models": [
+    {
+      "strategy": "D_US2_selected",
+      "predicted_up": 22,
+      "correct": 28,
+      "accuracy_pct": 56.00000000000001,
+      "AR_pct": 0.33909378675437024,
+      "TP": 8,
+      "FP": 14,
+      "FN": 8,
+      "TN": 20
+    },
+    {
+      "strategy": "C_evening_old",
+      "predicted_up": 21,
+      "correct": 27,
+      "accuracy_pct": 54.0,
+      "AR_pct": 0.11673150764340978,
+      "TP": 7,
+      "FP": 14,
+      "FN": 9,
+      "TN": 20
+    },
+    {
+      "strategy": "C_US2_updated",
+      "predicted_up": 25,
+      "correct": 27,
+      "accuracy_pct": 54.0,
+      "AR_pct": 0.03709371572205729,
+      "TP": 9,
+      "FP": 16,
+      "FN": 7,
+      "TN": 18
+    },
+    {
+      "strategy": "D_original_old",
+      "predicted_up": 12,
+      "correct": 30,
+      "accuracy_pct": 60.0,
+      "AR_pct": 0.6010956123321542,
+      "TP": 4,
+      "FP": 8,
+      "FN": 12,
+      "TN": 26
+    },
+    {
+      "strategy": "AlwaysDown",
+      "predicted_up": 0,
+      "correct": 34,
+      "accuracy_pct": 68.0,
+      "AR_pct": 1.376778763644363,
+      "TP": 0,
+      "FP": 0,
+      "FN": 16,
+      "TN": 34
+    },
+    {
+      "strategy": "AlwaysUp",
+      "predicted_up": 50,
+      "correct": 16,
+      "accuracy_pct": 32.0,
+      "AR_pct": -1.376778763644363,
+      "TP": 16,
+      "FP": 34,
+      "FN": 0,
+      "TN": 0
+    }
+  ],
+  "D_minus_C_evening_AR_pp": 0.2223622791109605,
+  "forecast_hashes": {
+    "D_US2_selected": "d2719af4a9456f429e5df987321c8b4dd7ff2528f68dd81d958ff930a1f75634",
+    "C_evening_old": "7e1759b74ce04e4aa05fab1b8fab68a89c313f272f4d8d39d52a4f9af612125c",
+    "C_US2_updated": "2b837b75bb449183db8ea0280b163e90a9fe8576e488e6220b2c8e4030194e2f",
+    "D_original_old": "e401522b97c98a90ceab5a8d7d654994d04463a22b16689324c21eab6d4f533d"
+  },
+  "teacher_zip_sha256": "eec243005618276de7e99f0231aa8140d0a73a2237a31ff295424a6189eefb0a",
+  "public_source_url": "https://mis.twse.com.tw/stock/api/getStockInfo.jsp?ex_ch=tse_2330.tw%7Ctse_2317.tw%7Ctse_2454.tw%7Ctse_2308.tw%7Ctse_2881.tw%7Ctse_2882.tw%7Ctse_2382.tw%7Ctse_2412.tw%7Ctse_2891.tw%7Ctse_3711.tw%7Ctse_2886.tw%7Ctse_2303.tw%7Ctse_6669.tw%7Ctse_5871.tw%7Ctse_2884.tw%7Ctse_2357.tw%7Ctse_2345.tw%7Ctse_1216.tw%7Ctse_2885.tw%7Ctse_2603.tw%7Ctse_3045.tw%7Ctse_2892.tw%7Ctse_2880.tw%7Ctse_6505.tw%7Ctse_5880.tw%7Ctse_3231.tw%7Ctse_3017.tw%7Ctse_2383.tw%7Ctse_2207.tw%7Ctse_2327.tw%7Ctse_4904.tw%7Ctse_2002.tw%7Ctse_3008.tw%7Ctse_2890.tw%7Ctse_2883.tw%7Ctse_1303.tw%7Ctse_2301.tw%7Ctse_2395.tw%7Ctse_3034.tw%7Ctse_2379.tw%7Cotc_8069.tw%7Ctse_2887.tw%7Ctse_2912.tw%7Ctse_3661.tw%7Ctse_2059.tw%7Ctse_3653.tw%7Ctse_1301.tw%7Ctse_2615.tw%7Cotc_3293.tw%7Ctse_2609.tw&json=1&delay=0",
+  "rejected_sources": {
+    "TWSE": "20261118 stat OK but daily stock table empty",
+    "TPEx": "latest response still1151117"
+  },
+  "source_sha256": {
+    "data/live/score_2026-11-18_public/mis.json": "e8d5dd180989340cfe62f9403fdd6fe5448f1a684f385236d6e3387fd7f55eed",
+    "data/live/score_2026-11-18_public/yahoo_8069.json": "d334c5b78e8933d741d654734a13af9a0197aa6fee12233a41a458fc819c97c8",
+    "data/live/score_2026-11-18_public/yahoo_3293.json": "60ecd18f0af026c759aa69e3cdb9f87cce10434094823bb09d9ce8c6363e4305",
+    "data/live/score_2026-11-18_public/twse.json": "0d53694640cbffc8d8db9a0c568626d7c860dfb5669360744f3b0303355979d7",
+    "data/live/score_2026-11-18_public/tpex.json": "aa80582e355dfd8f3ebdefac7253227e659b17e76bd87bc2c948307841980e04",
+    "scripts/evaluate_nov18_public.py": "7ce10a5ca3301cb6202ad6ac4415b18e6a03fba46a697d75f394d4211b1ac6c1"
+  },
+  "checks": {
+    "all_frozen_prediction_hashes_verified": true,
+    "all_50_source_dates_and_regular_1330_trade_verified": true,
+    "all_50_positive_finite_open_close": true,
+    "OTC_yahoo_crosscheck": true,
+    "independent_AR_recalculation_all_versions": true
+  },
+  "limitations": [
+    "Unadjusted public prices, await teacher valid adjusted-price data and platform score.",
+    "No target-day labels used for new training or model changes; Nov18 now opened.",
+    "Regular-session z/trade.z only; after-hours oz is not used."
+  ]
+}
