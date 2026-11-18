@@ -1,0 +1,63 @@
+{
+  "experiment": "E7.7",
+  "strategy": "D_US2_aligned",
+  "target_date": "2026-11-18",
+  "generated_at_taipei": "2026-11-18T08:38:22.645934+08:00",
+  "status": "pre-open separate input-alignment variant; not submitted",
+  "teacher_archive_captured_at_taipei": "2026-11-18T08:37:39.336782+08:00",
+  "user_reported_update_time": "05:00 Taipei, not independently verified as original archive publication timestamp",
+  "train_max_date": "2026-11-17",
+  "train_rows": 83374,
+  "features": 70,
+  "lambda_value": 1,
+  "rho_yesterday": 0.1,
+  "rho_night": 1,
+  "time_scale_days": 90,
+  "changed_features": [
+    "g_nasdaq_change",
+    "g_sp500_change"
+  ],
+  "alignment_rule": "NASDAQ/SP500 allow same teacher row date <= target for both training and prediction; other global fields retain original strictly earlier date rule; target stock placeholders excluded",
+  "predicted_up": 22,
+  "predicted_down": 28,
+  "prediction_path": "data/live/E7.7_forecast_2026-11-18/prediction_2026-11-18_E7.7_D_US2_aligned.csv",
+  "prediction_sha256": "d2719af4a9456f429e5df987321c8b4dd7ff2528f68dd81d958ff930a1f75634",
+  "US2_target_features": {
+    "g_nasdaq_change": -0.007400113921464335,
+    "g_sp500_change": -0.010255395026037006
+  },
+  "original_D_sha256": "e401522b97c98a90ceab5a8d7d654994d04463a22b16689324c21eab6d4f533d",
+  "checks": {
+    "all_historical_common_rows_unchanged": true,
+    "target_stock_rows_all_invalid_placeholders": true,
+    "US2_levels_match_public_US_Nov17_close": true,
+    "original_D_scores_reproduced": true,
+    "only_two_features_changed_train_and_target": true,
+    "prefix_and_future_US_invariance": true,
+    "target_stock_placeholder_invariance": true,
+    "independent_sklearn_solution": true,
+    "preopen_before_0855": true
+  },
+  "source_sha256": {
+    "data/live/E7.7_forecast_2026-11-18/teacher_1118.zip": "eec243005618276de7e99f0231aa8140d0a73a2237a31ff295424a6189eefb0a",
+    "data/live/E7.2_forecast_2026-11-18/teacher_1117.zip": "f12684e11ba0b9301904d5d36a8797da2bf7a1522306b2c0d3bbbf261fe4c574",
+    "scripts/predict_nov18_D_us2_aligned.py": "9ed792a451332060e8bdf10b15a0c8231b6eef4ce41be49b16b3db971a681767",
+    "scripts/forecast_nov18.py": "9557d2cbe6c8fc9f831d572c24962ea0ed637e7f22e061f427c66a7f5896fd11",
+    "scripts/predict_e7_1.py": "5dfaf2598bd0af767a139c9a321cbe05600cbd7729df175e6d02abfde32ef028",
+    "experiments/e7_1_grouped_ridge.py": "f4156400fdbfb043bc18a942936c7506403785c69ba7f22ea6fa41567f3b5617",
+    "experiments/e7_2_public_futures.py": "fa25c73fb582fdf1b68b58d7162dbe1243fa94c0e4492bacde04cce878869aec",
+    "experiments/e6_0_daily_online.py": "c621491188692fe44ba3ab1c9ba8890ea0db59f99e8172eec5e4cc1f4f05a27a",
+    "data/live/E7.2_forecast_2026-11-18/us_check/nasdaq.json": "e1fd5e4eabc9196a7fc3f4a6224ce492b86698e0b94f2da5845de4a6400903f1",
+    "data/live/E7.2_forecast_2026-11-18/us_check/sp500.json": "13be1232cd10673c5d6d2bd717d9fed66a170da0ef679b2d2a7b07e3433f3201",
+    "data/live/E7.2_forecast_2026-11-17/TX_20261116_20261117T003504194858Z.csv": "9519ded615477bf584124e89e0ece5b8b3a9d73d209a7a0152d3685dc6a85df9",
+    "data/live/E7.2_forecast_2026-11-17/TX_20261117_20261117T003504596398Z.csv": "071c54e85e7f096bf4d3eb0d1568c58ed5b2ca1b1d62ea8c0dab721f7469f1eb",
+    "data/live/E7.2_forecast_2026-11-18/TX_20261117_20261117T223027278281Z.csv": "6cadb553111b9ee5bbbfe2e1ed8dda0aa8ecbacda6026554c12d7479a81ce045",
+    "data/live/E7.2_forecast_2026-11-18/TX_20261118_20261117T223027675352Z.csv": "422a8e2a00281b2620f7c173c1b63f3dc3a06825521a85e625c76f4ba319a4ac"
+  },
+  "limitations": [
+    "New alignment variant not yet evaluated on full historical validation/test; no claim of improved performance.",
+    "Same-date US2 historical alignment follows teacher convention confirmed on recent records, not a full historical publication/revision audit.",
+    "VIX unchanged because field definition differs from published close; other target global placeholders never used.",
+    "No Nov18 outcomes used, no platform submission, prior C/D files unchanged. No official Nov18 template supplied."
+  ]
+}

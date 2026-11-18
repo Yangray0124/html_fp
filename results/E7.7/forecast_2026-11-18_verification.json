@@ -1,0 +1,27 @@
+{
+  "verified_at_taipei": "2026-11-18T08:40:44.311793+08:00",
+  "versions": [
+    {
+      "version": "C",
+      "sha256": "2b837b75bb449183db8ea0280b163e90a9fe8576e488e6220b2c8e4030194e2f",
+      "up": 25,
+      "down": 25,
+      "generated_at_taipei": "2026-11-18T08:39:24.596059+08:00"
+    },
+    {
+      "version": "D",
+      "sha256": "d2719af4a9456f429e5df987321c8b4dd7ff2528f68dd81d958ff930a1f75634",
+      "up": 22,
+      "down": 28,
+      "generated_at_taipei": "2026-11-18T08:38:22.645934+08:00"
+    }
+  ],
+  "checks": [
+    "exact_headers",
+    "50_unique_fixed_order",
+    "binary_values",
+    "prediction_hashes",
+    "input_hashes",
+    "generated_before_0900"
+  ]
+}
