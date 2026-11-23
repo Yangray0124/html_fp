@@ -1,0 +1,163 @@
+{
+  "experiment": "E7.7 fixed-setting retrospective extension",
+  "date": "2026-11-23",
+  "generated_at_taipei": "2026-11-23T16:45:49.257600+08:00",
+  "status": "Post-outcome retrospective evaluation; not a pre-open submission",
+  "train_rows": 83524,
+  "train_max_date": "2026-11-20",
+  "features": {
+    "C": 63,
+    "D": 70
+  },
+  "parameters": {
+    "lambda": 1,
+    "rho_yesterday": 0.1,
+    "rho_other_and_night": 1,
+    "time_weight_scale_days": 90
+  },
+  "actual": {
+    "up": 30,
+    "down": 17,
+    "flat": 3,
+    "mean_return_pct": 2.525166680118623
+  },
+  "models": [
+    {
+      "strategy": "C_US2_aligned",
+      "predicted_up": 34,
+      "correct": 32,
+      "accuracy_pct": 64.0,
+      "AR_pct": 2.7454221974782422,
+      "TP": 23,
+      "FP": 11,
+      "FN": 7,
+      "TN": 9
+    },
+    {
+      "strategy": "D_US2_aligned",
+      "predicted_up": 49,
+      "correct": 31,
+      "accuracy_pct": 62.0,
+      "AR_pct": 2.525166680118623,
+      "TP": 30,
+      "FP": 19,
+      "FN": 0,
+      "TN": 1
+    },
+    {
+      "strategy": "C_legacy",
+      "predicted_up": 8,
+      "correct": 28,
+      "accuracy_pct": 56.00000000000001,
+      "AR_pct": 0.8940866796715793,
+      "TP": 8,
+      "FP": 0,
+      "FN": 22,
+      "TN": 20
+    },
+    {
+      "strategy": "D_legacy",
+      "predicted_up": 39,
+      "correct": 31,
+      "accuracy_pct": 62.0,
+      "AR_pct": 2.611063209938639,
+      "TP": 25,
+      "FP": 14,
+      "FN": 5,
+      "TN": 6
+    },
+    {
+      "strategy": "AlwaysUp",
+      "predicted_up": 50,
+      "correct": 30,
+      "accuracy_pct": 60.0,
+      "AR_pct": 2.525166680118623,
+      "TP": 30,
+      "FP": 20,
+      "FN": 0,
+      "TN": 0
+    },
+    {
+      "strategy": "AlwaysDown",
+      "predicted_up": 0,
+      "correct": 20,
+      "accuracy_pct": 40.0,
+      "AR_pct": -2.525166680118623,
+      "TP": 0,
+      "FP": 0,
+      "FN": 30,
+      "TN": 20
+    }
+  ],
+  "max_teacher_public_return_difference_pp": 3.2862601528904634e-14,
+  "night_target": [
+    {
+      "date": "2026-11-23",
+      "night_source_date": "2026-11-23 00:00:00",
+      "contract": "202612",
+      "day_source_date": "2026-11-20 00:00:00",
+      "night_end_bound": "2026-11-23 05:00:00",
+      "tx_night_return": "-0.05631138191024676",
+      "tx_night_vs_prev_day_close": "-0.054522648083623726",
+      "tx_night_range": "0.0744790362518432",
+      "tx_night_close_position": "0.07471049682480388",
+      "tx_night_volume_ratio20": "1.5638459343361804",
+      "tx_night_abs_return": "0.05631138191024676",
+      "tx_night_missing": "0.0"
+    }
+  ],
+  "US2_target_features": {
+    "g_nasdaq_change": -0.05282709601959734,
+    "g_sp500_change": -0.03699083430297834
+  },
+  "checks": {
+    "Nov18_recorded_E7_7_C_D_scores_reproduced": true,
+    "target_placeholder_invariance": true,
+    "unavailable_target_global_and_future_US_invariance": true,
+    "target_day_futures_excluded_and_mutation_invariant": true,
+    "independent_sklearn_all_four": true,
+    "training_strictly_before_target": true,
+    "US2_matches_US_Nov20_close": true
+  },
+  "source_sha256": {
+    "data/fin_pred_data.zip": "7433b27103107c630e293708a7ca4b7bfcec524e91ea6dc5be3e9b7d885b90e2",
+    "data/1112.zip": "acd2aa11fdde2ea68d18b3799bc27c96e784f644557b14bb4b70c6f8548c7ed4",
+    "data/1113.zip": "b476b28d76926b572fcc517fe5dfb5c58ffda3e5006a22cf64c754db1529a314",
+    "data/live/E7.2_forecast_2026-11-17/teacher_1116.zip": "42d4db0db1d4a1a9dd850d4cc3c5c6169ebf51414d55fb6d9a9ca26b754c1daf",
+    "data/live/E7.2/2026-11-13/TX_20261113.csv": "419c5c1ef1913d6dc9e4bdd4db4d741fc024c109711e603157e5849cdba6391a",
+    "data/live/E7.2_forecast_2026-11-16/TX_20261116.csv": "4f4dd15ebd103e68a61180132bea5dc0c8e2d24d0b59a9e3f4de69ff75590ccb",
+    "scripts/prepare_e7_2_nov17.py": "1a97e3eeea4d6826f50a88d1a674170bd63d3e65ce417364caa701c97c444d4b",
+    "scripts/forecast_input_snapshots.py": "6d80f3859c1417a9d20695e30af24499c7924cbe2a39f3cba301727a1aa78d6d",
+    "scripts/predict_e7_1.py": "5dfaf2598bd0af767a139c9a321cbe05600cbd7729df175e6d02abfde32ef028",
+    "scripts/collect_taifex_tx.py": "cedbfd55ee28a9ebba366254549c8735b2886b62b674b7e124094afa3e9c09c1",
+    "experiments/e6_0_daily_online.py": "c621491188692fe44ba3ab1c9ba8890ea0db59f99e8172eec5e4cc1f4f05a27a",
+    "experiments/e7_1_grouped_ridge.py": "f4156400fdbfb043bc18a942936c7506403785c69ba7f22ea6fa41567f3b5617",
+    "experiments/e7_2_public_futures.py": "fa25c73fb582fdf1b68b58d7162dbe1243fa94c0e4492bacde04cce878869aec",
+    "docs/TOP50_COMPANIES_TAIEX.md": "e675f93d95300e7a75708387b68befbce07ad68ed59256633ada9023843453a8",
+    "data/live/E7.2_forecast_2026-11-18/teacher_1117.zip": "f12684e11ba0b9301904d5d36a8797da2bf7a1522306b2c0d3bbbf261fe4c574",
+    "data/live/E7.2/taifex/TX_all.csv": "920d6d28281fe3aa8b07d6b5dfca4056e4d6cc4fffb512c03b9c440d4c49706a",
+    "scripts/forecast_nov18.py": "9557d2cbe6c8fc9f831d572c24962ea0ed637e7f22e061f427c66a7f5896fd11",
+    "data/live/E7.2_forecast_2026-11-17/TX_20261116_20261117T003504194858Z.csv": "9519ded615477bf584124e89e0ece5b8b3a9d73d209a7a0152d3685dc6a85df9",
+    "data/live/E7.2_forecast_2026-11-17/TX_20261117_20261117T003504596398Z.csv": "071c54e85e7f096bf4d3eb0d1568c58ed5b2ca1b1d62ea8c0dab721f7469f1eb",
+    "data/live/E7.2_forecast_2026-11-18/TX_20261117_20261117T223027278281Z.csv": "6cadb553111b9ee5bbbfe2e1ed8dda0aa8ecbacda6026554c12d7479a81ce045",
+    "data/live/E7.2_forecast_2026-11-18/TX_20261118_20261117T223027675352Z.csv": "422a8e2a00281b2620f7c173c1b63f3dc3a06825521a85e625c76f4ba319a4ac",
+    "data/live/E7.7_replay_2026-11-23/teacher_1123.zip": "74aaf89efe8d2163d5f554d7d326be1dda8791aa8573c5d9eafebd7eebd530eb",
+    "data/live/E7.7_replay_2026-11-23/TX_20261118_20261123.csv": "643c1336185e6f3b4b04eebae013c9f22dcd5e4c733f87989ad1f41ac151ca28",
+    "data/live/E7.7_replay_2026-11-23/nasdaq.json": "b9554ab95dca0db95590a6a914696661eace9765ada6ebc57f8f3c3b2ca67b25",
+    "data/live/E7.7_replay_2026-11-23/sp500.json": "a0becf4a0aef75a4b80d02d25dd3234aeeda7e6a104f9f8192b33ef9b8deec5e",
+    "scripts/replay_nov23_C_D.py": "de87b602e569266a7361402b58785738714b3090571052e20552dc0ddcbafb23",
+    "scripts/predict_nov18_D_us2_aligned.py": "9ed792a451332060e8bdf10b15a0c8231b6eef4ce41be49b16b3db971a681767"
+  },
+  "prediction_sha256": {
+    "retrospective_prediction_2026-11-23_D_US2_aligned.csv": "e902585655e791e583a1df05a5110505a913a7b015b002c88cd809c65450a68f",
+    "retrospective_prediction_2026-11-23_C_US2_aligned.csv": "b937528231c0827e5c622e9754f734f882995d4c8f9d42666322927ff156787b",
+    "retrospective_prediction_2026-11-23_C_legacy.csv": "c0c0e4499f279862b032ebbceee33fb412c8fb299c20acaf177b2b69a99a5afe",
+    "retrospective_prediction_2026-11-23_D_legacy.csv": "7ce0e10f53f09763d40ad4da2043b26bbecbff23348d3922fc83606e7cd58f67"
+  },
+  "limitations": [
+    "Nov23 answers were already inspected before this fixed-setting replay; no pristine test or real-time submission claim.",
+    "Downloaded teacher and futures snapshots are post-close; historical release/revision provenance is not fully audited.",
+    "Target US2 values match US Nov20 closes; other global features strictly use earlier teacher dates, retaining legacy VIX semantics.",
+    "No hyperparameter tuning or strategy selection based on this date. Legacy controls are original morning C/D, not evening C with an extra US cutoff."
+  ]
+}
