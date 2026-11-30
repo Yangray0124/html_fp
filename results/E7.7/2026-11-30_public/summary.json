@@ -1,0 +1,30 @@
+{
+  "date": "2026-11-30",
+  "basis": "Official MIS regular closes, public-price provisional score; teacher prices pending",
+  "daily_reports_crosschecked": 48,
+  "forecast_hashes": {
+    "D": "d94b5ad296b094d7aa3e8dcf1a6a24b90b407a8ef6af3dbfa9bd9ba807c02c1b",
+    "C": "27d14e5f34c801608fb9777cc45d110068ebada6f7ae7677bebba4518146c2a2"
+  },
+  "up": 26,
+  "down": 22,
+  "flat": 2,
+  "models": {
+    "D": {
+      "correct": 25,
+      "ar_pct": -0.45325086710374585
+    },
+    "C": {
+      "correct": 24,
+      "ar_pct": -0.47220821307531
+    },
+    "AlwaysDown": {
+      "correct": 24,
+      "ar_pct": -0.46526287911575803
+    },
+    "AlwaysUp": {
+      "correct": 26,
+      "ar_pct": 0.46526287911575803
+    }
+  }
+}
