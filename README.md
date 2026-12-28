@@ -1,33 +1,41 @@
 # 台股盤中漲跌預測｜NTU ML 2026
 
-每天台灣時間 09:00 前，預測指定的 50 支台股當天收盤價是否高於開盤價。預測上漲填 `1`，其餘填 `0`。每日分數（AR）是 50 支股票的平均計分報酬。猜對方向得漲跌幅的絕對值，猜錯扣同樣的幅度，平盤計零分。
+每天台灣時間 09:00 前，預測指定的 50 支台股當天收盤價是否高於開盤價。預測上漲填 `1`，其餘填 `0`。猜對得盤中漲跌幅的絕對值，猜錯扣同樣的幅度，平盤計零分。每日分數（AR）取 50 支股票的平均。
 
-## 歷史實驗
+## 逐日預測與夜盤實驗（E6～E7.7）
 
-**E4.0 是目前的回測基準。** 它用 14 項個股、法人與市場特徵預測盤中報酬，預測值大於零就填 `1`。E5.0 沿用相同特徵，改做漲跌分類，讓漲跌幅較大的樣本在訓練時占更高權重。
+[E6.0](docs/E6_0_DAILY_ONLINE.md) 每天用截至前一交易日的資料重新訓練。後續的 [模型 C](docs/E7_1_GROUPED_RIDGE.md) 採用 63 項特徵做分組嶺迴歸，給近期樣本較高權重。[模型 D](docs/E7_2_FREE_PUBLIC_FUTURES.md) 再加入 7 項台指期夜盤特徵。
 
-| 方法 | 七段平均 AR | 勝過全填 0 的段數 |
-| --- | ---: | ---: |
-| 全填 `0` | +0.0425% | — |
-| [E4.0 · Huber-LightGBM 回歸](docs/E4_0_RETURN_REGRESSION.md) | **+0.0785%** | **6/7** |
-| [E5.0 · 報酬加權分類，權重上限取訓練集第 99 百分位](docs/E5_0_RETURN_WEIGHTED_CLASSIFICATION.md) | +0.0674% | 5/7 |
+2026/09/01～11/12 共 48 個開發日。E7.2 的 C、D 採用相同的美股資料截止規則。
 
-2023 年 1 月至 2026 年 5 月分成七段，每段只用更早的資料訓練，再將七段分數等權平均。這些期間已用於模型開發。[逐段結果](results/E5.0/period_AR_percent.csv) · [彙總數據](results/E5.0/summary.csv)
+| 方法 | 平均每日 AR | 方向正確率 | 正分天數 |
+| --- | ---: | ---: | ---: |
+| E6.0 混合特徵嶺迴歸 | +0.2700% | 54.00% | 27/48 |
+| E6.0 報酬加權分類 | +0.2654% | 53.79% | 31/48 |
+| E6.0 Huber-LightGBM | +0.2649% | 55.33% | 25/48 |
+| E7.2 模型 C | +0.1990% | 52.88% | 28/48 |
+| E7.2 模型 D | +0.2439% | 54.00% | 30/48 |
+
+D 平均領先 C **0.0449 個百分點**，但只贏了 21 天，且 11/6 單日的改善超過全期淨增益。這批結果尚不足以證明夜盤能穩定改善預測。[實驗總表](results/E7.2/summary.csv) · [逐日勝負分析](results/E7.2/gain_concentration.json)
+
+[E7.7](docs/E7_7_US2_ALIGNMENT_NOV18.md) 將 NASDAQ 與 S&P 500 對齊至台股盤前已公布的美股收盤資料。上表沿用調整前的版本。[C／D 方法簡報](presentations/CD_method/) · [盤前產檔與回放紀錄](results/E7.7/)
 
 ## Phase 2 競賽
 
-依方法草稿，模型 C 用 63 項特徵做分組嶺迴歸（Ridge Regression），每天重新訓練，給近期樣本較高權重。模型 D 再加入 7 項台指期夜盤特徵，檢驗隔夜行情能否改善預測。儲存庫缺少 C、D 的原始程式與逐日提交紀錄，尚無法驗證兩者的成績。
+2026/11/16～12/24 共 29 個競賽日。事後重算每日分數加總，全填 `0` 為 **+18.7366%**，沿用前一交易日方向為 **−1.7171%**。本庫保留至 12/1 的部分盤前紀錄，隊伍正式成績以平台最後有效提交或自動補零紀錄為準。
 
-2026/11/16 至 12/24 共 29 個競賽日。用課程行情事後重算，全填 `0` 的每日分數加總為 **+18.7366%**，沿用前一交易日方向為 **−1.7171%**。這兩個數字僅供對照，隊伍成績以平台紀錄為準。
+## 重跑歷史回測（E4.0、E5.0）
 
-## 重跑 E4.0 與 E5.0
+2023/01～2026/05 分七段驗證，每段只用更早的資料訓練。七段等權平均 AR 為 [E4.0 Huber 回歸](docs/E4_0_RETURN_REGRESSION.md) **+0.0785%**、[E5.0 報酬加權分類](docs/E5_0_RETURN_WEIGHTED_CLASSIFICATION.md) **+0.0674%**（權重上限取訓練集第 99 百分位）。[逐段結果](results/E5.0/period_AR_percent.csv)
 
-將[課程資料](docs/DATA_MANIFEST.md) `fin_pred_data.zip` 放在專案根目錄後執行。原始行情、提交檔與存取憑證請留在本機。
+將[課程訓練檔](docs/DATA_MANIFEST.md) `fin_pred_data.zip` 放在專案根目錄後執行。重跑結果寫入本機目錄，保留原始實驗表。
 
 ```bash
 python -m pip install -r requirements.txt
-python experiments/e4_0_return_regression.py --zip fin_pred_data.zip
-python experiments/e5_0_return_weighted_classification.py --zip fin_pred_data.zip
+python experiments/e4_0_return_regression.py --zip fin_pred_data.zip --outdir data/live/E4.0
+python experiments/e5_0_return_weighted_classification.py --zip fin_pred_data.zip --outdir data/live/E5.0
 ```
+
+E6、E7 另需對應日期的課程快照，D 還需要台指期夜盤歷史資料。原始行情、逐股預測、提交檔與憑證請留在本機。
 
 [實驗程式](experiments/) · [結果與圖表](results/) · [研究紀錄](docs/PROJECT_CONTEXT.md) · [歷次實驗日記](https://github.com/Yangray0124/html_fp/blob/7f3b0c0ddc7bf6ffcbf6c0bc1fa00ba023f207b0/README.md#diary)
