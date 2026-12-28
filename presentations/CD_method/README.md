@@ -11,3 +11,5 @@
 來源：`scripts/predict_e7_1.py`、`experiments/e7_1_grouped_ridge.py`、`experiments/e7_2_public_futures.py`、`experiments/e6_0_daily_online.py`、`scripts/predict_nov18_D_us2_aligned.py`。
 
 重建：安裝 python-pptx、matplotlib、Pillow，將 `CD_FONT` 指向 Noto Sans TC Regular TTF，再執行 `build_slides.py`。本次輸出使用 400 字重的靜態字型；PowerPoint 若未安裝 Noto Sans TC，可能使用系統替代字型，PDF 不受影響。
+
+**LaTeX 版**　目前的 [PDF](C_D方法說明.pdf) 由 [Beamer 原始碼](C_D方法說明.tex) 編譯。使用 Overleaf 時，上傳 [完整專案](CD_Beamer.zip)，選 XeLaTeX 並編譯 main.tex。專案附 Noto Sans TC 字型與 OFL 授權。本機可在解壓縮後執行 `latexmk -xelatex main.tex`。上方的 Python 腳本用於舊版 PPTX，也會輸出同名 PDF。

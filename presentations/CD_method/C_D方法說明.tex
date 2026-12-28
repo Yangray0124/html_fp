@@ -1,0 +1,156 @@
+% !TeX program = xelatex
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage{fontspec,xeCJK,amsmath,tikz}
+\usefonttheme{professionalfonts}
+\IfFileExists{NotoSansTC-Regular.ttf}
+  {\setCJKsansfont[Path=./,AutoFakeBold=2]{NotoSansTC-Regular.ttf}}
+  {\IfFontExistsTF{Noto Sans CJK TC}
+    {\setCJKsansfont{Noto Sans CJK TC}}
+    {\setCJKsansfont{FandolHei-Regular.otf}}}
+\definecolor{ink}{HTML}{182E45}
+\definecolor{paper}{HTML}{FAF7F0}
+\definecolor{rust}{HTML}{AE4429}
+\definecolor{blue}{HTML}{537A91}
+\definecolor{pale}{HTML}{E6EBEC}
+\setbeamercolor{normal text}{fg=ink,bg=paper}
+\setbeamercolor{frametitle}{fg=ink}
+\setbeamercolor{equation panel}{fg=ink,bg=pale}
+\setbeamersize{text margin left=8mm,text margin right=8mm}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{headline}{\hspace{8mm}\raisebox{0pt}[6mm][1mm]{\scriptsize NTU ML\quad /\quad 台股盤前預測}\hfill{\scriptsize E7.7\quad C / D}\hspace{8mm}\par}
+\setbeamertemplate{footline}{\hfill\insertframenumber\,/\,\inserttotalframenumber\hspace{8mm}\vspace{2mm}}
+\setbeamertemplate{frametitle}{\vspace{1mm}\large\bfseries\insertframetitle\par\vspace{1mm}{\color{blue}\hrule}}
+\newcommand{\labeltext}[1]{{\color{rust}\bfseries #1}\par\smallskip}
+\newcommand{\panel}[1]{\begin{beamercolorbox}[sep=2.5mm,wd=\linewidth]{equation panel}\centering #1\end{beamercolorbox}}
+\newcommand{\gap}{\vspace{3mm}}
+\title{C 與 D 如何預測台股盤中報酬}
+\begin{document}
+
+\begin{frame}{從開盤到收盤，這支股票會漲嗎？}
+每天 09:00 前，為 50 支台股各填一個方向。\gap
+\begin{columns}[T,onlytextwidth]
+\column{.54\textwidth}
+\labeltext{收盤後，這樣算實際報酬}
+\panel{$\displaystyle r_{i,t}=\frac{P^{\rm close}_{i,t}}{P^{\rm open}_{i,t}}-1$}
+\smallskip\small $i$ 是股票，$t$ 是交易日。分子、分母分別是當天調整後的收盤價、開盤價。
+\column{.41\textwidth}
+\labeltext{盤前，依預測報酬填答}
+\[
+\hat y_{i,t}=\begin{cases}
+1 & \hat r_{i,t}>0\\
+0 & \hat r_{i,t}\le 0
+\end{cases}
+\]
+\small 帽子代表預測值。填 1 表示漲，填 0 表示跌或平盤。
+\end{columns}
+\end{frame}
+
+\begin{frame}{每個特徵貢獻多少報酬？}
+\panel{$\displaystyle 100\hat r_{i,t}=b+\sum_{j=1}^{p}\beta_j z_{i,t,j}$}
+\gap
+\begin{columns}[T,onlytextwidth]
+\column{.47\textwidth}
+\labeltext{$b$　截距}
+特徵都取 0 時的預測值。\gap\par
+\labeltext{$\beta_j$　第 $j$ 個係數}
+由歷史資料學得。$\beta_j z_{i,t,j}$ 是這一項對預測的貢獻。
+\column{.48\textwidth}
+\labeltext{$z_{i,t,j}$　處理後的特徵}
+股票 $i$ 在日期 $t$ 的第 $j$ 個特徵值。\gap\par
+\labeltext{$p$　特徵總數}
+C 有 63 項，D 有 70 項。同日的 50 支股票共用一組係數。
+\end{columns}
+\gap\small 乘上 100 後以百分比表示。等式右邊算出 $0.6$，即預測報酬 $+0.6\%$。
+\end{frame}
+
+\begin{frame}{D 在 C 的 63 個特徵上，多看台指期夜盤}
+\centering
+\begin{tikzpicture}[x=.145cm,y=.85cm]
+\foreach \model/\yy in {C/1.15,D/0}{
+  \node[left] at (-1,\yy+.3){\large\bfseries \model};
+  \fill[blue] (0,\yy) rectangle (20,\yy+.64);
+  \fill[ink] (20,\yy) rectangle (63,\yy+.64);
+  \node[white] at (10,\yy+.32){20};\node[white] at (41.5,\yy+.32){43};}
+\fill[rust] (63,0) rectangle (70,.64);\node[white] at (66.5,.32){7};
+\end{tikzpicture}\par\gap
+\begin{columns}[T,onlytextwidth]
+\column{.31\textwidth}\labeltext{20 項　昨日表現}個股方向、近期報酬、大盤與同產業的漲跌。
+\column{.34\textwidth}\labeltext{43 項　其他資訊}價量、法人、技術指標，以及盤前已公布的海外行情。
+\column{.28\textwidth}\labeltext{7 項　夜盤}已結束的台指期夜盤行情，只有 D 使用。
+\end{columns}
+\gap\raggedright\small 含截距，C 訓練 64 個參數，D 訓練 71 個。D 會重新估計全部係數。
+\end{frame}
+
+\begin{frame}{訓練時，同時考慮報酬誤差與係數大小}
+\panel{$\displaystyle \min_{b,\boldsymbol\beta}\quad
+\underbrace{\frac1W\sum_{n=1}^{N} w_n
+\left(100r_n-b-\sum_{j=1}^{p}\beta_jz_{n,j}\right)^2}_{\text{加權平方誤差}}
++\underbrace{\lambda\sum_{j=1}^{p}\rho_j\beta_j^2}_{\text{分組懲罰}}$}
+\gap
+\begin{columns}[T,onlytextwidth]
+\column{.49\textwidth}
+\labeltext{哪些資料影響擬合？}
+\small $n$ 是一筆歷史的「股票、日期」觀測，$N$ 是總筆數。$r_n$ 是實際報酬，$z_{n,j}$ 是該筆的特徵。$w_n$ 是時間權重，$W=\sum_n w_n$。
+\column{.47\textwidth}
+\labeltext{哪些係數受到較小懲罰？}
+\small 整體強度固定 $\lambda=1$。昨日組取 $\rho_j=0.1$，其餘取 $1$。相同大小的係數，昨日組只承擔十分之一的懲罰。截距 $b$ 不受懲罰。
+\end{columns}
+\gap\small 每日固定 $\lambda$ 和 $\rho_j$，用預測日前的資料求出使上式最小的 $b$ 和 $\boldsymbol\beta$。
+\end{frame}
+
+\begin{frame}{越近期的樣本，訓練權重越大}
+\begin{columns}[T,onlytextwidth]
+\column{.48\textwidth}
+\labeltext{按日曆天數計算}
+\[\widetilde w_n=(1+d_n/90)^{-2}\]
+$d_n$ 是樣本距預測日的天數。先算原始權重，再除以全體平均，使訓練權重的平均值等於 1。
+\[w_n=\frac{\widetilde w_n}{\frac1N\sum_{m=1}^N\widetilde w_m}\]
+\column{.46\textwidth}
+\labeltext{距預測日多久？}
+\begin{tikzpicture}[x=5.8cm,y=.85cm]
+\foreach \days/\val/\yy/\col in {30/.5625/2/rust,90/.25/1/blue,180/.1111/0/blue}{
+  \node[left,font=\small] at (0,\yy){\days 天};
+  \fill[\col] (0,\yy-.12) rectangle (\val,\yy+.12);
+  \node[right,font=\small] at (\val,\yy){\pgfmathprintnumber[fixed,precision=4]{\val}};}
+\end{tikzpicture}\par\small 圖中為正規化前的權重。
+\end{columns}
+\gap\small 同一天的 50 支股票使用相同的時間權重。
+\end{frame}
+
+\begin{frame}{D 怎麼讀前一晚的台指期？}
+取最近月合約在預測日 09:00 前已結束的夜盤。\gap
+\begin{columns}[T,onlytextwidth]
+\column{.48\textwidth}
+\labeltext{價格方向}
+1. 夜盤開盤到收盤報酬\\
+2. 夜盤收盤相對前日日盤收盤報酬
+\gap\par\labeltext{量與波動}
+5. 夜盤量除以前 20 次夜盤平均量\\
+6. 夜盤開收報酬的絕對值
+\column{.47\textwidth}
+\labeltext{價格區間}
+3. 夜盤高低價振幅\\
+4. 收盤在高低價區間的位置
+\gap\par\labeltext{資料完整度}
+7. 前六項任一數值缺漏填 1，\par\hspace{1em}六項皆完整填 0
+\end{columns}
+\gap\small D 把這七項與個股特徵一起帶入回歸式，由完整分數決定方向。
+\end{frame}
+
+\begin{frame}{每天重訓一次，再填 50 支股票的答案}
+\begin{columns}[T,onlytextwidth]
+\column{.49\textwidth}
+\labeltext{盤前的四個步驟}
+1. 訓練答案取到前一交易日。\smallskip\par
+2. 用訓練資料補值、加權標準化、截斷，再置中。\smallskip\par
+3. 重新估計截距 $b$ 與各項 $\beta_j$。\smallskip\par
+4. 逐股帶入盤前特徵，依正負填答。
+\column{.46\textwidth}
+\labeltext{帶一次數字}
+假設截距為 $-0.2$，所有特徵的貢獻合計為 $+0.8$。\gap
+\panel{$\displaystyle 100\hat r=-0.2+0.8=+0.6$}
+\gap 預測報酬 $+0.6\%$，這支股票填 1。
+\end{columns}
+\gap\small E7.7 的 C、D 均使用盤前已公布的 NASDAQ 與 S\&P 500 收盤資訊。
+\end{frame}
+\end{document}
