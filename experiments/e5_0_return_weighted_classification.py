@@ -16,7 +16,7 @@ from threadpoolctl import threadpool_limits
 from lightgbm import LGBMClassifier
 from sklearn.impute import SimpleImputer
 from sklearn.pipeline import Pipeline
-from e4_0_return_regression import load_data, build, EXT, FOLDS
+from e4_0_return_regression import load_data, make_model, EXT, FOLDS
 
 VARIANTS={
     "BCE_unweighted":"uniform",
@@ -51,7 +51,7 @@ def run(data,outdir,draws=3000):
             tr=data[data.date<start]
             va=data[(data.date>=start)&(data.date<end)]
             assert tr.date.max()<va.date.min()
-            model=(build("huber_lgbm",len(EXT)) if kind=="huber"
+            model=(make_model("huber_lgbm",len(EXT)) if kind=="huber"
                    else classifier())
             with threadpool_limits(limits=2):
                 if kind=="huber":
@@ -110,9 +110,10 @@ def run(data,outdir,draws=3000):
     # 50 stocks on each date are never treated as independent calendar trials.
     wide=daily.pivot(index="date",columns="variant",values="ar").sort_index()
     down=daily[daily.variant=="E4_Huber_regression"].set_index("date").down.sort_index()
-    rng=np.random.default_rng(20261111)
     brows=[]
     for baseline in ["E4_Huber_regression","AlwaysDown","BCE_unweighted"]:
+        # Restart per baseline so reordering baselines preserves the published intervals.
+        rng=np.random.default_rng(20261111)
         for name in VARIANTS:
             if name==baseline:continue
             fold_pieces=[]
