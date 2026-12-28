@@ -1,0 +1,9 @@
+{
+  "saved_at_utc": "2026-11-14T15:22:08.569945+00:00",
+  "selection_sha256": "c3a2b70005aca2736b0107f1e7aa66f5146704e0bb2a053e30b069063648d097",
+  "prediction_sha256": "433512ff8d457ab3146edea9b23f380da0e590c4ab7bca6f64b2390144b086e6",
+  "selected_strategy": "D_rhoN0.1",
+  "train_max_date": "2026-11-12",
+  "train_rows": 83224,
+  "note": "All five forecasts frozen before this process loads Nov13 stock outcomes. Date was already opened previously; not an unseen evaluation."
+}

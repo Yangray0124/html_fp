@@ -1,0 +1,65 @@
+{
+  "experiment": "E7.2",
+  "date": "2026-11-16",
+  "status": "provisional public raw-price score; teacher file still placeholders at inspection",
+  "scored_at_utc": "2026-11-16T06:42:27.614993+00:00",
+  "up": 2,
+  "down": 47,
+  "flat": 1,
+  "TP": 0,
+  "FP": 6,
+  "FN": 2,
+  "TN": 42,
+  "models": [
+    {
+      "strategy": "D_original",
+      "correct": 42,
+      "accuracy_pct": 84,
+      "AR_pct": 4.149202847385777,
+      "predicted_up": 6
+    },
+    {
+      "strategy": "AlwaysDown",
+      "correct": 48,
+      "accuracy_pct": 96,
+      "AR_pct": 4.577154380147153,
+      "predicted_up": 0
+    },
+    {
+      "strategy": "AlwaysUp",
+      "correct": 2,
+      "accuracy_pct": 4,
+      "AR_pct": -4.577154380147153,
+      "predicted_up": 50
+    }
+  ],
+  "prediction_sha256": "f889af8074019d8514dd1d011cab999378eaf3bccc14d5a875f8c147eb98f02b",
+  "teacher_archive_sha256": "008f57844d952469941b109cbcac4325373a840fd2562dc1db83d3d3b03dbbd6",
+  "source_urls": {
+    "twse": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20261116&type=ALLBUT0999&response=json",
+    "mis_direct": "https://mis.twse.com.tw/stock/api/getStockInfo.jsp?ex_ch=otc_8069.tw%7Cotc_3293.tw&json=1&delay=0",
+    "yahoo_8069": "https://query1.finance.yahoo.com/v8/finance/chart/8069.TWO?interval=1d&range=5d",
+    "yahoo_3293": "https://query1.finance.yahoo.com/v8/finance/chart/3293.TWO?interval=1d&range=5d"
+  },
+  "source_sha256": {
+    "data/live/E7.2_score_2026-11-16_public/twse.json": "513e2fc08f3a31c9646b2df8db737e8b21977bb825993869e4d146ce40c87290",
+    "data/live/E7.2_score_2026-11-16_public/mis_direct.json": "4ca3ce79a982481ec60dfe0075fe0e0a412512e957073e21ebc1b3026589eaa2",
+    "data/live/E7.2_score_2026-11-16_public/yahoo_8069.json": "04bd219861c38a15d2e0e71fb040fba4259623dea075de0cef1cac1c79dbbf97",
+    "data/live/E7.2_score_2026-11-16_public/yahoo_3293.json": "9739cc7eaca4cad32c6423bc1194f45fde2cdcd0f5067c4d411e51d2fc7a7c93",
+    "scripts/evaluate_e7_2_nov16_public.py": "7fb596779da4a77a899203e8f16177c86317b57f6f6c88e0200f0403eff4b807"
+  },
+  "checks": {
+    "frozen_forecast_hash_matches": true,
+    "50_unique_positive_finite_open_close": true,
+    "all_source_dates_20261116": true,
+    "otc_regular_1330_close_not_after_hours": true,
+    "otc_two_source_OHLC_agreement": true,
+    "independent_AR_recalculation": true
+  },
+  "limitations": [
+    "No teacher adjusted Nov16 prices available: all 50 target open, close and y values were -1 on inspection.",
+    "Public unadjusted open/close used provisionally; final course labels/AR require updated teacher file. A common positive adjustment factor would preserve same-day ratio, but has not been verified for this snapshot.",
+    "TPEx daily OpenAPI still dated Nov13 and target-day report empty: rejected; used date-checked official MIS regular close instead.",
+    "No retraining or changes to saved pre-open prediction. Nov16 public outcomes now inspected; no platform submission claim."
+  ]
+}

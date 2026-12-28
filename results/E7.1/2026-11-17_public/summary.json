@@ -1,0 +1,121 @@
+{
+  "date": "2026-11-17",
+  "status": "public raw-price provisional evaluation; teacher Nov17 zip not present at inspection",
+  "scored_at_utc": "2026-11-17T08:15:21.761750+00:00",
+  "submission_status": "User reports choosing C; assume saved 4-UP evening C CSV. Platform receipt and exact uploaded file not independently verified.",
+  "up": 20,
+  "down": 24,
+  "flat": 6,
+  "models": [
+    {
+      "strategy": "C_evening",
+      "predicted_up": 4,
+      "correct": 28,
+      "accuracy_pct": 56.00000000000001,
+      "AR_pct": -0.21785127358593612,
+      "TP": 1,
+      "FP": 3,
+      "FN": 19,
+      "TN": 27
+    },
+    {
+      "strategy": "D_original",
+      "predicted_up": 0,
+      "correct": 30,
+      "accuracy_pct": 60.0,
+      "AR_pct": -0.15930921504387777,
+      "TP": 0,
+      "FP": 0,
+      "FN": 20,
+      "TN": 30
+    },
+    {
+      "strategy": "AlwaysDown",
+      "predicted_up": 0,
+      "correct": 30,
+      "accuracy_pct": 60.0,
+      "AR_pct": -0.15930921504387777,
+      "TP": 0,
+      "FP": 0,
+      "FN": 20,
+      "TN": 30
+    },
+    {
+      "strategy": "AlwaysUp",
+      "predicted_up": 50,
+      "correct": 20,
+      "accuracy_pct": 40.0,
+      "AR_pct": 0.15930921504387777,
+      "TP": 20,
+      "FP": 30,
+      "FN": 0,
+      "TN": 0
+    }
+  ],
+  "C_minus_D_AR_pp": -0.058542058542058406,
+  "C_UP_calls": [
+    {
+      "id": "2412",
+      "name": "中華電",
+      "open": 166.5,
+      "close": 164.5,
+      "return_pct": -1.2012012012011963,
+      "actual": 0,
+      "C_minus_D_AR_contribution_pp": -0.04804804804804785
+    },
+    {
+      "id": "3045",
+      "name": "台灣大",
+      "open": 129.5,
+      "close": 127.5,
+      "return_pct": -1.5444015444015413,
+      "actual": 0,
+      "C_minus_D_AR_contribution_pp": -0.06177606177606165
+    },
+    {
+      "id": "3653",
+      "name": "健策",
+      "open": 4335.0,
+      "close": 4335.0,
+      "return_pct": 0.0,
+      "actual": 0,
+      "C_minus_D_AR_contribution_pp": 0.0
+    },
+    {
+      "id": "3293",
+      "name": "鈊象",
+      "open": 780.0,
+      "close": 790.0,
+      "return_pct": 1.2820512820512775,
+      "actual": 1,
+      "C_minus_D_AR_contribution_pp": 0.0512820512820511
+    }
+  ],
+  "forecast_hashes": {
+    "C_evening": "f9ab0c0c13ec2ab9a8fed631c39b60ed5690166e2d9d10201c249cdbe9c6dcea",
+    "D_original": "570fd9a9dfd77508f9bfce45ba0ab994c31a3c218d73062489e31b792855c618"
+  },
+  "source_urls": {
+    "twse": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20261117&type=ALLBUT0999&response=json",
+    "tpex": "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes",
+    "mis": "https://mis.twse.com.tw/stock/api/getStockInfo.jsp?ex_ch=otc_8069.tw%7Cotc_3293.tw&json=1&delay=0"
+  },
+  "source_sha256": {
+    "data/live/score_2026-11-17_public/twse.json": "1d45365d60d71d7eec7395f956e01063d538bfcbd6c22cd5000ef882dd330057",
+    "data/live/score_2026-11-17_public/tpex.json": "898bfd7b57a8a0b97d2c0e37f10778fceacf4802fa0ff0eb582f5b62254da588",
+    "data/live/score_2026-11-17_public/mis.json": "5ac50aba6828d14345bdfd7be1713c96b02adc4c62e95c34e50126adefaed53b",
+    "data/live/score_2026-11-17_public/yahoo_8069.json": "43174b17253cf7cd88ddb07e17ed59b290a9c616d4a6e4a6dea12ca060cc3d33",
+    "data/live/score_2026-11-17_public/yahoo_3293.json": "9c64bc8eed5365789c2e40921ca28071265f95479c658deffab4f77d0658c572",
+    "scripts/evaluate_nov17_public.py": "c9b7a7ae01f9bbbe72385b1cdeebfa456cb613fd800d0323b569e53f634877f0"
+  },
+  "checks": {
+    "forecast_hashes_unchanged": true,
+    "50_unique_same_date_positive_finite_prices": true,
+    "OTC_regular_session_three_source_agreement": true,
+    "independent_C_AR_calculation": true
+  },
+  "limitations": [
+    "Public unadjusted prices; await teacher adjusted prices and official platform score.",
+    "Nov17 outcomes are now opened; no model or threshold changes, no retraining, no forecast overwrites."
+  ]
+}

@@ -1,0 +1,1346 @@
+[
+  {
+    "url": "https://www.taifex.com.tw/cht/3/futDataDown",
+    "method": "POST",
+    "params": {
+      "down_type": "1",
+      "commodity_id": "TX",
+      "commodity_id2": "",
+      "queryStartDate": "2019/12/01",
+      "queryEndDate": "2019/12/31"
+    },
+    "http_status": 200,
+    "downloaded_at_utc": "2026-11-14T14:48:12.781986+00:00",
+    "sha256": "d5fa8e8de22eb40020e2f824b408756c61377fe6c15b12d1d3164118babaa0eb",
+    "bytes": 54839,
+    "file": "TX_20191201_20191231.csv"
+  },
+  {
+    "url": "https://www.taifex.com.tw/cht/3/futDataDown",
+    "method": "POST",
+    "params": {
+      "down_type": "1",
+      "commodity_id": "TX",
+      "commodity_id2": "",
+      "queryStartDate": "2020/01/01",
+      "queryEndDate": "2020/01/31"
+    },
+    "http_status": 200,
+    "downloaded_at_utc": "2026-11-14T14:48:14.388950+00:00",
+    "sha256": "daf2a98aa4c3e51d604f301590c29620f3e986fb7a3d624538d9f07dde2f788f",
+    "bytes": 37325,
+    "file": "TX_20200101_20200131.csv"
+  },
+  {
+    "url": "https://www.taifex.com.tw/cht/3/futDataDown",
+    "method": "POST",
+    "params": {
+      "down_type": "1",
+      "commodity_id": "TX",
+      "commodity_id2": "",
+      "queryStartDate": "2020/02/01",
+      "queryEndDate": "2020/02/29"
+    },
+    "http_status": 200,
+    "downloaded_at_utc": "2026-11-14T14:48:15.041706+00:00",
+    "sha256": "12267c93a07b9784085a93df0ccd8e8c6aa751796780cf753c4002def087cb5a",
+    "bytes": 46976,
+    "file": "TX_20200201_20200229.csv"
+  },
+  {
+    "url": "https://www.taifex.com.tw/cht/3/futDataDown",
+    "method": "POST",
+    "params": {
+      "down_type": "1",
+      "commodity_id": "TX",
+      "commodity_id2": "",
+      "queryStartDate": "2020/03/01",
+      "queryEndDate": "2020/03/31"
+    },
+    "http_status": 200,
+    "downloaded_at_utc": "2026-11-14T14:48:16.223686+00:00",
+    "sha256": "47a395334b3f255b6624a3c61b6a400e5b03b02ed5009c039a5245c0b3dbd5d6",
+    "bytes": 56611,
+    "file": "TX_20200301_20200331.csv"
+  },
+  {
+    "url": "https://www.taifex.com.tw/cht/3/futDataDown",
+    "method": "POST",
+    "params": {
+      "down_type": "1",
+      "commodity_id": "TX",
+      "commodity_id2": "",
+      "queryStartDate": "2020/04/01",
+      "queryEndDate": "2020/04/30"
+    },
+    "http_status": 200,
+    "downloaded_at_utc": "2026-11-14T14:48:16.634418+00:00",
+    "sha256": "2ad42cdbf1706c00ec9d6853248cf2d9098f89d284f94283bb81093663918449",
+    "bytes": 47947,
+    "file": "TX_20200401_20200430.csv"
+  },
+  {
+    "url": "https://www.taifex.com.tw/cht/3/futDataDown",
+    "method": "POST",
+    "params": {
+      "down_type": "1",
+      "commodity_id": "TX",
+      "commodity_id2": "",
+      "queryStartDate": "2020/05/01",
+      "queryEndDate": "2020/05/31"
+    },
+    "http_status": 200,
+    "downloaded_at_utc": "2026-11-14T14:48:18.053815+00:00",
+    "sha256": "7bfcf7a61a0095f24706f42826750c71e225b9d19e1e86bfeab1295d9352a355",
+    "bytes": 53535,
+    "file": "TX_20200501_20200531.csv"
+  },
+  {
+    "url": "https://www.taifex.com.tw/cht/3/futDataDown",
+    "method": "POST",
+    "params": {
+      "down_type": "1",
+      "commodity_id": "TX",
+      "commodity_id2": "",
+      "queryStartDate": "2020/06/01",
+      "queryEndDate": "2020/06/30"
+    },
+    "http_status": 200,
+    "downloaded_at_utc": "2026-11-14T14:48:18.466758+00:00",
+    "sha256": "583fcc039a2fc3a93f7b1ef96c20fad1c13a66911f91cf30aa94137bbce4e581",
+    "bytes": 52778,
+    "file": "TX_20200601_20200630.csv"
+  },
+  {
+    "url": "https://www.taifex.com.tw/cht/3/futDataDown",
+    "method": "POST",
+    "params": {
+      "down_type": "1",
+      "commodity_id": "TX",
+      "commodity_id2": "",
+      "queryStartDate": "2020/07/01",
+      "queryEndDate": "2020/07/31"
+    },
+    "http_status": 200,
+    "downloaded_at_utc": "2026-11-14T14:48:19.873636+00:00",
+    "sha256": "5dd62a33c6192d55a3dbcdfda2dbf7922bbe1146c0c0039b40fbcd973b2e423f",
+    "bytes": 59524,
+    "file": "TX_20200701_20200731.csv"
+  },
+  {
+    "url": "https://www.taifex.com.tw/cht/3/futDataDown",
+    "method": "POST",
+    "params": {
+      "down_type": "1",
+      "commodity_id": "TX",
+      "commodity_id2": "",
+      "queryStartDate": "2020/08/01",
+      "queryEndDate": "2020/08/31"
+    },
+    "http_status": 200,
+    "downloaded_at_utc": "2026-11-14T14:48:20.315883+00:00",
+    "sha256": "aa64f341899329656bd18cb4e9e19d47e4de6e8b64d8c34cc3f6182bf63b9b5f",
+    "bytes": 50793,
+    "file": "TX_20200801_20200831.csv"
+  },
+  {
+    "url": "https://www.taifex.com.tw/cht/3/futDataDown",
+    "method": "POST",
+    "params": {
+      "down_type": "1",
+      "commodity_id": "TX",
+      "commodity_id2": "",
+      "queryStartDate": "2020/09/01",
+      "queryEndDate": "2020/09/30"
+    },
+    "http_status": 200,
+    "downloaded_at_utc": "2026-11-14T14:48:21.736547+00:00",
+    "sha256": "d16bc650c07d6d6d71c98c38f61ea694b9f2b6b8d22df8f1c56c259298114c87",
+    "bytes": 52760,
+    "file": "TX_20200901_20200930.csv"
+  },
+  {
+    "url": "https://www.taifex.com.tw/cht/3/futDataDown",
+    "method": "POST",
+    "params": {
+      "down_type": "1",
+      "commodity_id": "TX",
+      "commodity_id2": "",
+      "queryStartDate": "2020/10/01",
+      "queryEndDate": "2020/10/31"
+    },
+    "http_status": 200,
+    "downloaded_at_utc": "2026-11-14T14:48:22.269063+00:00",
+    "sha256": "d80501025dd3c2d857d3471fb9b8c78dd36d973a13d60594f8597236ef5d2d84",
+    "bytes": 48214,
+    "file": "TX_20201001_20201031.csv"
+  },
+  {
+    "url": "https://www.taifex.com.tw/cht/3/futDataDown",
+    "method": "POST",
+    "params": {
+      "down_type": "1",
+      "commodity_id": "TX",
+      "commodity_id2": "",
+      "queryStartDate": "2020/11/01",
+      "queryEndDate": "2020/11/30"
+    },
+    "http_status": 200,
+    "downloaded_at_utc": "2026-11-14T14:48:23.684094+00:00",
+    "sha256": "e5781de7d56b2ef82f7946c351f592550dd988c9d5a0577e1105840e44d5f90e",
+    "bytes": 51086,
+    "file": "TX_20201101_20201130.csv"
+  },
+  {
+    "url": "https://www.taifex.com.tw/cht/3/futDataDown",
+    "method": "POST",
+    "params": {
+      "down_type": "1",
+      "commodity_id": "TX",
+      "commodity_id2": "",
+      "queryStartDate": "2020/12/01",
+      "queryEndDate": "2020/12/31"
+    },
+    "http_status": 200,
+    "downloaded_at_utc": "2026-11-14T14:48:24.117979+00:00",
+    "sha256": "067a2aa867f12de92804fc9841f477116e05d84c72030309509e247a9d85e456",
+    "bytes": 56594,
+    "file": "TX_20201201_20201231.csv"
+  },
+  {
+    "url": "https://www.taifex.com.tw/cht/3/futDataDown",
+    "method": "POST",
+    "params": {
+      "down_type": "1",
+      "commodity_id": "TX",
+      "commodity_id2": "",
+      "queryStartDate": "2021/01/01",
+      "queryEndDate": "2021/01/31"
+    },
+    "http_status": 200,
+    "downloaded_at_utc": "2026-11-14T14:48:25.543055+00:00",
+    "sha256": "99bb99d1fd76b4f5f6a1ec8e1ea4e82c2db62b0d65aa00f8c0b770e0d10f93aa",
+    "bytes": 50862,
+    "file": "TX_20210101_20210131.csv"
+  },
+  {
+    "url": "https://www.taifex.com.tw/cht/3/futDataDown",
+    "method": "POST",
+    "params": {
+      "down_type": "1",
+      "commodity_id": "TX",
+      "commodity_id2": "",
+      "queryStartDate": "2021/02/01",
+      "queryEndDate": "2021/02/28"
+    },
+    "http_status": 200,
+    "downloaded_at_utc": "2026-11-14T14:48:25.939523+00:00",
+    "sha256": "610c0e9a2c502a702dd445089682e249266eaef77e2b717b12e32b4cafd339a5",
+    "bytes": 32434,
+    "file": "TX_20210201_20210228.csv"
+  },
+  {
+    "url": "https://www.taifex.com.tw/cht/3/futDataDown",
+    "method": "POST",
+    "params": {
+      "down_type": "1",
+      "commodity_id": "TX",
+      "commodity_id2": "",
+      "queryStartDate": "2021/03/01",
+      "queryEndDate": "2021/03/31"
+    },
+    "http_status": 200,
+    "downloaded_at_utc": "2026-11-14T14:48:27.349928+00:00",
+    "sha256": "7e28e389e99389f02c8eaf3be7b9c31ecf9ebdcc71d1b34985b22dafa62ec826",
+    "bytes": 54570,
+    "file": "TX_20210301_20210331.csv"
+  },
+  {
+    "url": "https://www.taifex.com.tw/cht/3/futDataDown",
+    "method": "POST",
+    "params": {
+      "down_type": "1",
+      "commodity_id": "TX",
+      "commodity_id2": "",
+      "queryStartDate": "2021/04/01",
+      "queryEndDate": "2021/04/30"
+    },
+    "http_status": 200,
+    "downloaded_at_utc": "2026-11-14T14:48:27.768964+00:00",
+    "sha256": "ee6303b3e71fa2340a58a375e8aa1a965eaf3d349e5549126f79f3e62165a1d5",
+    "bytes": 47325,
+    "file": "TX_20210401_20210430.csv"
+  },
+  {
+    "url": "https://www.taifex.com.tw/cht/3/futDataDown",
+    "method": "POST",
+    "params": {
+      "down_type": "1",
+      "commodity_id": "TX",
+      "commodity_id2": "",
+      "queryStartDate": "2021/05/01",
+      "queryEndDate": "2021/05/31"
+    },
+    "http_status": 200,
+    "downloaded_at_utc": "2026-11-14T14:48:29.179880+00:00",
+    "sha256": "44212df6176d7e3dae9c2d0defda725c2c6ecd0de5c730155c43a0d5b6311736",
+    "bytes": 52563,
+    "file": "TX_20210501_20210531.csv"
+  },
+  {
+    "url": "https://www.taifex.com.tw/cht/3/futDataDown",
+    "method": "POST",
+    "params": {
+      "down_type": "1",
+      "commodity_id": "TX",
+      "commodity_id2": "",
+      "queryStartDate": "2021/06/01",
+      "queryEndDate": "2021/06/30"
+    },
+    "http_status": 200,
+    "downloaded_at_utc": "2026-11-14T14:48:29.619574+00:00",
+    "sha256": "c28bd89d5591904cc2b9d6012f3ae52139ce35f06f0c31be4909a650c5422747",
+    "bytes": 53149,
+    "file": "TX_20210601_20210630.csv"
+  },
+  {
+    "url": "https://www.taifex.com.tw/cht/3/futDataDown",
+    "method": "POST",
+    "params": {
+      "down_type": "1",
+      "commodity_id": "TX",
+      "commodity_id2": "",
+      "queryStartDate": "2021/07/01",
+      "queryEndDate": "2021/07/31"
+    },
+    "http_status": 200,
+    "downloaded_at_utc": "2026-11-14T14:48:31.085373+00:00",
+    "sha256": "b210b137e65b0efb88a8037eb88af426ba6b39ea3cec1d4005f02818353dc7fe",
+    "bytes": 51689,
+    "file": "TX_20210701_20210731.csv"
+  },
+  {
+    "url": "https://www.taifex.com.tw/cht/3/futDataDown",
+    "method": "POST",
+    "params": {
+      "down_type": "1",
+      "commodity_id": "TX",
+      "commodity_id2": "",
+      "queryStartDate": "2021/08/01",
+      "queryEndDate": "2021/08/31"
+    },
+    "http_status": 200,
+    "downloaded_at_utc": "2026-11-14T14:48:31.529905+00:00",
+    "sha256": "48faefed18cd0824eb0793f68f09a063e938784b1c009676caea267d6445ab4f",
+    "bytes": 52566,
+    "file": "TX_20210801_20210831.csv"
+  },
+  {
+    "url": "https://www.taifex.com.tw/cht/3/futDataDown",
+    "method": "POST",
+    "params": {
+      "down_type": "1",
+      "commodity_id": "TX",
+      "commodity_id2": "",
+      "queryStartDate": "2021/09/01",
+      "queryEndDate": "2021/09/30"
+    },
+    "http_status": 200,
+    "downloaded_at_utc": "2026-11-14T14:48:32.974498+00:00",
+    "sha256": "d7b23f708059e0cd6773f6cae6498198b43bbb38a80bfbd55658580376ccfd2d",
+    "bytes": 49505,
+    "file": "TX_20210901_20210930.csv"
+  },
+  {
+    "url": "https://www.taifex.com.tw/cht/3/futDataDown",
+    "method": "POST",
+    "params": {
+      "down_type": "1",
+      "commodity_id": "TX",
+      "commodity_id2": "",
+      "queryStartDate": "2021/10/01",
+      "queryEndDate": "2021/10/31"
+    },
+    "http_status": 200,
+    "downloaded_at_utc": "2026-11-14T14:48:33.579450+00:00",
+    "sha256": "992e98344eb65996858d25eb8c26c5090a579bcc07d30f5f34311cf3e95c58fa",
+    "bytes": 45541,
+    "file": "TX_20211001_20211031.csv"
+  },
+  {
+    "url": "https://www.taifex.com.tw/cht/3/futDataDown",
+    "method": "POST",
+    "params": {
+      "down_type": "1",
+      "commodity_id": "TX",
+      "commodity_id2": "",
+      "queryStartDate": "2021/11/01",
+      "queryEndDate": "2021/11/30"
+    },
+    "http_status": 200,
+    "downloaded_at_utc": "2026-11-14T14:48:35.012936+00:00",
+    "sha256": "b7e41d5c4f5a7890e0479e559e76760a4f33098b87988a7de6e797b33276d8e4",
+    "bytes": 51287,
+    "file": "TX_20211101_20211130.csv"
+  },
+  {
+    "url": "https://www.taifex.com.tw/cht/3/futDataDown",
+    "method": "POST",
+    "params": {
+      "down_type": "1",
+      "commodity_id": "TX",
+      "commodity_id2": "",
+      "queryStartDate": "2021/12/01",
+      "queryEndDate": "2021/12/31"
+    },
+    "http_status": 200,
+    "downloaded_at_utc": "2026-11-14T14:48:35.579256+00:00",
+    "sha256": "95b7c6723d9b12a1e2c3e211e7fee12aae4149625d15dbe2c07e1711c3754af7",
+    "bytes": 50440,
+    "file": "TX_20211201_20211231.csv"
+  },
+  {
+    "url": "https://www.taifex.com.tw/cht/3/futDataDown",
+    "method": "POST",
+    "params": {
+      "down_type": "1",
+      "commodity_id": "TX",
+      "commodity_id2": "",
+      "queryStartDate": "2022/01/01",
+      "queryEndDate": "2022/01/31"
+    },
+    "http_status": 200,
+    "downloaded_at_utc": "2026-11-14T14:48:36.975037+00:00",
+    "sha256": "37d9b2477370635041e1b6fdda82f0b27329132ac7c9fd5e23498549e084bb4e",
+    "bytes": 45996,
+    "file": "TX_20220101_20220131.csv"
+  },
+  {
+    "url": "https://www.taifex.com.tw/cht/3/futDataDown",
+    "method": "POST",
+    "params": {
+      "down_type": "1",
+      "commodity_id": "TX",
+      "commodity_id2": "",
+      "queryStartDate": "2022/02/01",
+      "queryEndDate": "2022/02/28"
+    },
+    "http_status": 200,
+    "downloaded_at_utc": "2026-11-14T14:48:37.364487+00:00",
+    "sha256": "332e6cf81ed5e66158e75067426a52774e4a0389cc38193f4de2862404080e13",
+    "bytes": 36286,
+    "file": "TX_20220201_20220228.csv"
+  },
+  {
+    "url": "https://www.taifex.com.tw/cht/3/futDataDown",
+    "method": "POST",
+    "params": {
+      "down_type": "1",
+      "commodity_id": "TX",
+      "commodity_id2": "",
+      "queryStartDate": "2022/03/01",
+      "queryEndDate": "2022/03/31"
+    },
+    "http_status": 200,
+    "downloaded_at_utc": "2026-11-14T14:48:38.769463+00:00",
+    "sha256": "6c6ff7a5b78fd3f0dad874cf946313191bfdfa2da276219a5b0565c917c391ba",
+    "bytes": 58378,
+    "file": "TX_20220301_20220331.csv"
+  },
+  {
+    "url": "https://www.taifex.com.tw/cht/3/futDataDown",
+    "method": "POST",
+    "params": {
+      "down_type": "1",
+      "commodity_id": "TX",
+      "commodity_id2": "",
+      "queryStartDate": "2022/04/01",
+      "queryEndDate": "2022/04/30"
+    },
+    "http_status": 200,
+    "downloaded_at_utc": "2026-11-14T14:48:39.271962+00:00",
+    "sha256": "3e72d6d231973e91cca255ca453800fb59ca07191be16bda222e8a6050a34dcf",
+    "bytes": 46839,
+    "file": "TX_20220401_20220430.csv"
+  },
+  {
+    "url": "https://www.taifex.com.tw/cht/3/futDataDown",
+    "method": "POST",
+    "params": {
+      "down_type": "1",
+      "commodity_id": "TX",
+      "commodity_id2": "",
+      "queryStartDate": "2022/05/01",
+      "queryEndDate": "2022/05/31"
+    },
+    "http_status": 200,
+    "downloaded_at_utc": "2026-11-14T14:48:40.749560+00:00",
+    "sha256": "1ac67f96f40fd5b8fb91854a76117906f6c585089e6c158302558c4f0c3dccd5",
+    "bytes": 55358,
+    "file": "TX_20220501_20220531.csv"
+  },
+  {
+    "url": "https://www.taifex.com.tw/cht/3/futDataDown",
+    "method": "POST",
+    "params": {
+      "down_type": "1",
+      "commodity_id": "TX",
+      "commodity_id2": "",
+      "queryStartDate": "2022/06/01",
+      "queryEndDate": "2022/06/30"
+    },
+    "http_status": 200,
+    "downloaded_at_utc": "2026-11-14T14:48:41.162828+00:00",
+    "sha256": "9b5d06890c9dfe3f0c0db2837f5b31382daca6ffc29070edd0d0c34c3070aafc",
+    "bytes": 54333,
+    "file": "TX_20220601_20220630.csv"
+  },
+  {
+    "url": "https://www.taifex.com.tw/cht/3/futDataDown",
+    "method": "POST",
+    "params": {
+      "down_type": "1",
+      "commodity_id": "TX",
+      "commodity_id2": "",
+      "queryStartDate": "2022/07/01",
+      "queryEndDate": "2022/07/31"
+    },
+    "http_status": 200,
+    "downloaded_at_utc": "2026-11-14T14:48:42.587352+00:00",
+    "sha256": "a53d4c63cc88d7f7b54961f698cb913f61c077dd6bafc56b66d184d33ec4e102",
+    "bytes": 55095,
+    "file": "TX_20220701_20220731.csv"
+  },
+  {
+    "url": "https://www.taifex.com.tw/cht/3/futDataDown",
+    "method": "POST",
+    "params": {
+      "down_type": "1",
+      "commodity_id": "TX",
+      "commodity_id2": "",
+      "queryStartDate": "2022/08/01",
+      "queryEndDate": "2022/08/31"
+    },
+    "http_status": 200,
+    "downloaded_at_utc": "2026-11-14T14:48:43.035452+00:00",
+    "sha256": "3ddc057b60302e342493f67caadc3a87077097354826faad96538e5cb5a3f8fd",
+    "bytes": 55430,
+    "file": "TX_20220801_20220831.csv"
+  },
+  {
+    "url": "https://www.taifex.com.tw/cht/3/futDataDown",
+    "method": "POST",
+    "params": {
+      "down_type": "1",
+      "commodity_id": "TX",
+      "commodity_id2": "",
+      "queryStartDate": "2022/09/01",
+      "queryEndDate": "2022/09/30"
+    },
+    "http_status": 200,
+    "downloaded_at_utc": "2026-11-14T14:48:44.432680+00:00",
+    "sha256": "7290f349781035dcf8f6a74071983bf5fab169477fbf87659d5cf894493858ca",
+    "bytes": 54446,
+    "file": "TX_20220901_20220930.csv"
+  },
+  {
+    "url": "https://www.taifex.com.tw/cht/3/futDataDown",
+    "method": "POST",
+    "params": {
+      "down_type": "1",
+      "commodity_id": "TX",
+      "commodity_id2": "",
+      "queryStartDate": "2022/10/01",
+      "queryEndDate": "2022/10/31"
+    },
+    "http_status": 200,
+    "downloaded_at_utc": "2026-11-14T14:48:44.851199+00:00",
+    "sha256": "4771dfac61e9bdc703b53f40038ad6169f61f17f62d75e9dafcbaa4e87d44eef",
+    "bytes": 49963,
+    "file": "TX_20221001_20221031.csv"
+  },
+  {
+    "url": "https://www.taifex.com.tw/cht/3/futDataDown",
+    "method": "POST",
+    "params": {
+      "down_type": "1",
+      "commodity_id": "TX",
+      "commodity_id2": "",
+      "queryStartDate": "2022/11/01",
+      "queryEndDate": "2022/11/30"
+    },
+    "http_status": 200,
+    "downloaded_at_utc": "2026-11-14T14:48:46.282952+00:00",
+    "sha256": "aa01a5f2def2ea2b3e64a2fda1a263640aef5469e03c19b38c7e3bc863540ac5",
+    "bytes": 53136,
+    "file": "TX_20221101_20221130.csv"
+  },
+  {
+    "url": "https://www.taifex.com.tw/cht/3/futDataDown",
+    "method": "POST",
+    "params": {
+      "down_type": "1",
+      "commodity_id": "TX",
+      "commodity_id2": "",
+      "queryStartDate": "2022/12/01",
+      "queryEndDate": "2022/12/31"
+    },
+    "http_status": 200,
+    "downloaded_at_utc": "2026-11-14T14:48:46.684352+00:00",
+    "sha256": "3569129543ff020a54633a1d9bbd6cfdd01a2d89ed5c20207e69b689273547a5",
+    "bytes": 53222,
+    "file": "TX_20221201_20221231.csv"
+  },
+  {
+    "url": "https://www.taifex.com.tw/cht/3/futDataDown",
+    "method": "POST",
+    "params": {
+      "down_type": "1",
+      "commodity_id": "TX",
+      "commodity_id2": "",
+      "queryStartDate": "2023/01/01",
+      "queryEndDate": "2023/01/31"
+    },
+    "http_status": 200,
+    "downloaded_at_utc": "2026-11-14T14:48:48.071598+00:00",
+    "sha256": "30acec7ca69442a429cd61f56427a04d950c5519253c9ffb842b60b6458a0fe9",
+    "bytes": 32174,
+    "file": "TX_20230101_20230131.csv"
+  },
+  {
+    "url": "https://www.taifex.com.tw/cht/3/futDataDown",
+    "method": "POST",
+    "params": {
+      "down_type": "1",
+      "commodity_id": "TX",
+      "commodity_id2": "",
+      "queryStartDate": "2023/02/01",
+      "queryEndDate": "2023/02/28"
+    },
+    "http_status": 200,
+    "downloaded_at_utc": "2026-11-14T14:48:48.475252+00:00",
+    "sha256": "517830d14acf208d766d89abd87494f5bf12fb6f2f97ccb604b5d34652f3df76",
+    "bytes": 44645,
+    "file": "TX_20230201_20230228.csv"
+  },
+  {
+    "url": "https://www.taifex.com.tw/cht/3/futDataDown",
+    "method": "POST",
+    "params": {
+      "down_type": "1",
+      "commodity_id": "TX",
+      "commodity_id2": "",
+      "queryStartDate": "2023/03/01",
+      "queryEndDate": "2023/03/31"
+    },
+    "http_status": 200,
+    "downloaded_at_utc": "2026-11-14T14:48:49.891270+00:00",
+    "sha256": "2084ab3800753a16cf554bd1f622fe3752de3782017996f959d17072db83fa5a",
+    "bytes": 57638,
+    "file": "TX_20230301_20230331.csv"
+  },
+  {
+    "url": "https://www.taifex.com.tw/cht/3/futDataDown",
+    "method": "POST",
+    "params": {
+      "down_type": "1",
+      "commodity_id": "TX",
+      "commodity_id2": "",
+      "queryStartDate": "2023/04/01",
+      "queryEndDate": "2023/04/30"
+    },
+    "http_status": 200,
+    "downloaded_at_utc": "2026-11-14T14:48:50.285181+00:00",
+    "sha256": "8a3e65ec7b611a4d03d292007ba878617024800895f9cd91c4323f5b82ccf272",
+    "bytes": 41520,
+    "file": "TX_20230401_20230430.csv"
+  },
+  {
+    "url": "https://www.taifex.com.tw/cht/3/futDataDown",
+    "method": "POST",
+    "params": {
+      "down_type": "1",
+      "commodity_id": "TX",
+      "commodity_id2": "",
+      "queryStartDate": "2023/05/01",
+      "queryEndDate": "2023/05/31"
+    },
+    "http_status": 200,
+    "downloaded_at_utc": "2026-11-14T14:48:51.830443+00:00",
+    "sha256": "cfe6e6e2becf376012c83570a88066e313d849b2361540d8098bc59b88ca79bc",
+    "bytes": 53775,
+    "file": "TX_20230501_20230531.csv"
+  },
+  {
+    "url": "https://www.taifex.com.tw/cht/3/futDataDown",
+    "method": "POST",
+    "params": {
+      "down_type": "1",
+      "commodity_id": "TX",
+      "commodity_id2": "",
+      "queryStartDate": "2023/06/01",
+      "queryEndDate": "2023/06/30"
+    },
+    "http_status": 200,
+    "downloaded_at_utc": "2026-11-14T14:48:52.231502+00:00",
+    "sha256": "e63591322e7f94539119e0eebbf80cc9b72dafb0eedde9689c3b6d30930aedbd",
+    "bytes": 52411,
+    "file": "TX_20230601_20230630.csv"
+  },
+  {
+    "url": "https://www.taifex.com.tw/cht/3/futDataDown",
+    "method": "POST",
+    "params": {
+      "down_type": "1",
+      "commodity_id": "TX",
+      "commodity_id2": "",
+      "queryStartDate": "2023/07/01",
+      "queryEndDate": "2023/07/31"
+    },
+    "http_status": 200,
+    "downloaded_at_utc": "2026-11-14T14:48:53.672228+00:00",
+    "sha256": "727cd86f90e69933847dc8a53654bfe5f254e36a0b5f73017e805a7874073305",
+    "bytes": 54309,
+    "file": "TX_20230701_20230731.csv"
+  },
+  {
+    "url": "https://www.taifex.com.tw/cht/3/futDataDown",
+    "method": "POST",
+    "params": {
+      "down_type": "1",
+      "commodity_id": "TX",
+      "commodity_id2": "",
+      "queryStartDate": "2023/08/01",
+      "queryEndDate": "2023/08/31"
+    },
+    "http_status": 200,
+    "downloaded_at_utc": "2026-11-14T14:48:54.088882+00:00",
+    "sha256": "d020b4677b032c6e99a6b66b9fd24791539a852173387a020e56aa2bbb578748",
+    "bytes": 53822,
+    "file": "TX_20230801_20230831.csv"
+  },
+  {
+    "url": "https://www.taifex.com.tw/cht/3/futDataDown",
+    "method": "POST",
+    "params": {
+      "down_type": "1",
+      "commodity_id": "TX",
+      "commodity_id2": "",
+      "queryStartDate": "2023/09/01",
+      "queryEndDate": "2023/09/30"
+    },
+    "http_status": 200,
+    "downloaded_at_utc": "2026-11-14T14:48:55.498532+00:00",
+    "sha256": "6f056ee25371b79c8c51eeb4ad6ab497159c152bce406526ecab1b4894f1546a",
+    "bytes": 47322,
+    "file": "TX_20230901_20230930.csv"
+  },
+  {
+    "url": "https://www.taifex.com.tw/cht/3/futDataDown",
+    "method": "POST",
+    "params": {
+      "down_type": "1",
+      "commodity_id": "TX",
+      "commodity_id2": "",
+      "queryStartDate": "2023/10/01",
+      "queryEndDate": "2023/10/31"
+    },
+    "http_status": 200,
+    "downloaded_at_utc": "2026-11-14T14:48:55.927526+00:00",
+    "sha256": "ef44a04c16750e801545abd9b6f8096ac57a5f0c2e54cd64ff9249e10d83a694",
+    "bytes": 46983,
+    "file": "TX_20231001_20231031.csv"
+  },
+  {
+    "url": "https://www.taifex.com.tw/cht/3/futDataDown",
+    "method": "POST",
+    "params": {
+      "down_type": "1",
+      "commodity_id": "TX",
+      "commodity_id2": "",
+      "queryStartDate": "2023/11/01",
+      "queryEndDate": "2023/11/30"
+    },
+    "http_status": 200,
+    "downloaded_at_utc": "2026-11-14T14:48:57.425261+00:00",
+    "sha256": "5d7a8048f9380ff427110eb4efac66035d9d0b5227554f0f0c15a10060410404",
+    "bytes": 50877,
+    "file": "TX_20231101_20231130.csv"
+  },
+  {
+    "url": "https://www.taifex.com.tw/cht/3/futDataDown",
+    "method": "POST",
+    "params": {
+      "down_type": "1",
+      "commodity_id": "TX",
+      "commodity_id2": "",
+      "queryStartDate": "2023/12/01",
+      "queryEndDate": "2023/12/31"
+    },
+    "http_status": 200,
+    "downloaded_at_utc": "2026-11-14T14:48:57.828243+00:00",
+    "sha256": "09372e90209c8f95a185b5b00e7e44553aad39a8b8b752d97bbe0f319b3c7a76",
+    "bytes": 47906,
+    "file": "TX_20231201_20231231.csv"
+  },
+  {
+    "url": "https://www.taifex.com.tw/cht/3/futDataDown",
+    "method": "POST",
+    "params": {
+      "down_type": "1",
+      "commodity_id": "TX",
+      "commodity_id2": "",
+      "queryStartDate": "2024/01/01",
+      "queryEndDate": "2024/01/31"
+    },
+    "http_status": 200,
+    "downloaded_at_utc": "2026-11-14T14:48:59.284600+00:00",
+    "sha256": "c4941e17326f5a6fb00d5efc61bf205f00824b3fd10113ccb2bbbcdc49cb9d69",
+    "bytes": 57664,
+    "file": "TX_20240101_20240131.csv"
+  },
+  {
+    "url": "https://www.taifex.com.tw/cht/3/futDataDown",
+    "method": "POST",
+    "params": {
+      "down_type": "1",
+      "commodity_id": "TX",
+      "commodity_id2": "",
+      "queryStartDate": "2024/02/01",
+      "queryEndDate": "2024/02/29"
+    },
+    "http_status": 200,
+    "downloaded_at_utc": "2026-11-14T14:48:59.679531+00:00",
+    "sha256": "8a393d90c71ce554cd0488ff56435ec1cde80a09f77305f564bc5cf5e6eff116",
+    "bytes": 31084,
+    "file": "TX_20240201_20240229.csv"
+  },
+  {
+    "url": "https://www.taifex.com.tw/cht/3/futDataDown",
+    "method": "POST",
+    "params": {
+      "down_type": "1",
+      "commodity_id": "TX",
+      "commodity_id2": "",
+      "queryStartDate": "2024/03/01",
+      "queryEndDate": "2024/03/31"
+    },
+    "http_status": 200,
+    "downloaded_at_utc": "2026-11-14T14:49:01.115894+00:00",
+    "sha256": "dcbdc475a44adc119c3a4ff0c1ade4c523289e74bc396e05685e56eb6e471adf",
+    "bytes": 53203,
+    "file": "TX_20240301_20240331.csv"
+  },
+  {
+    "url": "https://www.taifex.com.tw/cht/3/futDataDown",
+    "method": "POST",
+    "params": {
+      "down_type": "1",
+      "commodity_id": "TX",
+      "commodity_id2": "",
+      "queryStartDate": "2024/04/01",
+      "queryEndDate": "2024/04/30"
+    },
+    "http_status": 200,
+    "downloaded_at_utc": "2026-11-14T14:49:01.536860+00:00",
+    "sha256": "a1d06caafadb04503ea522dedd42ce20ca4f1e5db517656baf88d38cefb4d882",
+    "bytes": 55205,
+    "file": "TX_20240401_20240430.csv"
+  },
+  {
+    "url": "https://www.taifex.com.tw/cht/3/futDataDown",
+    "method": "POST",
+    "params": {
+      "down_type": "1",
+      "commodity_id": "TX",
+      "commodity_id2": "",
+      "queryStartDate": "2024/05/01",
+      "queryEndDate": "2024/05/31"
+    },
+    "http_status": 200,
+    "downloaded_at_utc": "2026-11-14T14:49:03.006622+00:00",
+    "sha256": "76d4e957d10d882c2df9ca6bc101109ec2d44ebe0e3713f63133f078c3a3f1a1",
+    "bytes": 57854,
+    "file": "TX_20240501_20240531.csv"
+  },
+  {
+    "url": "https://www.taifex.com.tw/cht/3/futDataDown",
+    "method": "POST",
+    "params": {
+      "down_type": "1",
+      "commodity_id": "TX",
+      "commodity_id2": "",
+      "queryStartDate": "2024/06/01",
+      "queryEndDate": "2024/06/30"
+    },
+    "http_status": 200,
+    "downloaded_at_utc": "2026-11-14T14:49:03.445306+00:00",
+    "sha256": "42d30c35c981b978e42f8cc6e7a7b2ee86f17b2cc882a6a9d19c6bf5d84ca3e2",
+    "bytes": 48333,
+    "file": "TX_20240601_20240630.csv"
+  },
+  {
+    "url": "https://www.taifex.com.tw/cht/3/futDataDown",
+    "method": "POST",
+    "params": {
+      "down_type": "1",
+      "commodity_id": "TX",
+      "commodity_id2": "",
+      "queryStartDate": "2024/07/01",
+      "queryEndDate": "2024/07/31"
+    },
+    "http_status": 200,
+    "downloaded_at_utc": "2026-11-14T14:49:04.851378+00:00",
+    "sha256": "f1f2a8dfeae1f2a7b4e97be042b8928f399ffe3852245b2434c702d9139e1968",
+    "bytes": 53765,
+    "file": "TX_20240701_20240731.csv"
+  },
+  {
+    "url": "https://www.taifex.com.tw/cht/3/futDataDown",
+    "method": "POST",
+    "params": {
+      "down_type": "1",
+      "commodity_id": "TX",
+      "commodity_id2": "",
+      "queryStartDate": "2024/08/01",
+      "queryEndDate": "2024/08/31"
+    },
+    "http_status": 200,
+    "downloaded_at_utc": "2026-11-14T14:49:05.312911+00:00",
+    "sha256": "437d30951c4679fb014ab3594ea58f2bbc1aa938f1abec13f0d01071ef88e2fa",
+    "bytes": 53206,
+    "file": "TX_20240801_20240831.csv"
+  },
+  {
+    "url": "https://www.taifex.com.tw/cht/3/futDataDown",
+    "method": "POST",
+    "params": {
+      "down_type": "1",
+      "commodity_id": "TX",
+      "commodity_id2": "",
+      "queryStartDate": "2024/09/01",
+      "queryEndDate": "2024/09/30"
+    },
+    "http_status": 200,
+    "downloaded_at_utc": "2026-11-14T14:49:06.735985+00:00",
+    "sha256": "a639ebe042e14a28378199207393314ed76754f429738015f732abeaa9e52c8f",
+    "bytes": 43147,
+    "file": "TX_20240901_20240930.csv"
+  },
+  {
+    "url": "https://www.taifex.com.tw/cht/3/futDataDown",
+    "method": "POST",
+    "params": {
+      "down_type": "1",
+      "commodity_id": "TX",
+      "commodity_id2": "",
+      "queryStartDate": "2024/10/01",
+      "queryEndDate": "2024/10/31"
+    },
+    "http_status": 200,
+    "downloaded_at_utc": "2026-11-14T14:49:07.310590+00:00",
+    "sha256": "96f83c680c0cf2682a48b889c441d443c50155b65bcbf373960c489c7667a601",
+    "bytes": 39820,
+    "file": "TX_20241001_20241031.csv"
+  },
+  {
+    "url": "https://www.taifex.com.tw/cht/3/futDataDown",
+    "method": "POST",
+    "params": {
+      "down_type": "1",
+      "commodity_id": "TX",
+      "commodity_id2": "",
+      "queryStartDate": "2024/11/01",
+      "queryEndDate": "2024/11/30"
+    },
+    "http_status": 200,
+    "downloaded_at_utc": "2026-11-14T14:49:08.733140+00:00",
+    "sha256": "21563e99b25d510462d5788b40c53efd25bd6642d8110279c27ad4c032ec16f3",
+    "bytes": 47737,
+    "file": "TX_20241101_20241130.csv"
+  },
+  {
+    "url": "https://www.taifex.com.tw/cht/3/futDataDown",
+    "method": "POST",
+    "params": {
+      "down_type": "1",
+      "commodity_id": "TX",
+      "commodity_id2": "",
+      "queryStartDate": "2024/12/01",
+      "queryEndDate": "2024/12/31"
+    },
+    "http_status": 200,
+    "downloaded_at_utc": "2026-11-14T14:49:09.186611+00:00",
+    "sha256": "1d965c9193f2ed3aa0b6122779da31d1381087bc2e20160bfdb1d419ed2c61c3",
+    "bytes": 50164,
+    "file": "TX_20241201_20241231.csv"
+  },
+  {
+    "url": "https://www.taifex.com.tw/cht/3/futDataDown",
+    "method": "POST",
+    "params": {
+      "down_type": "1",
+      "commodity_id": "TX",
+      "commodity_id2": "",
+      "queryStartDate": "2025/01/01",
+      "queryEndDate": "2025/01/31"
+    },
+    "http_status": 200,
+    "downloaded_at_utc": "2026-11-14T14:49:10.592925+00:00",
+    "sha256": "6b9f1d31b3cc9f7c8bec06ed5f5305dc91b1d78ecb94981cd692bc89f0f8e8e5",
+    "bytes": 33195,
+    "file": "TX_20250101_20250131.csv"
+  },
+  {
+    "url": "https://www.taifex.com.tw/cht/3/futDataDown",
+    "method": "POST",
+    "params": {
+      "down_type": "1",
+      "commodity_id": "TX",
+      "commodity_id2": "",
+      "queryStartDate": "2025/02/01",
+      "queryEndDate": "2025/02/28"
+    },
+    "http_status": 200,
+    "downloaded_at_utc": "2026-11-14T14:49:11.045953+00:00",
+    "sha256": "7007410767d2e06d69a2c229db4d2b277d22b6792f491a1eed63eaeac5536943",
+    "bytes": 42451,
+    "file": "TX_20250201_20250228.csv"
+  },
+  {
+    "url": "https://www.taifex.com.tw/cht/3/futDataDown",
+    "method": "POST",
+    "params": {
+      "down_type": "1",
+      "commodity_id": "TX",
+      "commodity_id2": "",
+      "queryStartDate": "2025/03/01",
+      "queryEndDate": "2025/03/31"
+    },
+    "http_status": 200,
+    "downloaded_at_utc": "2026-11-14T14:49:12.461480+00:00",
+    "sha256": "1ea072897569eeb9c0c0c4731acfdc005b30f75a35c15f885ff7f1a91f1b2ad9",
+    "bytes": 46889,
+    "file": "TX_20250301_20250331.csv"
+  },
+  {
+    "url": "https://www.taifex.com.tw/cht/3/futDataDown",
+    "method": "POST",
+    "params": {
+      "down_type": "1",
+      "commodity_id": "TX",
+      "commodity_id2": "",
+      "queryStartDate": "2025/04/01",
+      "queryEndDate": "2025/04/30"
+    },
+    "http_status": 200,
+    "downloaded_at_utc": "2026-11-14T14:49:12.871041+00:00",
+    "sha256": "c943a1073bba0b3f8eba1ed517abe123a988811c9f489cce777cf56fd0bc0ce2",
+    "bytes": 48576,
+    "file": "TX_20250401_20250430.csv"
+  },
+  {
+    "url": "https://www.taifex.com.tw/cht/3/futDataDown",
+    "method": "POST",
+    "params": {
+      "down_type": "1",
+      "commodity_id": "TX",
+      "commodity_id2": "",
+      "queryStartDate": "2025/05/01",
+      "queryEndDate": "2025/05/31"
+    },
+    "http_status": 200,
+    "downloaded_at_utc": "2026-11-14T14:49:14.280839+00:00",
+    "sha256": "0a49d3354e145d878126cb8a80ee16111e5fd97edaa193eb60d4651a2c765ddb",
+    "bytes": 44927,
+    "file": "TX_20250501_20250531.csv"
+  },
+  {
+    "url": "https://www.taifex.com.tw/cht/3/futDataDown",
+    "method": "POST",
+    "params": {
+      "down_type": "1",
+      "commodity_id": "TX",
+      "commodity_id2": "",
+      "queryStartDate": "2025/06/01",
+      "queryEndDate": "2025/06/30"
+    },
+    "http_status": 200,
+    "downloaded_at_utc": "2026-11-14T14:49:14.681775+00:00",
+    "sha256": "0f93f6c64339ccf0ee140f62674820697610119c0bc845f76839834d5d33f902",
+    "bytes": 44438,
+    "file": "TX_20250601_20250630.csv"
+  },
+  {
+    "url": "https://www.taifex.com.tw/cht/3/futDataDown",
+    "method": "POST",
+    "params": {
+      "down_type": "1",
+      "commodity_id": "TX",
+      "commodity_id2": "",
+      "queryStartDate": "2025/07/01",
+      "queryEndDate": "2025/07/31"
+    },
+    "http_status": 200,
+    "downloaded_at_utc": "2026-11-14T14:49:16.223881+00:00",
+    "sha256": "aab1688862e85191af7d5e4385dc7a271d97910140b62bc2083072557c7cb6e8",
+    "bytes": 48505,
+    "file": "TX_20250701_20250731.csv"
+  },
+  {
+    "url": "https://www.taifex.com.tw/cht/3/futDataDown",
+    "method": "POST",
+    "params": {
+      "down_type": "1",
+      "commodity_id": "TX",
+      "commodity_id2": "",
+      "queryStartDate": "2025/08/01",
+      "queryEndDate": "2025/08/31"
+    },
+    "http_status": 200,
+    "downloaded_at_utc": "2026-11-14T14:49:16.651556+00:00",
+    "sha256": "00268d4fcdf26215106216fd2343441824b7e4f1145b0c8d104566335fc1a3bb",
+    "bytes": 46525,
+    "file": "TX_20250801_20250831.csv"
+  },
+  {
+    "url": "https://www.taifex.com.tw/cht/3/futDataDown",
+    "method": "POST",
+    "params": {
+      "down_type": "1",
+      "commodity_id": "TX",
+      "commodity_id2": "",
+      "queryStartDate": "2025/09/01",
+      "queryEndDate": "2025/09/30"
+    },
+    "http_status": 200,
+    "downloaded_at_utc": "2026-11-14T14:49:18.066638+00:00",
+    "sha256": "611addab4b4431800daf47ebd757bf01a55d74d5cb3ade8b27754fa6b66041fc",
+    "bytes": 48382,
+    "file": "TX_20250901_20250930.csv"
+  },
+  {
+    "url": "https://www.taifex.com.tw/cht/3/futDataDown",
+    "method": "POST",
+    "params": {
+      "down_type": "1",
+      "commodity_id": "TX",
+      "commodity_id2": "",
+      "queryStartDate": "2025/10/01",
+      "queryEndDate": "2025/10/31"
+    },
+    "http_status": 200,
+    "downloaded_at_utc": "2026-11-14T14:49:18.476934+00:00",
+    "sha256": "01c62c42186b29308c0a6f0ee1274b613df45b6ef3c4f0b112316fdbbca958f3",
+    "bytes": 43881,
+    "file": "TX_20251001_20251031.csv"
+  },
+  {
+    "url": "https://www.taifex.com.tw/cht/3/futDataDown",
+    "method": "POST",
+    "params": {
+      "down_type": "1",
+      "commodity_id": "TX",
+      "commodity_id2": "",
+      "queryStartDate": "2025/11/01",
+      "queryEndDate": "2025/11/30"
+    },
+    "http_status": 200,
+    "downloaded_at_utc": "2026-11-14T14:49:19.903998+00:00",
+    "sha256": "04664be791b37722d269bead0f5dbcec01a5b682947b112e20de25602057b075",
+    "bytes": 44984,
+    "file": "TX_20251101_20251130.csv"
+  },
+  {
+    "url": "https://www.taifex.com.tw/cht/3/futDataDown",
+    "method": "POST",
+    "params": {
+      "down_type": "1",
+      "commodity_id": "TX",
+      "commodity_id2": "",
+      "queryStartDate": "2025/12/01",
+      "queryEndDate": "2025/12/31"
+    },
+    "http_status": 200,
+    "downloaded_at_utc": "2026-11-14T14:49:20.347456+00:00",
+    "sha256": "69dcb18fc24078f4da46b453a8ee16a87461fc365753aba1f480f804f8d133dc",
+    "bytes": 48447,
+    "file": "TX_20251201_20251231.csv"
+  },
+  {
+    "url": "https://www.taifex.com.tw/cht/3/futDataDown",
+    "method": "POST",
+    "params": {
+      "down_type": "1",
+      "commodity_id": "TX",
+      "commodity_id2": "",
+      "queryStartDate": "2026/01/01",
+      "queryEndDate": "2026/01/31"
+    },
+    "http_status": 200,
+    "downloaded_at_utc": "2026-11-14T14:49:21.846651+00:00",
+    "sha256": "5361c05dc343abfe8ba3a3285c1d958a277defd1168233eda5d7b0a5d6b486a6",
+    "bytes": 46944,
+    "file": "TX_20260101_20260131.csv"
+  },
+  {
+    "url": "https://www.taifex.com.tw/cht/3/futDataDown",
+    "method": "POST",
+    "params": {
+      "down_type": "1",
+      "commodity_id": "TX",
+      "commodity_id2": "",
+      "queryStartDate": "2026/02/01",
+      "queryEndDate": "2026/02/28"
+    },
+    "http_status": 200,
+    "downloaded_at_utc": "2026-11-14T14:49:22.241001+00:00",
+    "sha256": "4b324638c04072c42126df222f59e3835f9663e58f010e403d7779ce1777a3e2",
+    "bytes": 28814,
+    "file": "TX_20260201_20260228.csv"
+  },
+  {
+    "url": "https://www.taifex.com.tw/cht/3/futDataDown",
+    "method": "POST",
+    "params": {
+      "down_type": "1",
+      "commodity_id": "TX",
+      "commodity_id2": "",
+      "queryStartDate": "2026/03/01",
+      "queryEndDate": "2026/03/31"
+    },
+    "http_status": 200,
+    "downloaded_at_utc": "2026-11-14T14:49:23.662963+00:00",
+    "sha256": "e3d745e492540f2a02979f5f1646527baac26de664ddb7f0f23c988790a4e9ae",
+    "bytes": 54154,
+    "file": "TX_20260301_20260331.csv"
+  },
+  {
+    "url": "https://www.taifex.com.tw/cht/3/futDataDown",
+    "method": "POST",
+    "params": {
+      "down_type": "1",
+      "commodity_id": "TX",
+      "commodity_id2": "",
+      "queryStartDate": "2026/04/01",
+      "queryEndDate": "2026/04/30"
+    },
+    "http_status": 200,
+    "downloaded_at_utc": "2026-11-14T14:49:24.078557+00:00",
+    "sha256": "55c2336dfa41e66207f8b28bec989240876987a95dabc8c8dd2ae315a464152b",
+    "bytes": 44017,
+    "file": "TX_20260401_20260430.csv"
+  },
+  {
+    "url": "https://www.taifex.com.tw/cht/3/futDataDown",
+    "method": "POST",
+    "params": {
+      "down_type": "1",
+      "commodity_id": "TX",
+      "commodity_id2": "",
+      "queryStartDate": "2026/05/01",
+      "queryEndDate": "2026/05/31"
+    },
+    "http_status": 200,
+    "downloaded_at_utc": "2026-11-14T14:49:25.561970+00:00",
+    "sha256": "15f53e5ca5d57cea7afc2cc62a48545986d3fa9d2f2bb97b4ebda97f99bde5f5",
+    "bytes": 44759,
+    "file": "TX_20260501_20260531.csv"
+  },
+  {
+    "url": "https://www.taifex.com.tw/cht/3/futDataDown",
+    "method": "POST",
+    "params": {
+      "down_type": "1",
+      "commodity_id": "TX",
+      "commodity_id2": "",
+      "queryStartDate": "2026/06/01",
+      "queryEndDate": "2026/06/30"
+    },
+    "http_status": 200,
+    "downloaded_at_utc": "2026-11-14T14:49:26.001335+00:00",
+    "sha256": "f2ef3b93fb9caa0ba6e10b3f0f29faef01eec6a1330b2494a4266e6d5fec5e8c",
+    "bytes": 45040,
+    "file": "TX_20260601_20260630.csv"
+  },
+  {
+    "url": "https://www.taifex.com.tw/cht/3/futDataDown",
+    "method": "POST",
+    "params": {
+      "down_type": "1",
+      "commodity_id": "TX",
+      "commodity_id2": "",
+      "queryStartDate": "2026/07/01",
+      "queryEndDate": "2026/07/31"
+    },
+    "http_status": 200,
+    "downloaded_at_utc": "2026-11-14T14:49:27.402328+00:00",
+    "sha256": "aec749e51e3cfcba6dba0092c94e68369f6182e653ed63d0607eaa805428c487",
+    "bytes": 48045,
+    "file": "TX_20260701_20260731.csv"
+  },
+  {
+    "url": "https://www.taifex.com.tw/cht/3/futDataDown",
+    "method": "POST",
+    "params": {
+      "down_type": "1",
+      "commodity_id": "TX",
+      "commodity_id2": "",
+      "queryStartDate": "2026/08/01",
+      "queryEndDate": "2026/08/31"
+    },
+    "http_status": 200,
+    "downloaded_at_utc": "2026-11-14T14:49:27.843456+00:00",
+    "sha256": "266c51cf22b17cd26d0dfd0587d3ad2f41712a513576ece54227ace4bfec44f0",
+    "bytes": 44746,
+    "file": "TX_20260801_20260831.csv"
+  },
+  {
+    "url": "https://www.taifex.com.tw/cht/3/futDataDown",
+    "method": "POST",
+    "params": {
+      "down_type": "1",
+      "commodity_id": "TX",
+      "commodity_id2": "",
+      "queryStartDate": "2026/09/01",
+      "queryEndDate": "2026/09/30"
+    },
+    "http_status": 200,
+    "downloaded_at_utc": "2026-11-14T14:49:29.284144+00:00",
+    "sha256": "ed317f149d41edbf886c7fbe0774868dec6483c51c2b2a0e6ba8c0de4f892429",
+    "bytes": 45933,
+    "file": "TX_20260901_20260930.csv"
+  },
+  {
+    "url": "https://www.taifex.com.tw/cht/3/futDataDown",
+    "method": "POST",
+    "params": {
+      "down_type": "1",
+      "commodity_id": "TX",
+      "commodity_id2": "",
+      "queryStartDate": "2026/10/01",
+      "queryEndDate": "2026/10/31"
+    },
+    "http_status": 200,
+    "downloaded_at_utc": "2026-11-14T14:49:29.693664+00:00",
+    "sha256": "501d3c7680820c72e1a6f5921aadadc0185e6e1ae42a1786c46e11d2501f9ed5",
+    "bytes": 42045,
+    "file": "TX_20261001_20261031.csv"
+  },
+  {
+    "url": "https://www.taifex.com.tw/cht/3/futDataDown",
+    "method": "POST",
+    "params": {
+      "down_type": "1",
+      "commodity_id": "TX",
+      "commodity_id2": "",
+      "queryStartDate": "2026/11/01",
+      "queryEndDate": "2026/11/12"
+    },
+    "http_status": 200,
+    "downloaded_at_utc": "2026-11-14T14:49:31.069272+00:00",
+    "sha256": "9f6e9f62b1588d01231f67f253cfeae96d4b49e1bed8b015feb57af131453372",
+    "bytes": 20452,
+    "file": "TX_20261101_20261112.csv"
+  }
+]

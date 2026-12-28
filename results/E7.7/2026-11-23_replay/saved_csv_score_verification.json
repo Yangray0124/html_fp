@@ -1,0 +1,13 @@
+{
+  "date": "2026-11-23",
+  "all_four_saved_CSV_scores_independently_verified": true,
+  "fixed_50_ids_and_order": true,
+  "binary_labels": true,
+  "source_1123_matches_frozen_archive": true,
+  "prediction_sha256": {
+    "retrospective_prediction_2026-11-23_D_US2_aligned.csv": "e902585655e791e583a1df05a5110505a913a7b015b002c88cd809c65450a68f",
+    "retrospective_prediction_2026-11-23_C_US2_aligned.csv": "b937528231c0827e5c622e9754f734f882995d4c8f9d42666322927ff156787b",
+    "retrospective_prediction_2026-11-23_C_legacy.csv": "c0c0e4499f279862b032ebbceee33fb412c8fb299c20acaf177b2b69a99a5afe",
+    "retrospective_prediction_2026-11-23_D_legacy.csv": "7ce0e10f53f09763d40ad4da2043b26bbecbff23348d3922fc83606e7cd58f67"
+  }
+}

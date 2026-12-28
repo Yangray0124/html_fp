@@ -1,0 +1,17 @@
+{
+  "experiment": "E7.5",
+  "status": "design only; descriptive diagnostic completed; no new model trained",
+  "period_start": "2026-09-01",
+  "period_end": "2026-11-12",
+  "days": 48,
+  "stockdays": 2400,
+  "centered_market_variance_share": 0.22900475017763555,
+  "market_mean_square_share": 0.22902230182678812,
+  "definition": "m_t = equal-weight mean adjusted close/open minus one for fixed 50 course stocks; u_it=r_it-m_t",
+  "source_sha256": "4399931dfdfded23f6780ea2a6194ebe8028da460bed8590f40bd6b79b0fb64a",
+  "limitations": [
+    "Observed decomposition, not out-of-sample predictive R-squared or forecastable fraction.",
+    "Dates and fixed course universe were previously inspected. No new holdout created.",
+    "Equal-weight 50-stock basket is a course-universe market proxy, not TAIEX."
+  ]
+}

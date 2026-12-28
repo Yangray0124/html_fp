@@ -1,0 +1,25 @@
+{
+  "experiment": "E7.4",
+  "date": "2026-11-13",
+  "selected_strategy": "D_rhoN0.1",
+  "selection_sha256": "c3a2b70005aca2736b0107f1e7aa66f5146704e0bb2a053e30b069063648d097",
+  "prediction_sha256": "433512ff8d457ab3146edea9b23f380da0e590c4ab7bca6f64b2390144b086e6",
+  "source_sha256": {
+    "data/live/E7.2/2026-11-13/TX_20261113.csv": "419c5c1ef1913d6dc9e4bdd4db4d741fc024c109711e603157e5849cdba6391a",
+    "data/1113.zip": "b476b28d76926b572fcc517fe5dfb5c58ffda3e5006a22cf64c754db1529a314",
+    "experiments/e7_4_night_penalty.py": "4e592cc24bc81046e8083225e1bdaa85a262871ed2bebe9edbe6c1854c26c4e8"
+  },
+  "actual_up": 29,
+  "changed_vs_D": 2,
+  "helpful_changes": 0,
+  "harmful_changes": 2,
+  "checks": {
+    "all_five_independent_sklearn": true,
+    "synthetic_target_values_invariance": true,
+    "original_D_reproduced": true,
+    "target_day_session_excluded": true,
+    "independent_metric_recalculation": true,
+    "selection_frozen_before_evaluation": true
+  },
+  "limitation": "Nov13 already opened before this grid was proposed. Retrospective comparison, not pristine testing. No reselection after Nov13."
+}

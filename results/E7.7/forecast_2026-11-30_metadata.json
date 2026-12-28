@@ -1,0 +1,24 @@
+{
+  "date": "2026-11-30",
+  "train_end": "2026-11-27",
+  "train_rows": 83774,
+  "night_return_pct": -0.5006353240152528,
+  "input_sha256": {
+    "teacher_1130.zip": "8cd260617384b6a798c41009469a954764b9bda01e7de2264492529128b4b64c",
+    "TX.csv": "5950e0c66eb1032556f8607f4375b4fb14fb22d0a8804b459a4efdc1c4e2477e",
+    "nasdaq.json": "a99aaa210978a77e3bced9abd5f95d94293e18ce6aebaa459d2a2939accb85f8",
+    "sp500.json": "3647369b3b4605574adff0fddcd98be712060008f68ceb36d8f1be78266580a6"
+  },
+  "forecast": {
+    "D": {
+      "generated_taipei": "2026-11-30T08:54:16.649257+08:00",
+      "up": 1,
+      "sha256": "d94b5ad296b094d7aa3e8dcf1a6a24b90b407a8ef6af3dbfa9bd9ba807c02c1b"
+    },
+    "C": {
+      "generated_taipei": "2026-11-30T08:54:16.814530+08:00",
+      "up": 2,
+      "sha256": "27d14e5f34c801608fb9777cc45d110068ebada6f7ae7677bebba4518146c2a2"
+    }
+  }
+}

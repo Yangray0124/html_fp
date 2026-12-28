@@ -1,0 +1,102 @@
+{
+  "date": "2026-11-19",
+  "inspected_at_utc": "2026-11-19T08:55:04.719080+00:00",
+  "status": "Public actual-price description; not a model forecast score",
+  "TAIEX": {
+    "close": 38426.89,
+    "change_points_vs_previous_close": -1768.02,
+    "change_pct_vs_previous_close": -4.4
+  },
+  "course_top50": {
+    "up": 3,
+    "down": 46,
+    "flat": 1,
+    "equal_weight_mean_intraday_return_pct": -4.1459965423419405,
+    "always_up_AR_pct": -4.1459965423419405,
+    "always_down_AR_pct": 4.1459965423419405
+  },
+  "top_up": [
+    {
+      "id": "2880",
+      "name": "華南金",
+      "open": 48.4,
+      "close": 48.85,
+      "intraday_return_pct": 0.9297520661157188
+    },
+    {
+      "id": "2207",
+      "name": "和泰車",
+      "open": 542.0,
+      "close": 546.0,
+      "intraday_return_pct": 0.7380073800737907
+    },
+    {
+      "id": "2412",
+      "name": "中華電",
+      "open": 165.0,
+      "close": 166.0,
+      "intraday_return_pct": 0.60606060606061
+    }
+  ],
+  "top_down": [
+    {
+      "id": "2383",
+      "name": "台光電",
+      "open": 3465.0,
+      "close": 3120.0,
+      "intraday_return_pct": -9.956709956709952
+    },
+    {
+      "id": "3008",
+      "name": "大立光",
+      "open": 4390.0,
+      "close": 3980.0,
+      "intraday_return_pct": -9.339407744874716
+    },
+    {
+      "id": "3017",
+      "name": "奇鋐",
+      "open": 2690.0,
+      "close": 2445.0,
+      "intraday_return_pct": -9.107806691449817
+    },
+    {
+      "id": "3661",
+      "name": "世芯-KY",
+      "open": 3950.0,
+      "close": 3600.0,
+      "intraday_return_pct": -8.860759493670889
+    },
+    {
+      "id": "2059",
+      "name": "川湖",
+      "open": 6500.0,
+      "close": 5940.0,
+      "intraday_return_pct": -8.615384615384613
+    }
+  ],
+  "source_urls": {
+    "twse": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20261119&type=ALLBUT0999&response=json",
+    "tpex": "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes",
+    "mis_otc": "https://mis.twse.com.tw/stock/api/getStockInfo.jsp?ex_ch=otc_8069.tw%7Cotc_3293.tw&json=1&delay=0"
+  },
+  "source_sha256": {
+    "data/live/market_2026-11-19_public/twse.json": "0b51d94ce667d499016277417ff2ed71642ba676ba2cc736994c6da77c2a176a",
+    "data/live/market_2026-11-19_public/tpex.json": "67d2b274ac99acad3670febdd6e5b0dda91fadd1493385d2485bbedbabcaaa2d",
+    "data/live/market_2026-11-19_public/mis_otc.json": "a786fed0b3ac2f4457efeb8e0992031597d699a8fdecb763b05c1899db3e2b0b",
+    "data/fin_pred_data.zip": "7433b27103107c630e293708a7ca4b7bfcec524e91ea6dc5be3e9b7d885b90e2",
+    "scripts/inspect_public_market_day.py": "b24b4929b0a53cc9a5e7a9c6869d10a79a44e9b7a2cd643e0db31be9661a100d"
+  },
+  "checks": {
+    "all_sources_target_date": true,
+    "fixed_50_unique_ids": true,
+    "positive_finite_open_close": true,
+    "OTC_regular_close_crosscheck": true
+  },
+  "limitations": [
+    "Public unadjusted prices; teacher adjusted-price confirmation pending.",
+    "TAIEX day change is vs previous close; course stock returns are own same-day close/open.",
+    "No target-date prediction file found in current workspace at inspection; earlier-date predictions not scored against this date.",
+    "This date is now opened for research. No retraining or new forecast generated."
+  ]
+}

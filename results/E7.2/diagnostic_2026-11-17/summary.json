@@ -1,0 +1,89 @@
+{
+  "target_date": "2026-11-17",
+  "status": "Forecast diagnosis only; no target outcomes read; no saved forecast modified",
+  "models": [
+    {
+      "strategy": "C_evening",
+      "predicted_up": 4,
+      "predicted_down": 46,
+      "mean_predicted_return_pct": -0.3535421564311573,
+      "min_predicted_return_pct": -0.9656254039828547,
+      "max_predicted_return_pct": 0.17294821731728777
+    },
+    {
+      "strategy": "D_evening",
+      "predicted_up": 0,
+      "predicted_down": 50,
+      "mean_predicted_return_pct": -0.7072483009064904,
+      "min_predicted_return_pct": -1.3658321812074175,
+      "max_predicted_return_pct": -0.10919337116351673
+    },
+    {
+      "strategy": "C_morning",
+      "predicted_up": 2,
+      "predicted_down": 48,
+      "mean_predicted_return_pct": -0.45220861714991223,
+      "min_predicted_return_pct": -1.0642918647016095,
+      "max_predicted_return_pct": 0.07428175659853291
+    },
+    {
+      "strategy": "D_morning",
+      "predicted_up": 0,
+      "predicted_down": 50,
+      "mean_predicted_return_pct": -0.8015924858079205,
+      "min_predicted_return_pct": -1.4601763661088476,
+      "max_predicted_return_pct": -0.20353755606494672
+    }
+  ],
+  "group_contributions": [
+    {
+      "group": "intercept",
+      "mean_contribution_pp": -0.09967556937440906,
+      "min_contribution_pp": -0.09967556937440906,
+      "max_contribution_pp": -0.09967556937440906
+    },
+    {
+      "group": "yesterday",
+      "mean_contribution_pp": -0.6113086849025826,
+      "min_contribution_pp": -1.2143273761945759,
+      "max_contribution_pp": 0.004105086968425507
+    },
+    {
+      "group": "other_history",
+      "mean_contribution_pp": 0.02388572939669896,
+      "min_contribution_pp": -0.3165644752425781,
+      "max_contribution_pp": 0.3712830664593476
+    },
+    {
+      "group": "night",
+      "mean_contribution_pp": -0.11449396092762777,
+      "min_contribution_pp": -0.11449396092762777,
+      "max_contribution_pp": -0.11449396092762777
+    }
+  ],
+  "mean_evening_C_to_morning_D_change_pp": {
+    "US_timing_change_C_pp": -0.09866646071875486,
+    "base_refit_D_minus_C_pp": -0.23488990773038051,
+    "night_direct_D_pp": -0.11449396092762777
+  },
+  "no_refit_zero_night_contribution_up_count": 0,
+  "checks": {
+    "saved_C_evening_D_morning_reproduced": true,
+    "same_training_data_across_US_timing": true,
+    "same_fitted_coefficients_across_US_timing": true,
+    "identical_base_preprocessing_C_D": true,
+    "contributions_sum_to_predictions": true,
+    "path_differences_sum_exactly": true
+  },
+  "source_forecast_hashes": {
+    "C_evening": "f9ab0c0c13ec2ab9a8fed631c39b60ed5690166e2d9d10201c249cdbe9c6dcea",
+    "D_morning": "570fd9a9dfd77508f9bfce45ba0ab994c31a3c218d73062489e31b792855c618"
+  },
+  "script_sha256": "33ee40f732a7fb4cd1bb68d8b1a3b77877111c80a208745fe57818c48e813b87",
+  "limitations": [
+    "Additive attribution describes this linear model, not causal market effects. Correlated feature contributions can offset.",
+    "Changing C to D retrains all coefficients; zeroing night contribution in fitted D is not a retrained no-night model.",
+    "Morning versus evening compares saved teacher US source cutoff policies, not proof that teacher US values were revised overnight.",
+    "No new parameter selection, no actual target-day price/label inspection, no platform submission."
+  ]
+}

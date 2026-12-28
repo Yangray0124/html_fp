@@ -1,0 +1,33 @@
+{
+  "target_date": "2026-11-18",
+  "scheduled_at_taipei": "2026-11-18T06:30:00+08:00",
+  "scheduler": "systemd user timer",
+  "unit": "html-fp-d-20261118.timer",
+  "installed_unit_directory": "/home/u4161854/.config/systemd/user",
+  "original_linger": false,
+  "restore_linger_after_job": true,
+  "retry_seconds": 600,
+  "no_new_attempt_at_or_after": "2026-11-18T08:50:00+08:00",
+  "forecast_deadline": "2026-11-18T08:55:00+08:00",
+  "per_attempt_timeout_seconds": 240,
+  "automatic_platform_submission": false,
+  "command": "/work/u4161854/html_fp/.venv/bin/python /work/u4161854/html_fp/scripts/run_nov18_D_job.py",
+  "dependency": "Host must be running with network; user lingering enabled for this one-date task and restored at success/expiry.",
+  "source_sha256": {
+    "scripts/run_nov18_D_job.py": "2ee13223c4f77d091049e1d322cf0bd88ab96b3a923bc5dcd816843438efe861",
+    "ops/html-fp-d-20261118.service": "60ce103b994ec605ccebd52accb222407eb5a846de746c0182868f66e240885b",
+    "ops/html-fp-d-20261118.timer": "edaf858e1d132089ee24dbbce909062b75d8cb960bc39129644941bdecf2eab1"
+  },
+  "verification": {
+    "timer_active": true,
+    "next_elapse_taipei": "2026-11-18T06:30:00+08:00",
+    "probe_exit_code": 0,
+    "probe": {
+      "ran_at_taipei": "2026-11-17T22:18:10.783075+08:00",
+      "purpose": "Test user systemd execution, no forecast"
+    },
+    "not_due_and_expiry_guards": true,
+    "D_premature_forecast_rejected": true,
+    "model_input_hashes_verified": true
+  }
+}

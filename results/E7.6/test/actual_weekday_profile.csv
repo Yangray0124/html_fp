@@ -1,0 +1,6 @@
+period,weekday,dates,mean_market_return_pct,median_market_return_pct,positive_market_dates,mean_stock_up_pct
+current_stage,0,2,1.512562201457336,1.512562201457336,2,60.0
+current_stage,1,2,-1.324403882174826,-1.324403882174826,1,30.0
+current_stage,2,2,0.17882904795578583,0.17882904795578583,1,53.0
+current_stage,3,2,-2.5457760892231924,-2.5457760892231924,0,17.0
+current_stage,4,2,1.947953996311055,1.947953996311055,2,73.0

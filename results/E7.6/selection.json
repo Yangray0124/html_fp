@@ -1,0 +1,8 @@
+{
+  "selected_at_utc": "2026-11-16T06:53:12.402591+00:00",
+  "strategy": "D_calendar_monday",
+  "rule": "Max 39-day validation mean Signed AR among all 3 including unchanged D; ties follow D, calendar, interactions. No choice based on Monday subgroup or November.",
+  "summary_sha256": "fe97739b2a688be9a7d834f053ed0b1939494bc605b04f6f8ec8b31cbad2584b",
+  "code_sha256": "86b09e172983768f35da36fa73425e44d0fd8a45c0ef0c95ef9de89336a06030",
+  "November_used_for_this_selection": false
+}

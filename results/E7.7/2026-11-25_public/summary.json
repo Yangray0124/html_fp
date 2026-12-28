@@ -1,0 +1,36 @@
+{
+  "date": "2026-11-25",
+  "basis": "Public close. TWSE daily quotes for 48 stocks cross-checked with MIS; MIS regular 13:30 close for 2 OTC stocks. Teacher prices pending. User reports submitting D.",
+  "up": 14,
+  "down": 33,
+  "flat": 3,
+  "forecast": {
+    "D": {
+      "up": 4,
+      "down": 46,
+      "generated_taipei": "2026-11-25T08:35:18.029510+08:00",
+      "sha256": "2a694b3f12798e7b6c8dba5a686ee90ab7797b9a8500a3eb6544d0f51ac4f67a"
+    },
+    "C": {
+      "up": 0,
+      "down": 50,
+      "generated_taipei": "2026-11-25T08:35:18.516042+08:00",
+      "sha256": "72233c30df4df552920939c1a52f86681a5f334ad4a5e3201d43b143dd4e4dc7"
+    }
+  },
+  "source_sha256": {
+    "mis": "d079a08b6e2a066972d023d8cbd028f3314b6ef880e4e8dd91d6f15b3b9077e1",
+    "twse": "37667e7cb352af23ef63e5a511886a25cdaccdcdb540239e4a86e104b680002a"
+  },
+  "models": {
+    "D": {
+      "correct": 38,
+      "AR_pct": 1.729674535268574
+    },
+    "C": {
+      "correct": 36,
+      "AR_pct": 1.3114048822163134
+    }
+  },
+  "D_minus_C_pp": 0.4182696530522607
+}

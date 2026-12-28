@@ -1,0 +1,15 @@
+{
+  "date": "2026-11-23",
+  "ids": [
+    "2383",
+    "3017",
+    "1303",
+    "2308"
+  ],
+  "official_daily_report_matches_MIS_open_and_regular_1330_close": true,
+  "source": {
+    "url": "https://mis.twse.com.tw/stock/api/getStockInfo.jsp?ex_ch=tse_2383.tw%7Ctse_3017.tw%7Ctse_1303.tw%7Ctse_2308.tw&json=1&delay=0",
+    "fetched_utc": "2026-11-23T08:36:09.947797+00:00",
+    "sha256": "643aeee0fb451e7a88cac056a2b73ca3c4488762bfd7ad0ba09395b7d36d8165"
+  }
+}

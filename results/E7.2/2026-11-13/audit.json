@@ -1,0 +1,46 @@
+{
+  "experiment": "E7.2",
+  "date": "2026-11-13",
+  "train_max_date": "2026-11-12",
+  "train_rows": 83224,
+  "lambda_value": 1.0,
+  "rho": 0.1,
+  "actual_up": 29,
+  "actual_down": 21,
+  "actual_flat": 0,
+  "public_target_features": [
+    {
+      "tx_night_return": "0.011486799444187179",
+      "tx_night_vs_prev_day_close": "0.011533651396544498",
+      "tx_night_range": "0.03851320055581288",
+      "tx_night_close_position": "0.7847263980757667",
+      "tx_night_volume_ratio20": "1.8244306068697893",
+      "tx_night_abs_return": "0.011486799444187179",
+      "tx_night_missing": "0.0",
+      "night_source_date": "2026-11-13 00:00:00",
+      "day_source_date": "2026-11-12 00:00:00",
+      "night_end_bound": "2026-11-13 05:00:00",
+      "contract": "202611"
+    }
+  ],
+  "source_sha256": {
+    "data/live/E7.2/taifex/TX_all.csv": "920d6d28281fe3aa8b07d6b5dfca4056e4d6cc4fffb512c03b9c440d4c49706a",
+    "data/live/E7.2/2026-11-13/TX_20261113.csv": "419c5c1ef1913d6dc9e4bdd4db4d741fc024c109711e603157e5849cdba6391a",
+    "data/1112.zip": "acd2aa11fdde2ea68d18b3799bc27c96e784f644557b14bb4b70c6f8548c7ed4",
+    "data/1113.zip": "b476b28d76926b572fcc517fe5dfb5c58ffda3e5006a22cf64c754db1529a314",
+    "results/E7.2/config.json": "98aeebef577901d63ee6d51600dec6efeba19d22a35f1d52b0064f7d061c11e7",
+    "scripts/evaluate_e7_2_nov13.py": "eae1d8d807fef0457d9c51af9d2083bfcf495607057ce44b2661c028b537bfd2"
+  },
+  "predictions_saved_before_scoring_sha256": "6c5c28c3f3b9cf4d9045eb9ad3c2d86669b4e08075563987c1a06064ef1213c3",
+  "checks": {
+    "frozen_implementation_hashes": true,
+    "target_day_session_excluded": true,
+    "independent_sklearn": true,
+    "saved_C_reproduced": true,
+    "valid_actual_prices_labels": true
+  },
+  "changed_vs_C": 5,
+  "helpful_changes": 3,
+  "harmful_changes": 2,
+  "limitation": "Nov13 was already seen before D design. This is a fixed-parameter retrospective replay, never an unseen test or pre-open live forecast; public snapshot publication/revision limitations remain."
+}

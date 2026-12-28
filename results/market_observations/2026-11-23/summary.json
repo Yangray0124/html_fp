@@ -1,0 +1,116 @@
+{
+  "date": "2026-11-23",
+  "inspected_at_utc": "2026-11-23T08:35:46.754320+00:00",
+  "status": "Public actual-price description; not a model forecast score",
+  "TAIEX": {
+    "close": 36811.89,
+    "change_points_vs_previous_close": 778.6,
+    "change_pct_vs_previous_close": 2.16
+  },
+  "course_top50": {
+    "up": 30,
+    "down": 17,
+    "flat": 3,
+    "equal_weight_mean_intraday_return_pct": 2.525166680118625,
+    "always_up_AR_pct": 2.525166680118625,
+    "always_down_AR_pct": -2.525166680118625
+  },
+  "top_up": [
+    {
+      "id": "2383",
+      "name": "台光電",
+      "open": 2600.0,
+      "close": 3090.0,
+      "intraday_return_pct": 18.846153846153847
+    },
+    {
+      "id": "3017",
+      "name": "奇鋐",
+      "open": 2005.0,
+      "close": 2365.0,
+      "intraday_return_pct": 17.955112219451365
+    },
+    {
+      "id": "1303",
+      "name": "南亞",
+      "open": 196.0,
+      "close": 226.5,
+      "intraday_return_pct": 15.561224489795912
+    },
+    {
+      "id": "2308",
+      "name": "台達電",
+      "open": 864.0,
+      "close": 990.0,
+      "intraday_return_pct": 14.583333333333325
+    },
+    {
+      "id": "2454",
+      "name": "聯發科",
+      "open": 3355.0,
+      "close": 3685.0,
+      "intraday_return_pct": 9.836065573770503
+    }
+  ],
+  "top_down": [
+    {
+      "id": "2886",
+      "name": "兆豐金",
+      "open": 53.4,
+      "close": 50.0,
+      "intraday_return_pct": -6.367041198501866
+    },
+    {
+      "id": "2880",
+      "name": "華南金",
+      "open": 47.2,
+      "close": 44.9,
+      "intraday_return_pct": -4.872881355932213
+    },
+    {
+      "id": "1216",
+      "name": "統一",
+      "open": 78.7,
+      "close": 75.5,
+      "intraday_return_pct": -4.06607369758577
+    },
+    {
+      "id": "2207",
+      "name": "和泰車",
+      "open": 519.0,
+      "close": 500.0,
+      "intraday_return_pct": -3.6608863198458574
+    },
+    {
+      "id": "2884",
+      "name": "玉山金",
+      "open": 39.85,
+      "close": 38.7,
+      "intraday_return_pct": -2.885821831869506
+    }
+  ],
+  "source_urls": {
+    "twse": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20261123&type=ALLBUT0999&response=json",
+    "tpex": "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes",
+    "mis_otc": "https://mis.twse.com.tw/stock/api/getStockInfo.jsp?ex_ch=otc_8069.tw%7Cotc_3293.tw&json=1&delay=0"
+  },
+  "source_sha256": {
+    "data/live/market_2026-11-23_public/twse.json": "1bb9fdf62c0a4c938258651facc8f71f87edcaa22b2cf58662f3a9889a0fe56f",
+    "data/live/market_2026-11-23_public/tpex.json": "9838c6fda66ed4b709f3a9b6f1599552d0fdee379dd0468cd732ed56edd25d77",
+    "data/live/market_2026-11-23_public/mis_otc.json": "034b621ff6037715a836afa6691272cd3530723771e0be455faa2f48b2530ac9",
+    "data/fin_pred_data.zip": "7433b27103107c630e293708a7ca4b7bfcec524e91ea6dc5be3e9b7d885b90e2",
+    "scripts/inspect_public_market_day.py": "b24b4929b0a53cc9a5e7a9c6869d10a79a44e9b7a2cd643e0db31be9661a100d"
+  },
+  "checks": {
+    "all_sources_target_date": true,
+    "fixed_50_unique_ids": true,
+    "positive_finite_open_close": true,
+    "OTC_regular_close_crosscheck": true
+  },
+  "limitations": [
+    "Public unadjusted prices; teacher adjusted-price confirmation pending.",
+    "TAIEX day change is vs previous close; course stock returns are own same-day close/open.",
+    "No target-date prediction file found in current workspace at inspection; earlier-date predictions not scored against this date.",
+    "This date is now opened for research. No retraining or new forecast generated."
+  ]
+}

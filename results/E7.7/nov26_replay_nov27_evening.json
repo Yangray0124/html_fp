@@ -1,0 +1,35 @@
+{
+  "D": {
+    "target": "2026-11-26",
+    "mode": "D",
+    "generated_taipei": "2026-11-26T23:58:43.401149+08:00",
+    "train_end": "2026-11-25",
+    "train_rows": 83674,
+    "up": 24,
+    "sha256": "8de2ba7c1598472067d00581c0d26244f0f63e4cd8c853b3cecd4e90f339c38c",
+    "status": "After-close replay using the Nov26 archive; no pre-open snapshot for this target.",
+    "correct": 23,
+    "AR_pct": -0.5522330782942895,
+    "always_down_AR_pct": -1.712849850736771,
+    "actual_up": 37,
+    "actual_down": 10,
+    "flat": 3,
+    "correct_up": 17
+  },
+  "C": {
+    "target": "2026-11-27",
+    "mode": "C",
+    "generated_taipei": "2026-11-26T23:58:45.194373+08:00",
+    "train_end": "2026-11-26",
+    "train_rows": 83724,
+    "up": 3,
+    "sha256": "f5688a61ad7f577d16c99998b79ec2c6df78eccfeac9f4115e620e22ba4d9ad8",
+    "status": "Evening C, latest available US2 teacher row Nov26; US market closed Nov26; target night incomplete."
+  },
+  "source_hashes": {
+    "teacher_1126.zip": "fa7ad61307fec0a6a9947fc55eba2ef2330baef928835faab76d9cf8b85279ad",
+    "TX.csv": "5b50b06a9e4e3d76713ca6b146f8131c8909a70013f3183866e8e8a2916d67e3",
+    "nasdaq.json": "0a1448046e35695bcd67c69be8a384f4f770cb251127d5422fef86bb0e39c023",
+    "sp500.json": "4627ea76f2a77c40d4eebc2b62f6708867ae18daa0bdf5042ae1f1a690f18e55"
+  }
+}

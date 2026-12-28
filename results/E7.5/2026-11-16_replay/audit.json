@@ -1,0 +1,35 @@
+{
+  "experiment": "E7.5",
+  "date": "2026-11-16",
+  "status": "After-close retrospective replay on already-opened public outcomes, not submitted pre-open",
+  "run_at_utc": "2026-11-16T06:49:57.847077+00:00",
+  "train_max_date": "2026-11-13",
+  "decomposed_train_rows": 82000,
+  "original_D_train_rows": 83274,
+  "selected_on_Sep_Oct": "MarketStock_Ridge",
+  "prediction_sha256": "de3a421252d986e0fa782663e6a3d025e819e6b4c0c626482145ed92c70c50f2",
+  "original_preopen_prediction_sha256": "f889af8074019d8514dd1d011cab999378eaf3bccc14d5a875f8c147eb98f02b",
+  "public_actual_sha256": "5d7f094414dd640d84a13418c36fa390534973df06d9a26ad5ea2dca45305dbb",
+  "source_sha256": {
+    "data/fin_pred_data.zip": "7433b27103107c630e293708a7ca4b7bfcec524e91ea6dc5be3e9b7d885b90e2",
+    "data/1112.zip": "acd2aa11fdde2ea68d18b3799bc27c96e784f644557b14bb4b70c6f8548c7ed4",
+    "data/live/E7.2/taifex/TX_all.csv": "920d6d28281fe3aa8b07d6b5dfca4056e4d6cc4fffb512c03b9c440d4c49706a",
+    "scripts/forecast_input_snapshots.py": "6d80f3859c1417a9d20695e30af24499c7924cbe2a39f3cba301727a1aa78d6d",
+    "experiments/e6_0_daily_online.py": "c621491188692fe44ba3ab1c9ba8890ea0db59f99e8172eec5e4cc1f4f05a27a",
+    "experiments/e7_1_grouped_ridge.py": "f4156400fdbfb043bc18a942936c7506403785c69ba7f22ea6fa41567f3b5617",
+    "experiments/e7_2_public_futures.py": "fa25c73fb582fdf1b68b58d7162dbe1243fa94c0e4492bacde04cce878869aec",
+    "data/1113.zip": "b476b28d76926b572fcc517fe5dfb5c58ffda3e5006a22cf64c754db1529a314",
+    "data/live/E7.2/2026-11-13/TX_20261113.csv": "419c5c1ef1913d6dc9e4bdd4db4d741fc024c109711e603157e5849cdba6391a",
+    "data/live/E7.2_forecast_2026-11-16/TX_20261116.csv": "4f4dd15ebd103e68a61180132bea5dc0c8e2d24d0b59a9e3f4de69ff75590ccb",
+    "experiments/e7_5_market_stock.py": "47b3126963e8383eb6bde8fd7770d15caddf170c32e0249778f6728622a2d15e",
+    "scripts/replay_e7_5_nov16.py": "7826e726408420b57f6d9575a2e28e0e0a913d369a59d576096fce2d1eefa89b"
+  },
+  "market_pred": 0.0001465856993977151,
+  "checks": {
+    "fixed_model_code_hashes": true,
+    "synthetic_today_outcome_invariance": true,
+    "original_preopen_D_scores_reproduced": true,
+    "independent_linear_equivalence": true
+  },
+  "limitation": "Public raw-price provisional scores; teacher adjusted prices not used. No Nov16 observations in fitting. No model reselection from this day."
+}

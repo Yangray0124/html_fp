@@ -1,0 +1,56 @@
+{
+  "date": "2026-11-25",
+  "train_end": "2026-11-24",
+  "train_rows": 83624,
+  "night_return_pct": -5.616599627195129,
+  "teacher_sha256": "7c20cd7ebc118ed5c5aa607c1d0c4f17320fc56a6b8d9093e9af4206a28567aa",
+  "historical_Nov23_updates": {
+    "foreign_investors_shareholding:全體外資及陸資持股比率": 50,
+    "institutional_investors_trading_summary:外陸資買賣超股數(不含外資自營商)": 50,
+    "institutional_investors_trading_summary:投信買賣超股數": 50,
+    "institutional_investors_trading_summary:自營商買賣超股數(自行買賣)": 50,
+    "institutional_investors_trading_summary:自營商買賣超股數(避險)": 50
+  },
+  "forecast": {
+    "D": {
+      "up": 4,
+      "down": 46,
+      "generated_taipei": "2026-11-25T08:35:18.029510+08:00",
+      "sha256": "2a694b3f12798e7b6c8dba5a686ee90ab7797b9a8500a3eb6544d0f51ac4f67a"
+    },
+    "C": {
+      "up": 0,
+      "down": 50,
+      "generated_taipei": "2026-11-25T08:35:18.516042+08:00",
+      "sha256": "72233c30df4df552920939c1a52f86681a5f334ad4a5e3201d43b143dd4e4dc7"
+    }
+  },
+  "different": 4,
+  "preopen_sources": {
+    "TX.csv.meta.json": {
+      "url": "https://www.taifex.com.tw/cht/3/futDataDown",
+      "params": {
+        "down_type": "1",
+        "commodity_id": "TX",
+        "commodity_id2": "",
+        "queryStartDate": "2026/11/24",
+        "queryEndDate": "2026/11/25"
+      },
+      "time": "2026-11-25T00:34:14.445288+00:00",
+      "sha256": "f6f662133a901dcfe3c61473269ff8fb0df67153455b606abdce16059968bfe4"
+    },
+    "nasdaq.json.meta.json": {
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/%5EIXIC?range=5d&interval=1d",
+      "params": null,
+      "time": "2026-11-25T00:34:14.427318+00:00",
+      "sha256": "c71d20949bef099a5d00865d6ffdcc45ed47279d29d4aefe010fb637e9e3626b"
+    },
+    "sp500.json.meta.json": {
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/%5EGSPC?range=5d&interval=1d",
+      "params": null,
+      "time": "2026-11-25T00:34:14.427920+00:00",
+      "sha256": "975234157215983a187d77d7b6ecdb80898a10068f0a96229605c2f2ca67b1e1"
+    }
+  },
+  "status": "Pre-open forecasts saved. Platform submission not confirmed; target outcomes unseen."
+}

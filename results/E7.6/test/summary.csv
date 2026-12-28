@@ -1,0 +1,4 @@
+strategy,days,correct_stockdays,stockdays,accuracy_pct,predicted_up_pct,positive_AR_days,zero_AR_days,majority_direction_correct_days,all_50_correct_days,days_accuracy_above_50pct,win_days_vs_down,mean_AR_pct,sum_daily_AR_pct,illustrative_compound_pct,max_drawdown_pct,worst_day_AR_pct
+D_calendar,10,279,500,55.8,37.6,7,0,6,0,6,5,0.4728662963588566,4.728662963588565,4.793272245949942,-1.0623941892517252,-1.0553880817567562
+D_control,10,270,500,54.0,39.8,8,0,6,0,6,5,0.31651499117259563,3.1651499117259565,3.1927467656623243,-1.0482107964627674,-1.0412036845936359
+D_calendar_monday,10,260,500,52.0,30.6,7,0,5,0,5,5,0.1925029632101728,1.925029632101728,1.823760282879916,-4.06747063039311,-3.515755044363277

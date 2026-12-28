@@ -1,0 +1,13 @@
+{
+  "unique_predictions": true,
+  "all_groups_50": true,
+  "finite_values": true,
+  "training_cutoff": "2026-11-11",
+  "training_rows": 83224,
+  "new_fits": 16,
+  "old_snapshot_changes": 0,
+  "actual_up": 14,
+  "actual_down": 36,
+  "actual_flat": 0,
+  "interpretation": "Fixed-strategy retrospective extension; not a timestamped pre-open forecast. Single-date bootstrap is uninformative."
+}

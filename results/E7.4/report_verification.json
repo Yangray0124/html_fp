@@ -1,0 +1,10 @@
+{
+  "fit_count": 240,
+  "nov13_fit_count": 5,
+  "development_stock_predictions": 12000,
+  "nov13_stock_predictions": 250,
+  "train_cutoffs": true,
+  "plus_50_rows_each_valid_day": true,
+  "independent_saved_metric_recalculation": true,
+  "selected_strategy": "D_rhoN0.1"
+}

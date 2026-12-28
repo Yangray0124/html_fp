@@ -1,0 +1,15 @@
+{
+  "experiment": "E7.4",
+  "selected_at_utc": "2026-11-14T15:21:35.319347+00:00",
+  "strategy": "D_rhoN0.1",
+  "rho_night": 0.1,
+  "lambda_value": 1.0,
+  "rho_yesterday": 0.1,
+  "development_days": 48,
+  "development_end": "2026-11-12",
+  "mean_AR_pct": 0.2634587166021267,
+  "rule": "Max 48-day mean signed AR; exact ties prefer larger rho_night. No selection using Nov13.",
+  "summary_sha256": "9bd6951ef78d03410460a1624bfc6e4fa428ff62f1b6e06d6eaf3d4af6ce4bda",
+  "code_sha256": "4e592cc24bc81046e8083225e1bdaa85a262871ed2bebe9edbe6c1854c26c4e8",
+  "nov13_used_for_selection": false
+}

@@ -1,0 +1,31 @@
+{
+  "calendar": {
+    "validation": {
+      "dates": 39,
+      "stock_predictions": 5850,
+      "fits": 117,
+      "independent_metrics": true,
+      "source_hashes": true,
+      "prediction_hashes": true
+    },
+    "test": {
+      "dates": 10,
+      "stock_predictions": 1500,
+      "fits": 30,
+      "independent_metrics": true,
+      "source_hashes": true,
+      "prediction_hashes": true
+    },
+    "nov16": {
+      "dates": 1,
+      "stock_predictions": 150,
+      "fits": 3,
+      "independent_metrics": true,
+      "source_hashes": true,
+      "prediction_hashes": true
+    }
+  },
+  "old_replay_source_hashes": true,
+  "old_replay_prediction_hash": true,
+  "selection_hash": "ef164e49c33db82691fdeb95e273b1d0d6bffd8c1e1a090eb08ae94fce9bd7a8"
+}

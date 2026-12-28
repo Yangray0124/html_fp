@@ -1,0 +1,33 @@
+{
+  "stages": {
+    "validation": {
+      "days": 39,
+      "strategies": 11,
+      "stockday_predictions": 21450,
+      "primary_fits": 234,
+      "first_train_rows": 79550,
+      "last_train_rows": 81450,
+      "source_hashes": true,
+      "prediction_hashes": true,
+      "independent_scoring": true,
+      "strict_train_cutoffs": true,
+      "train_grows_50_rows_per_day": true
+    },
+    "test": {
+      "days": 10,
+      "strategies": 11,
+      "stockday_predictions": 5500,
+      "primary_fits": 60,
+      "first_train_rows": 81500,
+      "last_train_rows": 81950,
+      "source_hashes": true,
+      "prediction_hashes": true,
+      "independent_scoring": true,
+      "strict_train_cutoffs": true,
+      "train_grows_50_rows_per_day": true
+    }
+  },
+  "selection_hash": "c91d5dcb60acc8f02350d0b0ada465bfc36722535825d7631c6c4141ea32825a",
+  "validation_summary_hash": true,
+  "all_source_and_prediction_hashes": true
+}

@@ -1,0 +1,5 @@
+strategy,correct,accuracy_pct,AR_pct,predicted_up
+D_original,42,84.0,4.149202847385779,6
+AlwaysDown,48,96.0,4.577154380147153,0
+AlwaysUp,2,4.0,-4.577154380147153,50
+Teammate,19,38.0,-0.5176308216593499,31

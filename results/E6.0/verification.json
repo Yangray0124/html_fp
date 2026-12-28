@@ -1,0 +1,16 @@
+{
+  "stockday_rows": 44650,
+  "model_fits": 752,
+  "valid_dates": 47,
+  "duplicate_prediction_keys": 0,
+  "all_date_batches_50": true,
+  "strict_training_cutoff": true,
+  "training_grows_50_per_day": true,
+  "metric_recalculation": "passed",
+  "baseline_sign_identity": "passed",
+  "feature_causality_checks": {
+    "prefix_invariance": "passed",
+    "same_day_outcome_invariance": "passed",
+    "recency_weight_direction": "passed"
+  }
+}
