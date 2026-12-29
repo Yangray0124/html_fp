@@ -21,3 +21,13 @@ venv/
 # Generated per-date aggregates (derived from the course dataset; local only)
 results/**/local_daily_*.csv
 results/**/daily_*.csv
+
+# Local LaTeX build files and duplicate of report/fonts/NotoSansTC-Regular.ttf
+/report/NotoSansTC-Regular.ttf
+/report/main.pdf
+/report/*.aux
+/report/*.log
+/report/*.out
+/report/*.synctex.gz
+/report/*.fls
+/report/*.fdb_latexmk

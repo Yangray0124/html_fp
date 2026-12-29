@@ -18,6 +18,8 @@ from e7_2_public_futures import PUBLIC, add_public, public_features
 
 END = pd.Timestamp("2026-11-12")
 DEV = pd.Timestamp("2026-09-01")
+PHASE1_START = pd.Timestamp("2026-06-01")
+PHASE1_END = pd.Timestamp("2026-09-30")
 LAMBDAS = (0.001, 0.01, 0.1, 0.5, 1, 2, 5, 10, 50, 100)
 RHOS = (0.01, 0.05, 0.1, 0.25, 0.5, 1, 2, 4, 10)
 GRID = list(product(LAMBDAS, RHOS))
@@ -113,7 +115,7 @@ def evaluate(folder: Path) -> pd.DataFrame:
           flush=True)
     params = pd.DataFrame(product(("C", "D"), LAMBDAS, RHOS), columns=KEY)
     blocks = []
-    checks = {dates[0], dates[len(dates)//2], dates[-1], DEV}
+    checks = {dates[0], dates[len(dates)//2], dates[-1], DEV, PHASE1_START, PHASE1_END}
     for i, date in enumerate(dates):
         start = int(panel.date.searchsorted(date))
         stop = start + 50
@@ -151,11 +153,18 @@ def report(daily: pd.DataFrame, out: Path) -> None:
     counts = daily.groupby("date").size()
     if not counts.eq(180).all() or daily.duplicated(["date", *KEY]).any():
         raise ValueError("Grid coverage differs across days")
+    # The earlier diagnostics overlap Phase 1. Only the 84 Phase 1 sessions select parameters.
+    phase1 = daily[daily.date.between(PHASE1_START, PHASE1_END)]
+    dates = phase1.date.drop_duplicates().sort_values()
+    if len(dates) != 84 or dates.min() != PHASE1_START or dates.max() != PHASE1_END:
+        raise ValueError("Expected 84 complete Phase 1 sessions from June 1 to September 30")
+    validation = summarize(phase1)
     recent = daily.date >= DEV
     history = summarize(daily[~recent])
     dev = summarize(daily[recent])
     fmt = "%.10g"
-    dev.to_csv(out / "validation.csv", index=False, float_format=fmt)
+    validation.to_csv(out / "validation.csv", index=False, float_format=fmt)
+    dev.to_csv(out / "development.csv", index=False, float_format=fmt)
     history.to_csv(out / "history.csv", index=False, float_format=fmt)
     periods = daily.date.dt.year.astype(str) + np.where(daily.date.dt.month <= 6, "H1", "H2")
     periods = periods.mask(daily.date.dt.year.eq(2026), "2026_Jan_Aug").mask(recent, "2026_Sep_Nov12")
@@ -183,7 +192,7 @@ def report(daily: pd.DataFrame, out: Path) -> None:
     pd.concat(panels).to_csv(out / "periods.csv", index=False, float_format=fmt)
     pd.DataFrame(forward).to_csv(out / "forward.csv", index=False, float_format=fmt)
     comparison = []
-    for name, frame in (("validation", daily[recent]), ("history", daily[~recent])):
+    for name, frame in (("phase1", phase1), ("development", daily[recent]), ("history", daily[~recent])):
         paired = frame.pivot(index=["lambda", "rho", "date"], columns="model", values="ar_pct")
         delta = paired.D - paired.C
         metrics = pd.DataFrame({"D_minus_C_pp": delta, "D_wins": delta.gt(0),
@@ -192,7 +201,7 @@ def report(daily: pd.DataFrame, out: Path) -> None:
             {"D_minus_C_pp": "mean", "D_wins": "sum", "C_wins": "sum", "ties": "sum"}
         ).reset_index().assign(period=name))
     pd.concat(comparison).to_csv(out / "night.csv", index=False, float_format=fmt)
-    print(dev.head(6).to_string(index=False))
+    print(validation.head(6).to_string(index=False))
 
 
 def main() -> None:

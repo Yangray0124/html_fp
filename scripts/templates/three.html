@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E7.7 三版逐日比較｜2026 Phase 2</title>
+<style>
+:root{color:#182e41;background:#f4f6f8;font:15px/1.6 system-ui,'Microsoft JhengHei',sans-serif;font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}body{margin:0}main{width:min(1160px,96%);margin:32px auto}
+h1{font-size:clamp(25px,3.5vw,36px);margin:4px 0;letter-spacing:-.02em}h2{font-size:19px;margin:0}
+p{margin:5px 0 14px;color:#516679}.eyebrow{font-weight:700;font-size:13px;letter-spacing:.1em;color:#007464}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+article,section{background:white;border-radius:14px;border:1px solid #dae3e8;padding:18px 22px;margin-bottom:16px}
+article{border-top:4px solid var(--c)}article b{color:var(--c);font-weight:750;font-size:28px;display:block}
+small{font-size:13px;color:#52677b}article h2{color:var(--c)}.flex{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+select,button{font:inherit;color:inherit;background:white;border:1px solid #becdd8;border-radius:8px;padding:5px 12px;cursor:pointer}
+button[aria-pressed=true]{background:#223950;color:white}button:focus-visible,select:focus-visible{outline:2px solid #257482}
+#chart{width:100%;display:block;min-width:700px} .scroll{overflow:auto}#summary{background:#eff5f7;border-radius:8px;padding:10px 14px;margin:6px 0;min-height:45px}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:14px;white-space:nowrap;text-align:right}
+td,th{padding:8px 10px;border-bottom:1px solid #e3eaee}th{background:#eaf0f5;color:#354e65}
+thead{position:sticky;top:0;z-index:1}th[colspan]{text-align:center;border-bottom:2px solid var(--c);color:var(--c)}
+th:first-child,td:first-child{text-align:left}td:nth-child(odd):not(:first-child){font-weight:600}
+td:nth-child(even),thead tr:nth-child(2) th:nth-child(odd){border-left:1px solid #e3eaee}
+tbody tr{cursor:pointer}tbody tr:hover,tbody tr.sel{background:#fff4d9}
+tbody tr.sel td:first-child{border-left:4px solid #dd922f}td.win{background:#d9f4e7;font-weight:700;color:#086346}
+td.neg{color:#ac3d37}.below{margin:12px 0 0}.tablewrap{max-height:72vh}footer{color:#546679;font-size:14px}
+@media(max-width:780px){.cards{gap:5px}article,section{padding:10px}article h2{font-size:14px}article b{font-size:17px}article small{font-size:12px}.cards{grid-template-columns:1fr}article{margin:0;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.cards{margin-bottom:12px}}
+@media print{body,main{margin:0;width:100%;background:white}.tablewrap{max-height:none}.scroll{overflow:visible}section{break-inside:avoid}thead{position:static}table{font-size:11px}td,th{padding:5px}#chart{min-width:0}}
+</style>
+<main><div class="eyebrow">E7.7　/　PHASE 2　　2026.11.16 — 12.24</div>
+<h1>三個版本，29 個交易日</h1>
+<p>每天各預測 50 支股票。累計分數為每日分數相加，不計複利。以下是固定參數後逐日重訓的事後回放。</p>
+<div id="cards" class="cards"></div>
+<section><div class="flex"><h2 id="title">累計分數</h2><div><button id="cum" aria-pressed="true">累計</button> <button id="ar" aria-pressed="false">當日</button></div></div>
+<div class="scroll"><svg viewBox="0 0 1060 325" id="chart" role="img" aria-label="三種模型的逐日得分折線圖"></svg></div>
+<div id="summary" aria-live="polite"></div><small>移到圖上的日期或點選表格列，即可查看當天分數和答對支數。淡綠底標出當天最高分，含並列。</small></section>
+<section><div class="flex"><h2>每日與累計成績</h2><label>最右兩欄顯示　<select id="pair"></select></label></div>
+<p id="delta"></p>
+<div class="scroll tablewrap"><table><thead id="head"></thead><tbody id="body"></tbody></table></div>
+<p class="below">差額單位為百分點，正值代表前者領先。分數以未四捨五入的數值運算。★ 代表原參賽版 D 的預測已和當天盤前檔核對。</p></section>
+<footer>無夜盤 C 與有夜盤 D 依 Phase 1（2026/06/01～09/30）84 天的平均每日分數各自選參數。原參賽版 D 沿用最初設定。D 與 C 的 λ 不同，因此差距同時包含參數與夜盤特徵的影響。部分資料來自事後快照，這些分數不能替代實際隊伍成績或排名。</footer>
+</main><script>
+const days=__PAYLOAD__,names=['C 無夜盤','D 驗證版','D 原參賽版'],keys=['C','D','D0'],cols=['#195fc1','#00816a','#b45318'],pars=['λ 1　ρ 0.01','λ 2　ρ 0.01','λ 1　ρ 0.1'],el=id=>document.getElementById(id),n=days.length;
+const val=(d,j,m)=>d[keys[j]+'_'+m+'_pct'],fmt=(x,k=4)=>(Math.abs(x)<0.5*10**(-k)?'0.'+'0'.repeat(k):(x>0?'+':'')+x.toFixed(k)),pct=x=>fmt(x)+'%',date=d=>d.date.slice(5).replace('-','/');
+let mode='cum',active=n-1;
+const last=days[n-1],finals=keys.map((_,j)=>val(last,j,'cum')),order=[0,1,2].sort((a,b)=>finals[b]-finals[a]);
+el('cards').innerHTML=keys.map((k,j)=>'<article style="--c:'+cols[j]+'"><h2>'+names[j]+'</h2><small>'+pars[j]+'</small><b>'+pct(finals[j])+'</b><small>平均每日 '+pct(finals[j]/n)+'　正分 '+days.filter(d=>val(d,j,'ar')>0).length+' 天</small></article>').join('');
+const pairs=order.flatMap(a=>order.filter(b=>a!==b).map(b=>[a,b]));
+el('pair').innerHTML=pairs.map(([a,b],i)=>'<option value="'+i+'">'+names[a]+' − '+names[b]+'</option>').join('');
+const x=i=>67+(960*i/(n-1));
+function choose(i){
+ active=i;const d=days[i];
+ el('summary').innerHTML='<strong>'+date(d)+'</strong>　'+names.map((v,j)=>'<span style="color:'+cols[j]+'">'+v+'　'+pct(val(d,j,mode))+'</span>（當天答對 '+d[keys[j]+'_correct']+' 支）').join('　');
+ el('cursor').setAttribute('x1',x(i));el('cursor').setAttribute('x2',x(i));
+ Array.from(el('body').rows).forEach((r,k)=>r.classList.toggle('sel',k===i));
+}
+function plot(){
+ let vs=days.flatMap(d=>keys.map((k,j)=>val(d,j,mode))),step=mode==='cum'?4:1,lo=Math.floor(Math.min(0,...vs)/step)*step,hi=Math.ceil(Math.max(...vs)/step)*step;
+ let y=v=>272-(v-lo)/(hi-lo)*246,svg='';
+ for(let z=lo;z<=hi;z+=step)svg+='<path d="M67 '+y(z)+' H1027" stroke="'+(z===0?'#91a5b4':'#dce5eb')+'"/><text x="55" y="'+(y(z)+5)+'" fill="#546779" font-size="14" text-anchor="end">'+z+'%</text>';
+ days.forEach((d,i)=>{if(i%2===0)svg+='<text x="'+x(i)+'" y="303" font-size="14" fill="#546779" text-anchor="middle">'+date(d)+'</text>'});
+ svg+='<line id="cursor" stroke="#7c8993" y1="15" y2="276" stroke-dasharray="4 3"/>';
+ keys.forEach((k,j)=>{svg+='<polyline points="'+days.map((d,i)=>x(i)+','+y(val(d,j,mode))).join(' ')+'" stroke="'+cols[j]+'" stroke-linejoin="round" stroke-width="2.7" fill="none"/>'+days.map((d,i)=>'<circle cx="'+x(i)+'" cy="'+y(val(d,j,mode))+'" r="3.5" stroke="white" stroke-width="1" fill="'+cols[j]+'"/>').join('')});
+ svg+=days.map((d,i)=>'<rect x="'+(x(i)-17)+'" y="12" width="34.5" height="300" fill="transparent" data-i="'+i+'"/>').join('');
+ el('chart').innerHTML=svg;
+ el('title').textContent=mode==='cum'?'累計分數':'當日分數';
+ for(let m of ['cum','ar'])el(m).setAttribute('aria-pressed',String(m===mode));
+ choose(active)
+}
+function draw(){
+ const [a,b]=pairs[+el('pair').value||0],diff=(d,m)=>val(d,a,m)-val(d,b,m);
+ const cnt=days.filter(d=>diff(d,'ar')>1e-10).length,loss=days.filter(d=>diff(d,'ar')< -1e-10).length;
+ el('delta').textContent=names[a]+' 對 '+names[b]+'　'+cnt+' 勝、'+loss+' 負、'+(n-cnt-loss)+' 平。期末差額 '+fmt(diff(last,'cum'))+' 個百分點。';
+ el('head').innerHTML='<tr><th rowspan="2">日期</th>'+names.map((v,j)=>'<th colspan="2" style="--c:'+cols[j]+'">'+v+'</th>').join('')+'<th colspan="2" style="--c:#43536b">差額（百分點）</th></tr><tr>'+('<th>當日</th><th>累計</th>').repeat(4)+'</tr>';
+ let cell=(v,w=false,u='%')=>'<td class="'+(w?'win':v<0?'neg':'')+'">'+fmt(v)+u+'</td>';
+ el('body').innerHTML=days.map((d,i)=>{let mx=Math.max(...keys.map((k,j)=>val(d,j,'ar')));
+ return '<tr><td>'+date(d)+(d.D0_matched?' ★':'')+'</td>'+keys.map((k,j)=>cell(val(d,j,'ar'),Math.abs(val(d,j,'ar')-mx)<1e-10)+cell(val(d,j,'cum'))).join('')+cell(diff(d,'ar'),false,'')+cell(diff(d,'cum'),false,'')+'</tr>'}).join('');
+ Array.from(el('body').rows).forEach((r,i)=>r.onclick=()=>choose(i))
+}
+el('pair').onchange=()=>{draw();choose(active)};
+for(let m of ['cum','ar'])el(m).onclick=()=>{mode=m;plot()};
+el('chart').onpointermove=el('chart').onclick=e=>{let k=e.target.dataset.i;if(k!==undefined&&+k!==active)choose(+k)};
+draw();plot();
+</script></html>

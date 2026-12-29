@@ -1,0 +1,51 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>180 組參數排名｜E7.7</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5f8;color:#153246;font:15px/1.55 system-ui,'Microsoft JhengHei',sans-serif;font-variant-numeric:tabular-nums}main{max-width:1180px;padding:3% 2%;margin:auto}h1{margin:3px 0;font-size:clamp(24px,3vw,33px)}h2{font-size:19px;margin:0}p{margin:6px 0 12px;color:#516779}section{background:white;border:1px solid #dce4ea;border-radius:14px;margin-top:16px;padding:18px}.line{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between}small{font-size:13px;color:#566e7c}strong{color:#006e66}select,button{background:white;color:#183950;font:inherit;border-radius:7px;border:1px solid #b8cbd6;padding:5px 9px;cursor:pointer}table{border-spacing:0;white-space:nowrap;text-align:right;width:100%;font-size:14px}td,th{border-bottom:1px solid #e2e9ed;padding:8px 10px}th{background:#eaf0f5;color:#344e63;position:sticky;top:0}th:first-child,td:first-child{text-align:left}tbody tr:hover{background:#f5f9fc}tr.sel{background:#daf4eb}td b{color:#016557}tr[data-row]{cursor:pointer}.scroll{overflow:auto}#rankbox{max-height:58vh}#details{max-height:45vh}#chart{display:block;min-width:690px;width:100%}#legend{line-height:1.9}.nav{display:flex;gap:6px;flex-wrap:wrap}#desc{background:#eff6f7;padding:10px 14px;border-radius:9px}summary{cursor:pointer}button[aria-pressed=true]{color:white;background:#183950}td button{font-size:13px;padding:2px 8px}.neg{color:#a34530}footer{font-size:14px;color:#465e72;margin-top:16px}
+</style>
+<main><strong>E7.7　 /　 2026.11.16 — 12.24　 /　 Phase 2 回放</strong>
+<h1>29 個交易日，180 組設定</h1>
+<p>C 無夜盤，D 加入 7 項台指期夜盤特徵。每組固定 λ、ρ，每天只用預測日以前的答案重新訓練。名次限本次回放，與官方隊伍排名無關。</p>
+<section><div class="line"><h2>比較兩組參數</h2><div class="nav"><button id="cum">累計分數</button><button id="day">當日分數</button></div></div>
+<p class="nav"><label style="color:#006e66">● 主選 <select id="pick"></select></label><label style="color:#265fbb">● 對照 <select id="base"></select></label></p>
+<div id="desc"></div><div class="scroll"><svg id="chart" viewBox="0 0 1020 267" role="img" aria-label="逐日分數比較"></svg></div><p id="legend"></p>
+<details><summary>展開 29 天分數與差距</summary><div class="scroll" id="details"><table><thead><tr><th>日期</th><th>主選當日</th><th>對照當日</th><th>當日差</th><th>主選累計</th><th>對照累計</th><th>累計差</th></tr></thead><tbody id="dates"></tbody></table></div></details>
+</section>
+<section><div class="line"><h2>完整排名</h2><div class="nav"><select id="filter" aria-label="模型"><option value="">全部模型</option><option value="C">C 無夜盤</option><option value="D">D 含夜盤</option></select><select id="sort" aria-label="排序"><option value="rank">29 天累計排名</option><option value="rank_84">Phase 1 驗證排名</option><option value="rank_48">48 天排名</option><option value="rank_872">872 天排名</option><option value="accuracy_pct">正確率由高到低</option><option value="positive">正分天數由多到少</option></select></div></div>
+<p>點選任一列即可設為主選。表中名次以全部 180 組計算，同分並列，分差單位為百分點。</p>
+<div class="scroll" id="rankbox"><table><thead><tr><th>29 天名次</th><th>版本</th><th>λ</th><th>ρ</th><th>累計</th><th>每日平均</th><th>正分天</th><th>正確率</th><th>比原版 D</th><th>Phase 1 名次</th><th>驗證日均</th><th>48 天名次</th><th>872 天名次</th></tr></thead><tbody id="rank"></tbody></table></div>
+</section>
+<footer>原版 D 用 λ = 1、ρ = 0.1。Phase 1 驗證採用 2026/06/01 至 09/30 全部 84 天。另兩段與驗證期重疊，僅供參考。48 天涵蓋 2026/09/01 至 11/12，872 天涵蓋 2023/01 至 2026/08。全填 0 基準的當日得分是 50 支股票平均盤中報酬的相反數。累計分數直接加總。部分資料為事後快照，這段已用於選參數，無法作為獨立測試。</footer>
+</main>
+<script>
+const {rows,dates,ar,down}=__PAYLOAD__, $=id=>document.getElementById(id),fmt=(x,d=4)=>(x>1e-9?'+':'')+(Math.abs(x)<1e-9?0:x).toFixed(d),pct=x=>fmt(x)+'%',sum=a=>a.reduce((p,v)=>p+v,0),acc=a=>{let t=0;return a.map(v=>t+=v)},date=i=>dates[i].slice(5).replace('-','/'),orig=rows.findIndex(r=>r.model==='D'&&r.lambda===1&&r.rho===.1);
+let mode='cum';
+ar.push(down);
+const names=rows.map((r,i)=>'#'+r.rank+'　'+r.model+'　λ '+r.lambda+'　ρ '+r.rho+(i===orig?'　原版':'')).concat('全填 0');
+for(const id of ['pick','base'])$(id).innerHTML=names.slice(0,id==='pick'?180:181).map((v,i)=>'<option value="'+i+'">'+v+'</option>').join('');
+$('pick').value=rows.findIndex(r=>r.rank_84===1);$('base').value=orig;
+function ranking(){
+ const k=$('sort').value,dir=['positive','accuracy_pct'].includes(k)?-1:1;
+ const list=rows.map((r,i)=>({...r,i})).filter(r=>!$('filter').value||r.model===$('filter').value).sort((a,b)=>dir*(a[k]-b[k]));
+ $('rank').innerHTML=list.map(r=>'<tr data-row="'+r.i+'" class="'+(r.i===+$('pick').value?'sel':'')+'"><td><button>#'+r.rank+'</button></td><td>'+r.model+(r.i===orig?' 原版':'')+'</td><td>'+r.lambda+'</td><td>'+r.rho+'</td><td><b>'+pct(r.total_pct)+'</b></td><td>'+pct(r.avg_pct)+'</td><td>'+r.positive+'</td><td>'+r.accuracy_pct.toFixed(2)+'%</td><td>'+fmt(r.vs_original_pp)+'</td><td>'+r.rank_84+'</td><td>'+pct(r.avg_84_pct)+'</td><td>'+r.rank_48+'</td><td>'+r.rank_872+'</td></tr>').join('');
+}
+function draw(){
+ const p=+$('pick').value,q=+$('base').value,a=ar[p],b=ar[q],u=acc(a),v=acc(b),gap=a.map((x,i)=>x-b[i]),win=gap.filter(x=>x>1e-9).length,loss=gap.filter(x=>x< -1e-9).length;
+ $('desc').innerHTML='<strong>主選 '+pct(sum(a))+'</strong>　對照 '+pct(sum(b))+'　相差 <b>'+fmt(sum(gap))+' 個百分點</b>　'+win+' 勝、'+loss+' 負、'+(29-win-loss)+' 平。逐一去掉一天的分數後，主選有 '+rows[p].top5_if_drop_one+' 次排進前五。';
+ const series=mode==='cum'?[u,v]:[a,b],step=mode==='cum'?5:1,vs=series.flat(),lo=Math.floor(Math.min(0,...vs)/step)*step,hi=Math.ceil(Math.max(0,...vs)/step)*step;
+ const X=i=>65+i*33,Y=n=>221-195*(n-lo)/(hi-lo);
+ let svg='';
+ for(let i=lo;i<=hi;i+=step)svg+='<path d="M65 '+Y(i)+' H989" stroke="'+(i===0?'#889fb2':'#dbe4ec')+'"/><text x="52" y="'+(Y(i)+5)+'" fill="#51697b" text-anchor="end" font-size="14">'+i+'%</text>';
+ for(let i=0;i<29;i+=2)svg+='<text x="'+X(i)+'" y="248" text-anchor="middle" font-size="14" fill="#51697b">'+date(i)+'</text>';
+ series.forEach((vals,j)=>{const color=['#007765','#265fbb'][j];svg+='<polyline stroke="'+color+'" stroke-width="2.6" fill="none" points="'+vals.map((z,i)=>X(i)+','+Y(z)).join(' ')+'"/>'+vals.map((z,i)=>'<circle cx="'+X(i)+'" cy="'+Y(z)+'" r="3.6" stroke="white" fill="'+color+'"/>').join('')});
+ $('chart').innerHTML=svg+dates.map((_,i)=>'<rect x="'+(X(i)-16.5)+'" y="8" width="33" height="247" fill="transparent" data-x="'+i+'"/>').join('');
+ for(const id of ['cum','day'])$(id).setAttribute('aria-pressed',String(mode===id));
+ $('dates').innerHTML=dates.map((_,i)=>'<tr><td>'+date(i)+'</td>'+[a[i],b[i],gap[i],u[i],v[i],u[i]-v[i]].map((n,k)=>'<td class="'+(n< -1e-9?'neg':'')+'">'+fmt(n)+(k%3===2?'':'%')+'</td>').join('')+'</tr>').join('');
+ function show(i){$('legend').textContent=date(i)+(mode==='cum'?' 累計':' 當日')+'　主選 '+pct(series[0][i])+'　對照 '+pct(series[1][i])+'　差 '+fmt(series[0][i]-series[1][i])+' 個百分點'}
+ $('chart').onpointermove=$('chart').onclick=e=>{if(e.target.dataset.x!=null)show(+e.target.dataset.x)};show(28);ranking()
+}
+$('rank').onclick=e=>{const r=e.target.closest('tr');if(r){$('pick').value=r.dataset.row;draw();$('pick').scrollIntoView({block:'center'})}};
+for(const k of ['filter','sort'])$(k).onchange=ranking;
+for(const k of ['pick','base'])$(k).onchange=draw;
+for(const k of ['cum','day'])$(k).onclick=()=>{mode=k;draw()};draw();
+</script></html>

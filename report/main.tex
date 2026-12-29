@@ -1,0 +1,86 @@
+% !TeX program = xelatex
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=17mm,top=14.5mm,bottom=15.5mm]{geometry}
+\usepackage{fontspec,xeCJK}
+\usepackage{amsmath,amssymb,booktabs,tabularx,array,graphicx,xcolor,enumitem}
+\usepackage[hidelinks]{hyperref}
+
+% 英數與數學公式採用經典 LaTeX Latin Modern（fontspec 預設）
+% 中文字型：Overleaf 優先使用內建 Noto Serif/Sans CJK TC；本機退回 fonts/ 靜態實例字型
+\IfFontExistsTF{Noto Serif CJK TC}{%
+  \setCJKmainfont[BoldFont={Noto Serif CJK TC Bold},AutoFakeSlant=0.15]{Noto Serif CJK TC}%
+}{%
+  \setCJKmainfont[Path=fonts/,BoldFont={NotoSerifTC-Bold.ttf},AutoFakeSlant=0.15]{NotoSerifTC-Regular.ttf}%
+}
+\IfFontExistsTF{Noto Sans CJK TC}{%
+  \setCJKsansfont[BoldFont={Noto Sans CJK TC Bold},AutoFakeSlant=0.15]{Noto Sans CJK TC}%
+  \setCJKmonofont{Noto Sans CJK TC}%
+}{%
+  \setCJKsansfont[Path=fonts/,BoldFont={NotoSansTC-Bold.ttf},AutoFakeSlant=0.15]{NotoSansTC-Regular.ttf}%
+  \setCJKmonofont[Path=fonts/]{NotoSansTC-Regular.ttf}%
+}
+\XeTeXlinebreaklocale "zh"
+\XeTeXlinebreakskip = 0pt plus 1pt
+
+% 配色定義（與先前 C/D 簡報與方法稿風格一致）
+\definecolor{deep}{HTML}{173A4B}
+\definecolor{accent}{HTML}{1A5E8A}
+\definecolor{pros}{HTML}{137333}
+\definecolor{cons}{HTML}{B3261E}
+\definecolor{muted}{HTML}{5F6368}
+\definecolor{softbg}{HTML}{F4F6F8}
+\definecolor{warnbg}{HTML}{FEF7E0}
+\definecolor{warnbd}{HTML}{E6C86E}
+\definecolor{rulecol}{HTML}{D0D7DE}
+
+% 共用版面巨集（匯入全組報告時可保留相同巨集）
+\newcommand{\topic}[1]{%
+  \par\vspace{8pt}%
+  {\large\sffamily\bfseries\color{deep}#1}\par\vspace{2pt}%
+  {\color{accent}\hrule height 0.7pt}\vspace{4pt}%
+}
+\newcommand{\subtopic}[1]{%
+  \par\vspace{5pt}%
+  {\normalsize\sffamily\bfseries\color{accent}#1}\par\vspace{2pt}%
+}
+\newcommand{\callout}[2]{%
+  \par\vspace{4pt}%
+  \noindent\fcolorbox{warnbd}{warnbg}{%
+    \begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}%
+      \small\linespread{1.15}\selectfont
+      \textbf{\color{deep}#1}#2%
+    \end{minipage}%
+  }%
+  \par\vspace{4pt}%
+}
+\newcommand{\eqbox}[1]{%
+  \par\vspace{3pt}%
+  \noindent\colorbox{softbg}{%
+    \begin{minipage}{\dimexpr\linewidth-2\fboxsep\relax}%
+      \vspace{1pt}#1\vspace{1pt}%
+    \end{minipage}%
+  }%
+  \par\vspace{3pt}%
+}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{2.5pt}
+\linespread{1.14}
+\setlist{nosep, leftmargin=1.4em, itemsep=1.0pt, topsep=1.5pt}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+
+\begin{document}
+
+% 頁首標題區
+{\footnotesize\sffamily\color{muted}
+  NTU Machine Learning (Fall 2026) \quad/\quad Final Project Report (Individual Section) \quad/\quad B13901175
+}\par\vspace{2pt}
+{\LARGE\sffamily\bfseries\color{deep}以逐日重訓時間加權分組嶺迴歸預測台股盤中報酬}\par\vspace{2pt}
+{\large\sffamily\color{accent}E7.7 模型 C（無夜盤，63 特徵）與模型 D（含台指期夜盤，70 特徵）}\par\vspace{3pt}
+{\color{rulecol}\hrule height 1pt}\vspace{2pt}
+
+\input{b13901175_section}
+
+\end{document}

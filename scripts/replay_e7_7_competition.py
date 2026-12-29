@@ -55,8 +55,8 @@ def check_capture(folder: Path, date: str, mode: str, ids: list[str], score: np.
     return True
 
 
-def forecast(t: pd.Timestamp, raw: pd.DataFrame, global_data: pd.DataFrame,
-             ids: list[str], tx: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
+def session_frames(t: pd.Timestamp, raw: pd.DataFrame, global_data: pd.DataFrame,
+             ids: list[str], tx: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, list[str], dict]:
     # Limit inputs before calling the same feature builder used for live predictions.
     history = raw.loc[raw.date < t]
     g = global_data.loc[global_data.date <= t].copy()
@@ -70,6 +70,12 @@ def forecast(t: pd.Timestamp, raw: pd.DataFrame, global_data: pd.DataFrame,
         raise ValueError(f"Incomplete or misaligned features on {t}")
     meta = dict(date=str(t.date()), train_end=str(tr.date.max().date()), train_rows=len(tr),
                 contract=night.contract, night_pct=100 * night.tx_night_return)
+    return tr, te, base, meta
+
+
+def forecast(t: pd.Timestamp, raw: pd.DataFrame, global_data: pd.DataFrame,
+             ids: list[str], tx: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
+    tr, te, base, meta = session_frames(t, raw, global_data, ids, tx)
     result = pd.DataFrame({"date": meta["date"], "id": ids})
     for mode, cols in [("C", base), ("D", base + PUBLIC)]:
         score = predict(tr, te, cols)[0]
@@ -80,15 +86,13 @@ def forecast(t: pd.Timestamp, raw: pd.DataFrame, global_data: pd.DataFrame,
     return result, meta
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--data", type=Path, default=ROOT / "data", help="Historical project data folder")
-    parser.add_argument("--bundle", type=Path, default=ROOT.parent / "html_fp_local_20261227.zip")
-    args = parser.parse_args()
-    base = args.data / "fin_pred_data.zip"
-    frozen = args.data / "1112.zip"
-    history = args.data / "live/E7.2/taifex/TX_all.csv"
-    with ZipFile(args.bundle) as bundle:
+def load_inputs(data: Path, bundle_path: Path) -> tuple[
+    pd.DataFrame, pd.DataFrame, list[str], pd.DataFrame, pd.DataFrame, pd.DataFrame, dict[str, str]
+]:
+    base = data / "fin_pred_data.zip"
+    frozen = data / "1112.zip"
+    history = data / "live/E7.2/taifex/TX_all.csv"
+    with ZipFile(bundle_path) as bundle:
         raw, g, ids = read_inputs(base, io.BytesIO(bundle.read("data.zip")), DAYS[-1])
         tx = load_tx(history, bundle)
         ref = pd.read_csv(io.BytesIO(bundle.read("ntu_ml_report/phase2_daily.csv"))).set_index("date")
@@ -104,6 +108,16 @@ def main() -> None:
     g = pd.concat([old_g, g.loc[g.date > cutoff]], ignore_index=True)
     if list(ref.index) != DAYS.strftime("%Y-%m-%d").tolist() or len(ids) != 50:
         raise ValueError("Unexpected competition schedule or universe")
+    hashes = {p.name: sha(p) for p in (base, frozen, history, bundle_path)}
+    return raw, g, ids, tx, ref, nights, hashes
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--data", type=Path, default=ROOT / "data", help="Historical project data folder")
+    parser.add_argument("--bundle", type=Path, default=ROOT.parent / "html_fp_local_20261227.zip")
+    args = parser.parse_args()
+    raw, g, ids, tx, ref, nights, hashes = load_inputs(args.data, args.bundle)
     daily, records = [], []
     with threadpool_limits(limits=2):
         for t in DAYS:
@@ -137,7 +151,6 @@ def main() -> None:
     summary["D_cumulative_pct"] = summary.D_ar_pct.cumsum()
     summary.to_csv(OUT / "daily.csv", index=False, float_format="%.10f")
     pd.concat(records).to_csv(OUT / "stockdays.csv", index=False, float_format="%.12f")
-    hashes = {p.name: sha(p) for p in (base, frozen, history, args.bundle)}
     (OUT / "inputs.json").write_text(json.dumps(hashes, indent=2) + "\n", encoding="utf-8")
     print(summary[["C_ar_pct", "D_ar_pct", "down_ar_pct"]].agg(["mean", "sum"]))
     print("Matched archived D dates:", summary.loc[summary.D_matched, "date"].tolist())

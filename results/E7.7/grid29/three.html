@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E7.7 三版逐日比較｜2026 Phase 2</title>
+<style>
+:root{color:#182e41;background:#f4f6f8;font:15px/1.6 system-ui,'Microsoft JhengHei',sans-serif;font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}body{margin:0}main{width:min(1160px,96%);margin:32px auto}
+h1{font-size:clamp(25px,3.5vw,36px);margin:4px 0;letter-spacing:-.02em}h2{font-size:19px;margin:0}
+p{margin:5px 0 14px;color:#516679}.eyebrow{font-weight:700;font-size:13px;letter-spacing:.1em;color:#007464}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+article,section{background:white;border-radius:14px;border:1px solid #dae3e8;padding:18px 22px;margin-bottom:16px}
+article{border-top:4px solid var(--c)}article b{color:var(--c);font-weight:750;font-size:28px;display:block}
+small{font-size:13px;color:#52677b}article h2{color:var(--c)}.flex{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+select,button{font:inherit;color:inherit;background:white;border:1px solid #becdd8;border-radius:8px;padding:5px 12px;cursor:pointer}
+button[aria-pressed=true]{background:#223950;color:white}button:focus-visible,select:focus-visible{outline:2px solid #257482}
+#chart{width:100%;display:block;min-width:700px} .scroll{overflow:auto}#summary{background:#eff5f7;border-radius:8px;padding:10px 14px;margin:6px 0;min-height:45px}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:14px;white-space:nowrap;text-align:right}
+td,th{padding:8px 10px;border-bottom:1px solid #e3eaee}th{background:#eaf0f5;color:#354e65}
+thead{position:sticky;top:0;z-index:1}th[colspan]{text-align:center;border-bottom:2px solid var(--c);color:var(--c)}
+th:first-child,td:first-child{text-align:left}td:nth-child(odd):not(:first-child){font-weight:600}
+td:nth-child(even),thead tr:nth-child(2) th:nth-child(odd){border-left:1px solid #e3eaee}
+tbody tr{cursor:pointer}tbody tr:hover,tbody tr.sel{background:#fff4d9}
+tbody tr.sel td:first-child{border-left:4px solid #dd922f}td.win{background:#d9f4e7;font-weight:700;color:#086346}
+td.neg{color:#ac3d37}.below{margin:12px 0 0}.tablewrap{max-height:72vh}footer{color:#546679;font-size:14px}
+@media(max-width:780px){.cards{gap:5px}article,section{padding:10px}article h2{font-size:14px}article b{font-size:17px}article small{font-size:12px}.cards{grid-template-columns:1fr}article{margin:0;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.cards{margin-bottom:12px}}
+@media print{body,main{margin:0;width:100%;background:white}.tablewrap{max-height:none}.scroll{overflow:visible}section{break-inside:avoid}thead{position:static}table{font-size:11px}td,th{padding:5px}#chart{min-width:0}}
+</style>
+<main><div class="eyebrow">E7.7　/　PHASE 2　　2026.11.16 — 12.24</div>
+<h1>三個版本，29 個交易日</h1>
+<p>每天各預測 50 支股票。累計分數為每日分數相加，不計複利。以下是固定參數後逐日重訓的事後回放。</p>
+<div id="cards" class="cards"></div>
+<section><div class="flex"><h2 id="title">累計分數</h2><div><button id="cum" aria-pressed="true">累計</button> <button id="ar" aria-pressed="false">當日</button></div></div>
+<div class="scroll"><svg viewBox="0 0 1060 325" id="chart" role="img" aria-label="三種模型的逐日得分折線圖"></svg></div>
+<div id="summary" aria-live="polite"></div><small>移到圖上的日期或點選表格列，即可查看當天分數和答對支數。淡綠底標出當天最高分，含並列。</small></section>
+<section><div class="flex"><h2>每日與累計成績</h2><label>最右兩欄顯示　<select id="pair"></select></label></div>
+<p id="delta"></p>
+<div class="scroll tablewrap"><table><thead id="head"></thead><tbody id="body"></tbody></table></div>
+<p class="below">差額單位為百分點，正值代表前者領先。分數以未四捨五入的數值運算。★ 代表原參賽版 D 的預測已和當天盤前檔核對。</p></section>
+<footer>無夜盤 C 與有夜盤 D 依 Phase 1（2026/06/01～09/30）84 天的平均每日分數各自選參數。原參賽版 D 沿用最初設定。D 與 C 的 λ 不同，因此差距同時包含參數與夜盤特徵的影響。部分資料來自事後快照，這些分數不能替代實際隊伍成績或排名。</footer>
+</main><script>
+const days=[{"date":"2026-11-16","down_ar_pct":4.577154380147,"C_ar_pct":3.935457959492,"C_correct":40,"D_ar_pct":3.935457959492,"D_correct":40,"D0_ar_pct":3.782730686764,"D0_correct":39,"D0_matched":false,"C_cum_pct":3.935457959492,"D_cum_pct":3.935457959492,"D0_cum_pct":3.782730686764},{"date":"2026-11-17","down_ar_pct":-0.159309215044,"C_ar_pct":-0.270052600413,"C_correct":27,"D_ar_pct":-0.159309215044,"D_correct":30,"D0_ar_pct":-0.269133324868,"D0_correct":28,"D0_matched":false,"C_cum_pct":3.665405359079,"D_cum_pct":3.776148744448,"D0_cum_pct":3.513597361897},{"date":"2026-11-18","down_ar_pct":1.376778763644,"C_ar_pct":-0.031870243153,"C_correct":27,"D_ar_pct":0.367836301724,"D_correct":29,"D0_ar_pct":0.339093786754,"D0_correct":28,"D0_matched":true,"C_cum_pct":3.633535115926,"D_cum_pct":4.143985046172,"D0_cum_pct":3.852691148651},{"date":"2026-11-19","down_ar_pct":4.145996542342,"C_ar_pct":4.047469246234,"C_correct":46,"D_ar_pct":4.071711670476,"D_correct":47,"D0_ar_pct":4.047469246234,"D0_correct":46,"D0_matched":false,"C_cum_pct":7.68100436216,"D_cum_pct":8.215696716648,"D0_cum_pct":7.900160394885},{"date":"2026-11-20","down_ar_pct":3.222769275692,"C_ar_pct":2.799984056099,"C_correct":43,"D_ar_pct":2.248698278653,"D_correct":38,"D0_ar_pct":1.446296298087,"D0_correct":34,"D0_matched":false,"C_cum_pct":10.480988418259,"D_cum_pct":10.464394995302,"D0_cum_pct":9.346456692971},{"date":"2026-11-23","down_ar_pct":-2.525166680119,"C_ar_pct":2.705288418214,"C_correct":31,"D_ar_pct":2.793721851624,"D_correct":32,"D0_ar_pct":2.525166680119,"D0_correct":31,"D0_matched":false,"C_cum_pct":13.186276836473,"D_cum_pct":13.258116846925,"D0_cum_pct":11.87162337309},{"date":"2026-11-24","down_ar_pct":0.33061401078,"C_ar_pct":0.33061401078,"C_correct":33,"D_ar_pct":0.391568746659,"D_correct":32,"D0_ar_pct":0.24320474704,"D0_correct":30,"D0_matched":false,"C_cum_pct":13.516890847252,"D_cum_pct":13.649685593585,"D0_cum_pct":12.11482812013},{"date":"2026-11-25","down_ar_pct":1.311404882216,"C_ar_pct":1.311404882216,"C_correct":36,"D_ar_pct":1.54785635345,"D_correct":37,"D0_ar_pct":1.729674535269,"D0_correct":38,"D0_matched":true,"C_cum_pct":14.828295729469,"D_cum_pct":15.197541947035,"D0_cum_pct":13.844502655398},{"date":"2026-11-26","down_ar_pct":-1.712849850737,"C_ar_pct":-0.353110113195,"C_correct":24,"D_ar_pct":-0.639799532991,"D_correct":23,"D0_ar_pct":-0.552233078294,"D0_correct":23,"D0_matched":false,"C_cum_pct":14.475185616273,"D_cum_pct":14.557742414044,"D0_cum_pct":13.292269577104},{"date":"2026-11-27","down_ar_pct":0.517786865204,"C_ar_pct":0.322550246409,"C_correct":30,"D_ar_pct":0.322550246409,"D_correct":30,"D0_ar_pct":0.393486207,"D0_correct":31,"D0_matched":false,"C_cum_pct":14.797735862682,"D_cum_pct":14.880292660453,"D0_cum_pct":13.685755784104},{"date":"2026-11-30","down_ar_pct":-0.465262879116,"C_ar_pct":-0.472208213075,"C_correct":24,"D_ar_pct":-0.540625225205,"D_correct":22,"D0_ar_pct":-0.453250867104,"D0_correct":25,"D0_matched":true,"C_cum_pct":14.325527649607,"D_cum_pct":14.339667435248,"D0_cum_pct":13.232504917},{"date":"2026-12-01","down_ar_pct":-0.222096172218,"C_ar_pct":-0.398448476466,"C_correct":18,"D_ar_pct":-0.159351074179,"D_correct":21,"D0_ar_pct":-0.243688423576,"D0_correct":20,"D0_matched":true,"C_cum_pct":13.927079173141,"D_cum_pct":14.18031636107,"D0_cum_pct":12.988816493424},{"date":"2026-12-02","down_ar_pct":2.814568877648,"C_ar_pct":2.201907908006,"C_correct":41,"D_ar_pct":2.171832720036,"D_correct":39,"D0_ar_pct":1.864397981303,"D0_correct":36,"D0_matched":false,"C_cum_pct":16.128987081147,"D_cum_pct":16.352149081106,"D0_cum_pct":14.853214474727},{"date":"2026-12-03","down_ar_pct":-2.07628327966,"C_ar_pct":-2.263624078106,"C_correct":9,"D_ar_pct":-2.22635699736,"D_correct":10,"D0_ar_pct":-2.263624078106,"D0_correct":9,"D0_matched":false,"C_cum_pct":13.865363003041,"D_cum_pct":14.125792083745,"D0_cum_pct":12.589590396621},{"date":"2026-12-04","down_ar_pct":3.089951170958,"C_ar_pct":1.826715172586,"C_correct":31,"D_ar_pct":2.033174503292,"D_correct":30,"D0_ar_pct":1.873982528569,"D0_correct":32,"D0_matched":false,"C_cum_pct":15.692078175628,"D_cum_pct":16.158966587037,"D0_cum_pct":14.46357292519},{"date":"2026-12-07","down_ar_pct":2.314122351723,"C_ar_pct":0.81387127191,"C_correct":32,"D_ar_pct":1.023012199077,"D_correct":34,"D0_ar_pct":1.496581541483,"D0_correct":37,"D0_matched":false,"C_cum_pct":16.505949447538,"D_cum_pct":17.181978786114,"D0_cum_pct":15.960154466672},{"date":"2026-12-08","down_ar_pct":-1.87405730284,"C_ar_pct":1.190441259382,"C_correct":34,"D_ar_pct":1.609674593055,"D_correct":38,"D0_ar_pct":1.190441259382,"D0_correct":34,"D0_matched":false,"C_cum_pct":17.69639070692,"D_cum_pct":18.79165337917,"D0_cum_pct":17.150595726055},{"date":"2026-12-09","down_ar_pct":-0.358733247768,"C_ar_pct":-0.399550807294,"C_correct":22,"D_ar_pct":-0.399550807294,"D_correct":22,"D0_ar_pct":-0.3743539569,"D0_correct":23,"D0_matched":false,"C_cum_pct":17.296839899626,"D_cum_pct":18.392102571876,"D0_cum_pct":16.776241769155},{"date":"2026-12-10","down_ar_pct":0.481631987927,"C_ar_pct":0.570212800622,"C_correct":32,"D_ar_pct":0.671552985667,"D_correct":34,"D0_ar_pct":0.570212800622,"D0_correct":32,"D0_matched":false,"C_cum_pct":17.867052700248,"D_cum_pct":19.063655557542,"D0_cum_pct":17.346454569777},{"date":"2026-12-11","down_ar_pct":1.589695669823,"C_ar_pct":0.437299137062,"C_correct":23,"D_ar_pct":0.262338102458,"D_correct":22,"D0_ar_pct":0.187043984811,"D0_correct":21,"D0_matched":false,"C_cum_pct":18.304351837311,"D_cum_pct":19.325993660001,"D0_cum_pct":17.533498554588},{"date":"2026-12-14","down_ar_pct":0.84346764276,"C_ar_pct":-0.872480732526,"C_correct":16,"D_ar_pct":-0.872480732526,"D_correct":16,"D0_ar_pct":-0.835339853237,"D0_correct":18,"D0_matched":false,"C_cum_pct":17.431871104785,"D_cum_pct":18.453512927475,"D0_cum_pct":16.698158701351},{"date":"2026-12-15","down_ar_pct":1.281300687818,"C_ar_pct":1.103570734048,"C_correct":39,"D_ar_pct":1.08861746302,"D_correct":38,"D0_ar_pct":1.103570734048,"D0_correct":39,"D0_matched":false,"C_cum_pct":18.535441838833,"D_cum_pct":19.542130390495,"D0_cum_pct":17.801729435399},{"date":"2026-12-16","down_ar_pct":-2.935806073938,"C_ar_pct":1.96708228932,"C_correct":37,"D_ar_pct":1.842861495148,"D_correct":36,"D0_ar_pct":0.18530899467,"D0_correct":31,"D0_matched":false,"C_cum_pct":20.502524128153,"D_cum_pct":21.384991885643,"D0_cum_pct":17.987038430069},{"date":"2026-12-17","down_ar_pct":-1.442324380894,"C_ar_pct":-1.379062752249,"C_correct":16,"D_ar_pct":-1.442325694421,"D_correct":16,"D0_ar_pct":-1.338467389655,"D0_correct":19,"D0_matched":false,"C_cum_pct":19.123461375904,"D_cum_pct":19.942666191221,"D0_cum_pct":16.648571040413},{"date":"2026-12-18","down_ar_pct":1.951142938288,"C_ar_pct":1.951142938288,"C_correct":39,"D_ar_pct":1.951142938288,"D_correct":39,"D0_ar_pct":1.951142938288,"D0_correct":39,"D0_matched":false,"C_cum_pct":21.074604314192,"D_cum_pct":21.89380912951,"D0_cum_pct":18.599713978702},{"date":"2026-12-21","down_ar_pct":-1.04332770315,"C_ar_pct":-1.126435234137,"C_correct":12,"D_ar_pct":-1.04332770315,"D_correct":14,"D0_ar_pct":-1.126435234137,"D0_correct":12,"D0_matched":false,"C_cum_pct":19.948169080055,"D_cum_pct":20.85048142636,"D0_cum_pct":17.473278744565},{"date":"2026-12-22","down_ar_pct":1.622325015788,"C_ar_pct":1.359574696361,"C_correct":38,"D_ar_pct":1.359574696361,"D_correct":38,"D0_ar_pct":1.304807697341,"D0_correct":38,"D0_matched":false,"C_cum_pct":21.307743776416,"D_cum_pct":22.210056122721,"D0_cum_pct":18.778086441905},{"date":"2026-12-23","down_ar_pct":2.569747118054,"C_ar_pct":-0.12695762065,"C_correct":23,"D_ar_pct":-0.452571943741,"D_correct":21,"D0_ar_pct":1.394422676971,"D0_correct":29,"D0_matched":false,"C_cum_pct":21.180786155766,"D_cum_pct":21.757484178981,"D0_cum_pct":20.172509118876},{"date":"2026-12-24","down_ar_pct":-0.4886513684,"C_ar_pct":0.477206888037,"C_correct":30,"D_ar_pct":0.172071128259,"D_correct":29,"D0_ar_pct":0.09404477725,"D0_correct":28,"D0_matched":false,"C_cum_pct":21.657993043803,"D_cum_pct":21.92955530724,"D0_cum_pct":20.266553896127}],names=['C 無夜盤','D 驗證版','D 原參賽版'],keys=['C','D','D0'],cols=['#195fc1','#00816a','#b45318'],pars=['λ 1　ρ 0.01','λ 2　ρ 0.01','λ 1　ρ 0.1'],el=id=>document.getElementById(id),n=days.length;
+const val=(d,j,m)=>d[keys[j]+'_'+m+'_pct'],fmt=(x,k=4)=>(Math.abs(x)<0.5*10**(-k)?'0.'+'0'.repeat(k):(x>0?'+':'')+x.toFixed(k)),pct=x=>fmt(x)+'%',date=d=>d.date.slice(5).replace('-','/');
+let mode='cum',active=n-1;
+const last=days[n-1],finals=keys.map((_,j)=>val(last,j,'cum')),order=[0,1,2].sort((a,b)=>finals[b]-finals[a]);
+el('cards').innerHTML=keys.map((k,j)=>'<article style="--c:'+cols[j]+'"><h2>'+names[j]+'</h2><small>'+pars[j]+'</small><b>'+pct(finals[j])+'</b><small>平均每日 '+pct(finals[j]/n)+'　正分 '+days.filter(d=>val(d,j,'ar')>0).length+' 天</small></article>').join('');
+const pairs=order.flatMap(a=>order.filter(b=>a!==b).map(b=>[a,b]));
+el('pair').innerHTML=pairs.map(([a,b],i)=>'<option value="'+i+'">'+names[a]+' − '+names[b]+'</option>').join('');
+const x=i=>67+(960*i/(n-1));
+function choose(i){
+ active=i;const d=days[i];
+ el('summary').innerHTML='<strong>'+date(d)+'</strong>　'+names.map((v,j)=>'<span style="color:'+cols[j]+'">'+v+'　'+pct(val(d,j,mode))+'</span>（當天答對 '+d[keys[j]+'_correct']+' 支）').join('　');
+ el('cursor').setAttribute('x1',x(i));el('cursor').setAttribute('x2',x(i));
+ Array.from(el('body').rows).forEach((r,k)=>r.classList.toggle('sel',k===i));
+}
+function plot(){
+ let vs=days.flatMap(d=>keys.map((k,j)=>val(d,j,mode))),step=mode==='cum'?4:1,lo=Math.floor(Math.min(0,...vs)/step)*step,hi=Math.ceil(Math.max(...vs)/step)*step;
+ let y=v=>272-(v-lo)/(hi-lo)*246,svg='';
+ for(let z=lo;z<=hi;z+=step)svg+='<path d="M67 '+y(z)+' H1027" stroke="'+(z===0?'#91a5b4':'#dce5eb')+'"/><text x="55" y="'+(y(z)+5)+'" fill="#546779" font-size="14" text-anchor="end">'+z+'%</text>';
+ days.forEach((d,i)=>{if(i%2===0)svg+='<text x="'+x(i)+'" y="303" font-size="14" fill="#546779" text-anchor="middle">'+date(d)+'</text>'});
+ svg+='<line id="cursor" stroke="#7c8993" y1="15" y2="276" stroke-dasharray="4 3"/>';
+ keys.forEach((k,j)=>{svg+='<polyline points="'+days.map((d,i)=>x(i)+','+y(val(d,j,mode))).join(' ')+'" stroke="'+cols[j]+'" stroke-linejoin="round" stroke-width="2.7" fill="none"/>'+days.map((d,i)=>'<circle cx="'+x(i)+'" cy="'+y(val(d,j,mode))+'" r="3.5" stroke="white" stroke-width="1" fill="'+cols[j]+'"/>').join('')});
+ svg+=days.map((d,i)=>'<rect x="'+(x(i)-17)+'" y="12" width="34.5" height="300" fill="transparent" data-i="'+i+'"/>').join('');
+ el('chart').innerHTML=svg;
+ el('title').textContent=mode==='cum'?'累計分數':'當日分數';
+ for(let m of ['cum','ar'])el(m).setAttribute('aria-pressed',String(m===mode));
+ choose(active)
+}
+function draw(){
+ const [a,b]=pairs[+el('pair').value||0],diff=(d,m)=>val(d,a,m)-val(d,b,m);
+ const cnt=days.filter(d=>diff(d,'ar')>1e-10).length,loss=days.filter(d=>diff(d,'ar')< -1e-10).length;
+ el('delta').textContent=names[a]+' 對 '+names[b]+'　'+cnt+' 勝、'+loss+' 負、'+(n-cnt-loss)+' 平。期末差額 '+fmt(diff(last,'cum'))+' 個百分點。';
+ el('head').innerHTML='<tr><th rowspan="2">日期</th>'+names.map((v,j)=>'<th colspan="2" style="--c:'+cols[j]+'">'+v+'</th>').join('')+'<th colspan="2" style="--c:#43536b">差額（百分點）</th></tr><tr>'+('<th>當日</th><th>累計</th>').repeat(4)+'</tr>';
+ let cell=(v,w=false,u='%')=>'<td class="'+(w?'win':v<0?'neg':'')+'">'+fmt(v)+u+'</td>';
+ el('body').innerHTML=days.map((d,i)=>{let mx=Math.max(...keys.map((k,j)=>val(d,j,'ar')));
+ return '<tr><td>'+date(d)+(d.D0_matched?' ★':'')+'</td>'+keys.map((k,j)=>cell(val(d,j,'ar'),Math.abs(val(d,j,'ar')-mx)<1e-10)+cell(val(d,j,'cum'))).join('')+cell(diff(d,'ar'),false,'')+cell(diff(d,'cum'),false,'')+'</tr>'}).join('');
+ Array.from(el('body').rows).forEach((r,i)=>r.onclick=()=>choose(i))
+}
+el('pair').onchange=()=>{draw();choose(active)};
+for(let m of ['cum','ar'])el(m).onclick=()=>{mode=m;plot()};
+el('chart').onpointermove=el('chart').onclick=e=>{let k=e.target.dataset.i;if(k!==undefined&&+k!==active)choose(+k)};
+draw();plot();
+</script></html>

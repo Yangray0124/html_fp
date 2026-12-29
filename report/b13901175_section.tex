@@ -1,0 +1,197 @@
+% B13901175 個人方法與實驗章節（可直接以 \input{b13901175_section} 併入全組報告）
+% 併入全組主檔時，請確認主檔已載入：
+%   amsmath, amssymb, booktabs, tabularx, array, graphicx, xcolor, enumitem
+% 並已定義配色（deep, accent, pros, cons, muted, softbg, warnbg, warnbd）
+% 與巨集：\topic、\subtopic、\callout、\eqbox，以及欄型 L、C、R。
+% 圖檔路徑相對於主檔所在目錄：figures/validation_grid.png、
+%   figures/competition_grid29.png、figures/competition_three_cumulative.png。
+
+\topic{1. 問題表述與報酬回歸動機}
+每天台灣時間 09:00 前，模型需對指定的 50 支台股預測當日收盤價是否高於開盤價。令 $O_{i,t}$ 與 $C_{i,t}$ 分別為股票 $i$ 在交易日 $t$ 的調整後開盤價與收盤價，實際盤中報酬 $r_{i,t}$、二元預測 $\hat y_{i,t}\in\{0,1\}$ 與當日競賽分數（平均計分報酬，$\mathrm{AR}_t$）定義為：
+\eqbox{\[
+  r_{i,t} = \frac{C_{i,t} - O_{i,t}}{O_{i,t}}, \qquad
+  \hat y_{i,t} = \mathbf{1}\{\hat r_{i,t} > 0\}, \qquad
+  \mathrm{AR}_t = \frac{1}{50}\sum_{i=1}^{50}(2\hat y_{i,t} - 1)r_{i,t}.
+\]}
+預測填 \texttt{1} 貢獻 $+r_{i,t}$，填 \texttt{0} 貢獻 $-r_{i,t}$；平盤（$r_{i,t}=0$）標籤為 0 且貢獻恆為 0。因此給定盤前資訊 $X$，填 \texttt{1} 相對於填 \texttt{0} 的期望計分報酬差為 $2\mathbb{E}[r_{i,t}\mid X]$。換言之，單純以 $P(y_{i,t}=1\mid X)>0.5$ 決策並不等同於最大化期望 $\mathrm{AR}$。例如，若某股有 60\% 機率上漲 1\%、40\% 機率下跌 2\%，雖然上漲機率過半，期望報酬仍為 $0.6\times 1\% - 0.4\times 2\% = -0.2\%$，此時填 \texttt{0} 的期望分數反而高於填 \texttt{1}。基於此，本方法直接回歸估計條件期望報酬，再依正負號輸出方向。
+
+相較於「各股獨立訓練靜態模型」，本設計（\textbf{E7.7}）採用四項核心策略：
+\begin{itemize}
+  \item \textbf{跨股共用參數（Pooled Model）：}50 支目標股共用同一組線性係數（各自代入本身特徵），有效樣本數截至 2026/11 達 83{,}000 筆以上股票日，顯著降低單股過擬合風險。
+  \item \textbf{逐日線上重訓與時間衰減：}每個交易日 09:00 前僅用日期嚴格早於 $t$ 的歷史答案重訓，並賦予近期樣本較高權重，以適應金融市場的概念漂移（Concept Drift）。
+  \item \textbf{分組 $L_2$ 正則化（Grouped Ridge）：}依特徵性質給予不同懲罰倍率，對「近期漲跌組」放寬懲罰（倍率 $\rho$），在保留短期價差與同業相對訊號的同時壓制高維雜訊。
+  \item \textbf{雙版本對照（模型 C vs.\ 模型 D）：}在相同架構下，\textbf{C（63 特徵）}僅使用課程資料、不依賴盤前外部爬蟲；\textbf{D（70 特徵）}額外納入 7 項免費公開台指期（TX）夜盤特徵並重新估計全部係數，以檢驗隔夜公開資訊能否穩定增益。
+\end{itemize}
+
+\topic{2. 特徵設計與盤前防洩漏規則}
+下表彙整模型 C 與 D 的三組特徵構成、懲罰倍率與轉換方式。所有技術指標均轉為相對比例或變化率，避免還原價格與未知基準之 SMA 直接相除造成尺度失真。
+
+\begin{table}[!htbp]
+  \centering
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \caption{E7.7 模型特徵分組（模型 C 使用前兩組共 63 項；模型 D 含第三組共 70 項）。}
+  \label{tab:features}
+  \begin{tabular}{@{}L{2.8cm}C{1.0cm}C{1.6cm}L{11.0cm}@{}}
+    \toprule
+    \textbf{特徵組別} & \textbf{項數} & \textbf{懲罰倍率} & \textbf{主要特徵內容與轉換方式} \\
+    \midrule
+    1. 近期漲跌組\newline（個股／大盤／同業） & 20 & $\rho$（原版 0.1） & 前 1/2/3 日盤中報酬、前日方向與平盤旗標、絕對報酬、波動標準化報酬、隔夜跳空報酬、收盤區間位置、上下影線、振幅、連漲跌天數、3/5 日盤中均值；前日 50 股等權市場報酬與上漲比例；同產業（7 大類，不含自身）平均報酬、上漲比例與相對超額報酬。 \\
+    \addlinespace[2pt]
+    2. 其他個股與全球市場組 & 43 & $1.0$ & \textbf{法人籌碼（18 項）：}外資／投信／自營商（自行、避險）買賣超占量比及其 3/5 日均值、外資持股率與 1/5 日變化、同業平均外資買賣超。\textbf{量價波動（10 項）：}相對 20 日均量／均額／均筆數比、變化率、單筆金額比、20 日收盤波動率、3/5/10/20 日收盤動能。\textbf{技術指標（8 項）：}RSI 與其變化、SMA 變化率、MACD/SMA、ATR/SMA、布林上下軌相對中軌比與中軌變化。\textbf{全球市場（7 項）：}NASDAQ、S\&P 500、VIX 變化率與水準、TAIEX、KOSPI、TX\_OI 變化率。 \\
+    \addlinespace[2pt]
+    3. 台指期夜盤組\newline（僅模型 D） & 7 & $1.0$ & (1) 夜盤開收報酬；(2) 相對同契約前次日盤收盤報酬；(3) 夜盤振幅（高低差／開盤）；(4) 收盤於高低區間位置；(5) 相對前 20 次夜盤均量比（至少 5 筆）；(6) 夜盤開收報酬絕對值；(7) 前六項任一缺值旗標（0/1）。 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\newpage
+\subtopic{盤前 09:00 資訊截止與資料清洗規則}
+\begin{itemize}
+  \item \textbf{嚴格時間邊界與異常清洗：}訓練資料起自 2020 年有效股票日。預測日期 $t$ 時僅使用日期嚴格小於 $t$ 的答案（先預測、再評分、隔日才納入訓練）。2026/10/23 全部 50 支股票之開收盤與標籤皆為無效占位值（$-1$），於 lag／滾動特徵前即排除；2023/01/03--2026/11/12 間 11 個僅 49 股之日期不計分，有效股票日仍留於後續訓練。
+  \item \textbf{個股與全球欄位對齊（E7.7 修正）：}個股價量、法人與技術指標一律維持 \texttt{source\_date < t}。經核對 2026/11/18 盤前快照，課程資料表標示為日期 $t$ 的 NASDAQ（\texttt{\^{}IXIC}）與 S\&P 500（\texttt{\^{}GSPC}）數值對應前一個已結束之美國收盤日（台灣清晨已公布），故 E7.7 將此兩欄對齊為 \texttt{source\_date <= t} 並一致套用於全部歷史訓練與預測日重新訓練；其餘全球欄位（\texttt{\^{}VIX}、\texttt{\^{}TWII}、\texttt{\^{}KS11}、\texttt{TX\_OI}）保守維持 \texttt{source\_date < t}。
+  \item \textbf{台指期夜盤來源（僅 D）：}取自臺灣期貨交易所免費公開每日行情，依交易歸屬日選取近月有成交之 TX「盤後」合約（對應前一日 15:00 至當日 05:00 結束，早於 09:00 截止）；前次日盤參考價限定同契約且日期嚴格早於 $t$，不使用當日日盤價量、結算價或未平倉量。
+\end{itemize}
+
+\callout{選模與評估區間}{以 Phase 1（2026/06/01--09/30，84 天、4{,}200 筆）的平均每日 AR 選參數。每天僅用先前資料重訓。表~\ref{tab:main_perf} 的 872 天歷史期與 48 天開發期各涵蓋其中 64 天及 20 天，只作補充分析。Phase 2（2026/11/16--12/24，29 天）為事後回放，研究時已檢視這段結果，無法當作獨立測試。原版 D（$\lambda=1,\rho=0.1$）在 11/18、11/25、11/30、12/01 的 200 筆方向均與盤前檔一致。隊伍官方累計 \textbf{+5.9267\%} 含其他模型及 9 天系統補零。}
+
+\topic{3. 前處理、時間權重與分組嶺迴歸求解}
+令訓練樣本 $n\in\{1,\dots,N\}$ 代表某支股票在日期 $s_n < t$ 的觀測，距預測日之日曆天數為 $d_n = t - s_n$。時間衰減權重設定為反平方衰減並正規化至平均為 1（30 天前樣本權重約為 90 天前的 2.25 倍，同日 50 股權重相同）：
+\eqbox{\[
+  \tilde w_n = \left(1 + \frac{d_n}{90}\right)^{-2}, \qquad
+  w_n = \frac{\tilde w_n}{\frac{1}{N}\sum_{m=1}^{N}\tilde w_m}, \qquad
+  W = \sum_{n=1}^{N} w_n.
+\]}
+每日訓練前，\textbf{僅使用訓練集統計量}執行前處理：中位數補缺值 $\rightarrow$ 時間加權平均與標準差標準化 $\rightarrow$ 截斷於 $[-10,+10]$ 抑制極端值 $\rightarrow$ 再減去截斷後之加權平均（加權置中），得到 $z_{n,j}$；預測日特徵沿用相同轉換參數。將目標縮放為百分點 $y_n = 100 r_n$，每日最小化加權平方誤差與分組 $L_2$ 懲罰（截距 $b$ 不受罰）：
+\eqbox{\[
+  (\hat b, \hat{\boldsymbol\beta}) = \arg\min_{b,\boldsymbol\beta}\;
+  \frac{1}{W}\sum_{n=1}^{N} w_n \left(y_n - b - \sum_{j=1}^{p}\beta_j z_{n,j}\right)^2
+  + \lambda\left(\rho\sum_{j\in\mathcal{G}_{\text{recent}}}\beta_j^2 + \sum_{j\notin\mathcal{G}_{\text{recent}}}\beta_j^2\right).
+\]}
+原參賽固定設定 $\lambda=1$、$\rho=0.1$，意即近期漲跌組（$\mathcal{G}_{\text{recent}}$，20 項）承擔其餘特徵組十分之一的平方懲罰。含截距後，C 僅需估計 64 個參數，D 為 71 個參數，每日以閉式線性系統求解，CPU 耗時小於 1 秒且無隨機種子漂移，具備 100\% 確定性可重現。預測時計算 $100\hat r_{i,t} = \hat b + \sum_{j=1}^{p}\hat\beta_j z_{i,t,j}$，大於 0 輸出 \texttt{1}，否則輸出 \texttt{0}。由於同一天 50 股共用相同夜盤特徵，夜盤之直接貢獻會等量推升或壓低所有股票的預測值，因此分數接近零的股票最容易翻轉方向（D 重訓時其餘係數亦會連動調整）。
+
+\topic{4. 實驗與回放成果（單位統一為百分比 \%）}
+\subtopic{4.1 原參賽固定設定（$\lambda=1,\rho=0.1$）跨三段表現對照}
+表~\ref{tab:main_perf} 比較事前凍結參數的 C、D 與兩個簡單基準。累計 $\mathrm{AR}$ 為每日 50 股平均 $\mathrm{AR}_t$ 直接相加（符合官方 Phase 2 規則，非複利報酬）。
+
+\begin{table}[!htbp]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{3.5pt}
+  \caption{原參賽固定設定（$\lambda=1,\rho=0.1$）與基準跨三段期間表現（日均 / 累計；第二行為正分天與正確率）。}
+  \label{tab:main_perf}
+  \begin{tabular}{@{}L{3.2cm}C{4.3cm}C{4.2cm}C{4.4cm}@{}}
+    \toprule
+    \textbf{模型／基準} &
+    \textbf{2023/01--2026/08（872 天）}\newline 日均 / 累計；正分天 (正確率) &
+    \textbf{2026/09/01--11/12（48 天）}\newline 日均 / 累計；正分天 (正確率) &
+    \textbf{2026/11/16--12/24（29 天回放）}\newline 日均 / 累計；正分天 (正確率) \\
+    \midrule
+    E7.7 模型 C（無夜盤） & $+0.0163\%$ / $+14.2134\%$\newline 450/872（50.18\%） & $+0.2594\%$ / $+12.4492\%$\newline 28/48（53.83\%） & $+0.7690\%$ / $+22.3016\%$\newline 20/29（59.52\%） \\
+    \addlinespace[2pt]
+    E7.7 模型 D（含夜盤） & $+0.0254\%$ / $+22.1608\%$\newline 454/872（50.46\%） & $+0.3123\%$ / $+14.9904\%$\newline 30/48（55.58\%） & $+0.6988\%$ / $+20.2666\%$\newline 20/29（58.62\%） \\
+    \addlinespace[2pt]
+    全填 0（Always-0）    & $+0.0319\%$ / $+27.7904\%$\newline 436/872（55.38\%） & $+0.0121\%$ / $+0.5809\%$\newline 21/48（52.21\%）  & $+0.6461\%$ / $+18.7366\%$\newline 17/29（61.79\%） \\
+    \addlinespace[2pt]
+    沿用昨日（Yesterday） & $+0.0019\%$ / $+1.6582\%$\newline 443/872（51.13\%）  & $-0.1563\%$ / $-7.5007\%$\newline 16/48（48.88\%）  & $-0.0592\%$ / $-1.7171\%$\newline 12/29（51.03\%） \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+原版 C、D 在 872 天內均低於全填 0，但在 48 天開發期與 29 天回放均高於兩個基準。
+
+\textbf{可解釋性實盤案例（2026/11/25）與整段集中度：}當日 08:35 以 83{,}624 筆歷史股票日訓練，盤前提交之模型 D 較 C 多將 4 檔由 0 改判為 1：中華電（2412，$-0.566\%\to+0.064\%$，收平盤）、統一（1216，$-0.449\%\to+0.141\%$，上漲）、大立光（3008，$-0.625\%\to+0.015\%$，上漲）、統一超（2912，$-0.465\%\to+0.226\%$，上漲），淨增 2 檔正確（D 答對 38/50、AR $+1.7297\%$；C 為 36/50、$+1.3114\%$），獲當日 Phase 2 每日榜\textbf{第 1 名／124 隊}。惟拉長至 29 天回放，D 相對 C 改變 93/1{,}450 筆方向，按日分數計僅 10 勝 9 負 10 平；光 11/20（$-1.2744$ pp）與 12/16（$-1.1090$ pp）兩日落後（合計 $-2.3834$ pp）即超過全段淨落後（$-2.0351$ pp）。此結果顯示夜盤在個別交易日具修正潛力，但整段效益並不穩定。
+
+\subtopic{4.2 以 Phase 1 選擇超參數，再比較 Phase 2 回放}
+固定 90 日時間衰減尺度，對 C、D 各評估 10 個 $\lambda$ 與 9 個 $\rho$ 的組合。Phase 1 的 84 天等權，每天 50 股，因此日均 AR 等於全部 4{,}200 筆的平均分數。最高為 D（2, 0.01），44 天正分、方向正確率 52.07\%。表~\ref{tab:grid_reversal} 僅依 Phase 1 選出各模型的參數，另列原版與回放冠軍作對照。
+
+\begin{table}[!htbp]
+  \centering
+  \small
+  \setlength{\tabcolsep}{6pt}
+  \caption{180 組超參數網格中代表性設定之跨期排名與 29 天競賽回放累計分數。}
+  \label{tab:grid_reversal}
+  \begin{tabular}{@{}L{6.2cm}C{2.1cm}C{2.1cm}C{2.1cm}R{2.3cm}@{}}
+    \toprule
+    \textbf{設定（模型，$\lambda$，$\rho$）} & \textbf{驗證日均 AR} & \textbf{驗證名次} & \textbf{回放名次} & \textbf{回放累計 AR} \\
+    \midrule
+    D（2,\; 0.01）Phase 1 最佳       & $+0.01225\%$ & \textbf{1} & 9 & $+21.9296\%$ \\
+    C（1,\; 0.01）無夜盤最佳         & $-0.00557\%$ & 9 & 13 & $+21.6580\%$ \\
+    D（1,\; 0.1）原參賽版            & $-0.01279\%$ & 19 & 24 & $+20.2666\%$ \\
+    C（1,\; 0.1）原版移除夜盤        & $-0.02680\%$ & 51 & 6 & $+22.3016\%$ \\
+    D（10,\; 0.01）29 天回放最佳     & $-0.02172\%$ & 34 & \textbf{1} & $+23.7272\%$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{嚴格前推選模（7 期，807 天）：}每期開端僅依先前全部完整日之平均 $\mathrm{AR}$ 決定下一期設定，只在 C 內選得日均 $+0.04558\%$，只在 D 內選得 $+0.04330\%$，從全部 180 組選一組得 $+0.04205\%$，與同期全填 0（$+0.04144\%$）差距甚微，顯示靠歷史平均分數自動調參難以穩定大幅超越簡單基準。
+  \item \textbf{排名與單日敏感度}　Phase 1 入選的 D 在回放排第 9，領先原版 D 1.6630 個百分點。反過來，回放冠軍在 Phase 1 只排第 34。維持原預測而扣除 11/23 的得分，回放冠軍會降至第 26 名。
+  \item \textbf{固定參數看夜盤}　相同 $(\lambda,\rho)$ 的 90 對中，Phase 1 為 D 勝 67、C 勝 23。29 天回放則是 D 勝 34、C 勝 52、平手 4。兩個驗證冠軍的 $\lambda$ 不同，分差無法完全歸因於夜盤。
+\end{itemize}
+
+\topic{5. 優缺點評估與方法限制}
+綜合各期間表現、維運複雜度與可重現性，E7.7 分組嶺迴歸（特別是不依賴外部爬蟲的模型 C）展現以下取捨：
+
+\subtopic{\color{pros}優點（Pros）}
+\begin{itemize}
+  \item \textbf{目標函數對齊計分規則：}直接回歸盤中報酬再取正負號，相較純分類能權衡漲跌幅大小與預期 $\mathrm{AR}$。
+  \item \textbf{跨股共享與線上抗漂移：}50 股共用參數搭配逐日重訓與 90 天平方衰減，樣本效率高且能隨市場狀態更新（29 天回放明顯優於靜態基準）。
+  \item \textbf{運算效率：}64/71 維閉式解，CPU 單日重訓 $<1$ 秒、無隨機種子變異，非常適配 09:00 前實盤排程。
+  \item \textbf{高度線性可解釋性：}任一筆預測皆可精確拆解為截距、近期漲跌組、其他特徵組與夜盤組之百分點貢獻，便於盤後歸因。
+\end{itemize}
+
+\subtopic{\color{cons}缺點與限制（Cons）}
+\begin{itemize}
+  \item \textbf{線性模型表達能力受限：}無法自動捕捉特徵間之高階非線性交互作用（須仰賴人工特徵工程）。
+  \item \textbf{超參數對行情切換高度敏感：}不同 regime 下最佳 $(\lambda,\rho)$ 劇烈翻轉；長期 872 天內原參賽版輸給 Always-0，且 7 期自動選模相對 Always-0 淨增益極小。
+  \item \textbf{夜盤外部資料之維運權衡：}模型 D 須於清晨 05:00--08:55 擷取期交所夜盤，增加連線／缺值／延遲風險，而跨期配對比較並未證實其穩定優於無夜盤的 C。
+  \item \textbf{回放與盤前快照界線：}E7.7 美股兩欄對齊規則於 11/18 啟用並套回 29 天回放，部分歷史快照無法逐日確認原始發布修訂版本；且 29 天中僅 4 天具盤前實檔留存，回放分數不可直接等同於官方實盤名次。
+\end{itemize}
+
+\clearpage
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.98\textwidth]{figures/validation_grid.png}
+  \caption{Phase 1 驗證（2026/06/01--09/30，84 天）的平均每日 AR。左右色階相同，金框標出各模型最高分。全填 0 日均 $-0.02039\%$，180 組中有 30 組超越此基準，5 組日均為正。}
+  \label{fig:val_grid}
+\end{figure}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.96\textwidth]{figures/competition_grid29.png}
+  \caption{29 個競賽日（2026/11/16--12/24）180 組參數累計 AR 熱力圖（綠色高於全填 0 之 $+18.7366\%$，棕色低於）。前十名之 $\rho$ 均 $\le 0.1$，與較早 872 天偏好大 $\rho$（$\rho=10$）相反。}
+  \label{fig:comp_grid29}
+\end{figure}
+
+\clearpage
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.94\textwidth]{figures/competition_three_cumulative.png}
+  \caption{29 天競賽回放。Phase 1 選出的 D（2, 0.01）及 C（1, 0.01）累計分別為 $+21.93\%$ 和 $+21.66\%$，原版 D（1, 0.1）為 $+20.27\%$。}
+  \label{fig:three_cum}
+\end{figure}
+
+\topic{6. 同庫延伸方法與可重現資訊}
+除 E7.7 線性分組嶺迴歸外，本專案程式庫亦已實作並驗證兩條不同模型家族（可依全組四種 approaches 規劃納入最終比較）：
+\begin{itemize}
+  \item \textbf{E4.0 Huber-LightGBM（非線性樹模型回歸，14 項滯後特徵）：}採用 Huber 損失函數（$\alpha=0.9$，120 棵樹、最大深度 3、葉節點 7）。2023/01--2026/05 七段嚴格 Walk-Forward 等權日均 $\mathrm{AR}$ 為 $+0.0785\%$（6/7 段勝過 Always-0 之 $+0.0425\%$）；48 天逐日重訓等權對照組（\texttt{H14\_uniform\_control}）日均為 $+0.2649\%$。
+  \item \textbf{E5.0 / E6.0 報酬加權二元分類（Return-Weighted BCE-LightGBM）：}以訓練集 P99 截尾後之 $|r|$ 作為樣本權重並正規化均值為 1。七段等權日均 $\mathrm{AR}$ 為 $+0.0674\%$（5/7 段勝 Always-0，顯著高於無加權 BCE 之 $+0.0392\%$）；48 天逐日 28 特徵版（\texttt{BCE28\_return\_cap99}）日均為 $+0.2654\%$（31/48 正分天）。
+\end{itemize}
+
+\subtopic{重跑指令與軟體環境}
+\small
+\begin{itemize}
+  \item \textbf{Phase 1 驗證與七期選模：}\texttt{scripts/validate\_e7\_7\_grid.py}（繪圖：\texttt{scripts/plot\_e7\_7\_grid.py}）
+  \item \textbf{原參賽版 29 天競賽回放：}\texttt{scripts/replay\_e7\_7\_competition.py}
+  \item \textbf{180 組回放與排名}\quad\texttt{scripts/replay\_e7\_7\_grid.py}、\texttt{scripts/report\_e7\_7\_grid.py}
+  \item \textbf{軟體與外部資料：}Python 3.12.6、NumPy 2.5.5、pandas 2.3.3、scikit-learn 1.10.0（獨立閉式解核對）、LightGBM 4.7.0（E4/E5/E6）與 matplotlib 3.11.2；夜盤資料來自臺灣期貨交易所及 FinMind 歷史快照。
+\end{itemize}
+\normalsize
+
+\vspace{2pt}
+{\footnotesize\color{muted}\textbf{參考資料：}
+(1) Hoerl, A.~E., \& Kennard, R.~W. (1970). Ridge regression: Biased estimation for nonorthogonal problems. \emph{Technometrics}, 12(1), 55--67.
+(2) Ke, G., et~al. (2017). LightGBM: A highly efficient gradient boosting decision tree. \emph{NeurIPS}.
+(3) Pedregosa, F., et~al. (2011). Scikit-learn: Machine learning in Python. \emph{JMLR}, 12, 2825--2830.
+(4) 臺灣期貨交易所，臺股期貨（TX）契約規格與每日交易行情下載：\url{https://www.taifex.com.tw/cht/3/futDailyMarketView}。}

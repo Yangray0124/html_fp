@@ -1,10 +1,22 @@
 # 台股盤中漲跌預測｜NTU ML 2026
 
-**[E7.7 參數驗證與夜盤比較](results/E7.7/validation/README.md)**　比較 180 組設定，檢查依過去資料選出的參數在下一期的表現。
-
-**[E7.7 最終版圖解與 29 天逐日回放](results/E7.7/competition/README.md)**　從 11/25 單日第一名的預測，看模型 D 如何判斷漲跌，以及加入夜盤後的整段表現。
-
 每天台灣時間 09:00 前，預測指定的 50 支台股當天收盤價是否高於開盤價。預測上漲填 `1`，其餘填 `0`。猜對得盤中漲跌幅的絕對值，猜錯扣同樣的幅度，平盤計零分。每日分數（AR）取 50 支股票的平均。
+
+## E7.7 最終方法與結果
+
+**[個人報告 PDF](report/E7.7_Phase1.pdf)** · [LaTeX 與 Overleaf](report/README.md) · [模型圖解與 11/25 案例](results/E7.7/competition/README.md)
+
+C 用 63 項特徵做時間加權分組嶺迴歸。D 加入 7 項台指期夜盤特徵。兩版每天重新訓練，以預測報酬的正負決定方向。
+
+| 想了解的問題 | 實驗與結果 |
+|---|---|
+| Phase 1 的 84 天會選出哪組參數？ | [驗證方法與圖表](results/E7.7/validation/README.md) · [180 組驗證排名](results/E7.7/validation/validation.csv) |
+| 180 組參數在 29 天競賽期間表現如何？ | [回放分析與重跑方式](results/E7.7/grid29/README.md) · [完整排名 CSV](results/E7.7/grid29/ranking.csv) |
+| 原參賽版和 Phase 1 選出的 C、D 差多少？ | [逐日比較圖](results/E7.7/grid29/scores.png) · [逐日分差 CSV](results/E7.7/grid29/comparison.csv) |
+
+以 **Phase 1（2026/06/01～09/30）的平均每日 AR** 選參數，第一名是 D（λ = 2、ρ = 0.01），日均 **+0.01225%**。固定參數後，Phase 2 回放累計 **+21.9296%**，比原版 D 的 +20.2666% 高 1.6630 個百分點。這是事後重建，兩段結果都已看過，無法當作獨立測試或官方提交成績。
+
+下載 [180 組互動排名](results/E7.7/grid29/grid29.html) 或 [三版本比較](results/E7.7/grid29/three.html) 後，用瀏覽器離線開啟即可。
 
 ## 逐日預測與夜盤實驗（E6～E7.7）
 
