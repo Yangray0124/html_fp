@@ -1,0 +1,36 @@
+% !TeX program = xelatex
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=17mm,top=14.5mm,bottom=15.5mm]{geometry}
+\usepackage{fontspec,xeCJK}
+\usepackage{amsmath,amssymb,booktabs,tabularx,array,graphicx,xcolor,enumitem}
+\usepackage[hidelinks]{hyperref}
+
+% 英數與數學公式採用經典 LaTeX Latin Modern（fontspec 預設）
+% 中文字型：Overleaf 優先使用內建 Noto Serif/Sans CJK TC；本機退回 fonts/ 靜態實例字型
+\IfFontExistsTF{Noto Serif CJK TC}{%
+  \setCJKmainfont[BoldFont={Noto Serif CJK TC Bold},AutoFakeSlant=0.15]{Noto Serif CJK TC}%
+}{%
+  \setCJKmainfont[Path=fonts/,BoldFont={NotoSerifTC-Bold.ttf},AutoFakeSlant=0.15]{NotoSerifTC-Regular.ttf}%
+}
+\IfFontExistsTF{Noto Sans CJK TC}{%
+  \setCJKsansfont[BoldFont={Noto Sans CJK TC Bold},AutoFakeSlant=0.15]{Noto Sans CJK TC}%
+  \setCJKmonofont{Noto Sans CJK TC}%
+}{%
+  \setCJKsansfont[Path=fonts/,BoldFont={NotoSansTC-Bold.ttf},AutoFakeSlant=0.15]{NotoSansTC-Regular.ttf}%
+  \setCJKmonofont[Path=fonts/]{NotoSansTC-Regular.ttf}%
+}
+\XeTeXlinebreaklocale "zh"
+\XeTeXlinebreakskip = 0pt plus 1pt
+
+\setlength{\parindent}{0pt}
+\linespread{1.20}
+\pagestyle{empty}
+\begin{document}
+{\sffamily\color[HTML]{165D62}\bfseries NTU Machine Learning \quad / \quad 2026 \hfill B13901175 \quad / \quad 個人方法摘要}\par
+\vspace{3pt}{\color[HTML]{165D62}\hrule}
+\input{team_section}
+\medskip
+\par{\footnotesize\color[HTML]{40596A}
+方法來源：Hoerl, A. E. \& Kennard, R. W. (1970). Ridge regression: Biased estimation for nonorthogonal problems. \emph{Technometrics}, 12(1), 55--67.\\
+資料與實作：課程行情、臺灣期貨交易所與 FinMind 夜盤快照。數據見 \texttt{team\_metrics.csv}，實驗細節見 \texttt{report/README.md}。}
+\end{document}

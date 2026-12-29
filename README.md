@@ -4,6 +4,8 @@
 
 ## E7.7 最終方法與結果
 
+**整合全組報告請從[撰稿指南](report/README.md)開始** · [一頁摘要](report/team_summary.pdf) · [可直接匯入的 LaTeX 段落](report/team_section.tex) · [跨階段比較表](report/team_metrics.csv)
+
 **[個人報告 PDF](report/E7.7_Phase1.pdf)** · [LaTeX 與 Overleaf](report/README.md) · [模型圖解與 11/25 案例](results/E7.7/competition/README.md)
 
 C 用 63 項特徵做時間加權分組嶺迴歸。D 加入 7 項台指期夜盤特徵。兩版每天重新訓練，以預測報酬的正負決定方向。
